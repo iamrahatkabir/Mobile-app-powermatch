@@ -11,6 +11,7 @@
 
 ## Communication
 - Answer **short**. No long explanations unless asked.
+- **Never add anything the user didn't ask for** (screens, categories, copy, features). Ask first.
 
 ## Tech stack
 - Flutter (Dart), Material 3 base.
@@ -31,6 +32,14 @@
 ## Preview
 - Live: `flutter run` on Android emulator or USB phone → hot reload with `r`, hot restart `R`.
 - Quick look in browser: `flutter run -d chrome` (approximate, not exact Android).
+
+## Stakeholder prototype (web)
+- Public link: https://powermatch-prototype-mu.vercel.app (Vercel project `powermatch-prototype`).
+- **Auto-deploy: push to `main` → Vercel builds Flutter itself (`vercel.json` + `scripts/vercel-install.sh`, Flutter 3.50.2 pinned) → same link updates in ~3–5 min.** Only `main` branch is used.
+- If Flutter version changes locally, update `FLUTTER_VERSION` in `scripts/vercel-install.sh` too.
+- Backup manual deploy: `./scripts/deploy.sh`.
+- `lib/components/phone_frame.dart`: phone frame on desktop web (>600px); no effect on phones/Android.
+- Local check of web build: `.claude/launch.json` → `web-build` (port 8080).
 
 ## Commands
 - Run: `flutter run -d emulator-5554` (start emulator: `flutter emulators --launch Medium_Phone_API_37.0`)

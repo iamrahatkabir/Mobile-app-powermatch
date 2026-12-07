@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "sh scripts/vercel-install.sh",
+  "buildCommand": "/tmp/flutter/bin/flutter build web --release",
+  "outputDirectory": "build/web"
+}

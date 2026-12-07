@@ -90,13 +90,15 @@ class _CategoryTile extends StatelessWidget {
             ),
             const Spacer(),
             Text(category.name, style: theme.textTheme.large),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              category.description,
-              style: theme.textTheme.muted,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            if (category.description.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                category.description,
+                style: theme.textTheme.muted,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
             const SizedBox(height: AppSpacing.sm),
             count == 0
                 ? const ShadBadge.outline(child: Text('Not started'))

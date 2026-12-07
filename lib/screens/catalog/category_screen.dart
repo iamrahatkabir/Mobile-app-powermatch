@@ -28,8 +28,10 @@ class CategoryScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(category.name, style: theme.textTheme.h2),
-              const SizedBox(height: AppSpacing.xs),
-              Text(category.description, style: theme.textTheme.muted),
+              if (category.description.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(category.description, style: theme.textTheme.muted),
+              ],
               const SizedBox(height: AppSpacing.lg),
               Expanded(
                 child: category.designs.isEmpty

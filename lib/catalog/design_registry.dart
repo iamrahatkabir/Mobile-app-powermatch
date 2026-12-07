@@ -37,38 +37,11 @@ class DesignCategory {
 /// SINGLE SOURCE: every new screen must be registered here.
 final List<DesignCategory> designCategories = [
   const DesignCategory(
-    name: 'Onboarding',
-    description: 'Splash, sign up, log in',
-    icon: LucideIcons.logIn,
-  ),
-  const DesignCategory(
     name: 'Home',
-    description: 'Main dashboard',
     icon: LucideIcons.house,
   ),
   const DesignCategory(
     name: 'Jobs',
-    description: 'Job list, details, apply',
     icon: LucideIcons.briefcase,
-  ),
-  const DesignCategory(
-    name: 'Messages',
-    description: 'Chats and conversations',
-    icon: LucideIcons.messageCircle,
-  ),
-  const DesignCategory(
-    name: 'Notifications',
-    description: 'Alerts and updates',
-    icon: LucideIcons.bell,
-  ),
-  const DesignCategory(
-    name: 'Profile',
-    description: 'User profile and CV',
-    icon: LucideIcons.user,
-  ),
-  const DesignCategory(
-    name: 'Settings',
-    description: 'Account and preferences',
-    icon: LucideIcons.settings,
   ),
 ];
