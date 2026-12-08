@@ -21,7 +21,6 @@ import '../screens/powershop/powershop_screen.dart';
 enum WalkStep {
   welcome(null),
   openJob('This job is a 96% match for you. Tap to open it.'),
-  scrollDetails('Scroll down to see the full job details.'),
   requestInterview('Like it? Request an interview.'),
   waiting(
     'Interview requested!',
@@ -80,7 +79,10 @@ enum WalkStep {
   bool get hintAtTop => this == approveSchedule;
 
   /// The user scrolls the target (no tap): no dim, hint pinned to the bottom.
-  bool get isScroll => this == scrollDetails || this == scrollHome;
+  bool get isScroll => this == scrollHome;
+
+  /// The user may scroll the page freely (taps still only on the target).
+  bool get freeScroll => this == requestInterview;
 }
 
 /// Tutorial state. Screens wrap the element to tap in a [WalkTarget].
@@ -255,6 +257,22 @@ class Walkthrough {
   }
 
   /// Where the current step's target is, in [overlay]'s coordinates.
+  /// Scrolls the current step's target into view (it may sit off-screen).
+  static void revealTarget() {
+    final s = step.value;
+    if (s == null) return;
+    for (final t in _targets[s] ?? const <WalkTargetState>[]) {
+      if (!t.mounted) continue;
+      Scrollable.ensureVisible(
+        t.context,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+      return;
+    }
+  }
+
   static Rect? targetRect(RenderBox overlay) {
     final s = step.value;
     if (s == null) return null;

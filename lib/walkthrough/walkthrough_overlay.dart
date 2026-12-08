@@ -170,6 +170,17 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
       ];
     }
     if (hole == null) return const [];
+    // Safety: target scrolled off-screen → keep the tooltip visible at the bottom.
+    if (!(Offset.zero & size).overlaps(hole)) {
+      return [
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: bottom,
+          child: _TipCard(key: ValueKey(step), step: step, onNext: _next),
+        ),
+      ];
+    }
     if (step.hintAtTop) {
       return [
         Positioned(
@@ -211,6 +222,11 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
     final box = _stackKey.currentContext?.findRenderObject() as RenderBox?;
     final hole = _hole;
     if (box == null || hole == null) return;
+    // Target off-screen: bring it into view first (the tooltip follows it).
+    if (!(Offset.zero & box.size).overlaps(hole)) {
+      Walkthrough.revealTarget();
+      return;
+    }
     Walkthrough.tapAt(box.localToGlobal(hole.center));
   }
 
@@ -262,6 +278,8 @@ class _RenderTapBlocker extends RenderProxyBox {
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
     if (!size.contains(position)) return false;
     if (Walkthrough.simulatingTap) return false;
+    // Job details: let the user scroll the page; its only other button is hidden.
+    if (Walkthrough.step.value?.freeScroll ?? false) return false;
     if (hole?.contains(position) ?? false) return false;
     result.add(BoxHitTestEntry(this, position));
     return true;
