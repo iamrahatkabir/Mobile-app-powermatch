@@ -181,16 +181,7 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
         ),
       ];
     }
-    if (step.hintAtTop) {
-      return [
-        Positioned(
-          left: 16,
-          right: 16,
-          top: MediaQuery.paddingOf(context).top + 16,
-          child: _TipCard(key: ValueKey(step), step: step, onNext: _next),
-        ),
-      ];
-    }
+    // v2: tooltip always next to its target (also on the invitation sheet).
     final below = step.onPopup || hole.center.dy < size.height / 2;
     // Arrow under the target's centre, kept off the rounded corners.
     final arrowX = (hole.center.dx - 16).clamp(24.0, size.width - 32 - 24);
