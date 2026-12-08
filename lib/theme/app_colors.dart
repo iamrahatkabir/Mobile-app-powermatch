@@ -73,7 +73,23 @@ class AppColors {
 class AppShadows {
   /// "Drop Shadow 24px"
   static const dropShadow24 = [
-    BoxShadow(color: Color(0x1F101828), offset: Offset(0, 12), blurRadius: 24, spreadRadius: -4),
+    BoxShadow(
+      color: Color(0x1F101828),
+      offset: Offset(0, 12),
+      blurRadius: 24,
+      spreadRadius: -4,
+    ),
+  ];
+
+  /// Guided tutorial v2 tooltips (no dim behind them, so a stronger shadow).
+  static const tooltip = [
+    BoxShadow(
+      color: Color(0x3D101828),
+      offset: Offset(0, 8),
+      blurRadius: 24,
+      spreadRadius: -2,
+    ),
+    BoxShadow(color: Color(0x1A101828), offset: Offset(0, 2), blurRadius: 6),
   ];
 
   /// Job details info card (Figma: drop-shadow 0 12 12 #101828 12%).

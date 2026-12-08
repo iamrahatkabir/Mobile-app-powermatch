@@ -70,9 +70,11 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay>
   Widget build(BuildContext context) {
     final step = Walkthrough.step.value;
     final hole = _hole?.inflate(6);
+    // v2: never dim.
     final dim =
-        step == WalkStep.welcome ||
-        (hole != null && !step!.onPopup && !step.isScroll);
+        !Walkthrough.v2 &&
+        (step == WalkStep.welcome ||
+            (hole != null && !step!.onPopup && !step.isScroll));
     return Stack(
       key: _stackKey,
       children: [
@@ -90,8 +92,9 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay>
               ),
             ),
           ),
-          // Popup steps have no dim: still ring the button so it's clear what to tap.
-          if (hole != null && step.onPopup)
+          // No dim (popup steps, or v2): still ring the button so it's clear what to tap.
+          if (hole != null &&
+              (step.onPopup || (Walkthrough.v2 && !step.isScroll)))
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
@@ -150,8 +153,16 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay>
             bottom: 16 + MediaQuery.paddingOf(context).bottom,
             child: IgnorePointer(child: _ScrollCue(text: step.hint!)),
           )
-        else if (hole != null)
+        else if (hole != null) ...[
+          // v2: a hand taps the target (fingertip on it, under the hint card).
+          if (Walkthrough.v2)
+            Positioned(
+              left: hole.center.dx - _TapHand.fingertip.dx,
+              top: hole.center.dy - _TapHand.fingertip.dy,
+              child: const IgnorePointer(child: _TapHand()),
+            ),
           _placeHint(step, hole, size),
+        ],
       ],
     );
   }
@@ -294,7 +305,7 @@ class _Card extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: AppShadows.dropShadow24,
+        boxShadow: Walkthrough.v2 ? AppShadows.tooltip : AppShadows.dropShadow24,
       ),
       child: child,
     );
@@ -594,6 +605,83 @@ class _PushNotification extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Guided tutorial v2: 3D pointing hand (from the designer) that keeps tapping, with a ripple at the fingertip.
+class _TapHand extends StatefulWidget {
+  const _TapHand();
+
+  static const asset = 'assets/images/walkthrough/hand_tap.png';
+  static const size = 64.0;
+
+  /// Fingertip inside the 350×350 image (x 148, y 30), scaled to [size].
+  static const fingertip = Offset(size * 148 / 350, size * 30 / 350);
+
+  @override
+  State<_TapHand> createState() => _TapHandState();
+}
+
+class _TapHandState extends State<_TapHand> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) {
+        final t = _c.value;
+        // 0–0.25 press down, 0.25–0.5 release, then rest; ripple grows after the press.
+        final press = t < 0.25 ? t / 0.25 : (t < 0.5 ? 1 - (t - 0.25) / 0.25 : 0.0);
+        final ripple = t < 0.2 ? 0.0 : ((t - 0.2) / 0.6).clamp(0.0, 1.0);
+        const tip = _TapHand.fingertip;
+        return SizedBox(
+          width: _TapHand.size,
+          height: _TapHand.size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: tip.dx - 18,
+                top: tip.dy - 18,
+                child: Opacity(
+                  opacity: (1 - ripple) * 0.35,
+                  child: Transform.scale(
+                    scale: 0.2 + 0.8 * ripple,
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: const BoxDecoration(
+                        color: AppColors.grey900,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Transform.translate(
+                offset: Offset(0, 3 * press),
+                child: Transform.scale(
+                  scale: 1 - 0.1 * press,
+                  alignment: Alignment.topCenter,
+                  child: child,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+      child: Image.asset(_TapHand.asset, width: _TapHand.size, height: _TapHand.size),
     );
   }
 }

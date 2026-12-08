@@ -51,16 +51,20 @@ class Walkthrough {
   /// Set by the "Walkthrough" link: the next Sign In starts the tutorial.
   static bool armed = false;
 
+  /// Version 2: same tutorial, no dark overlay; tooltips get a drop shadow.
+  static bool v2 = false;
+
   static bool get isActive => step.value != null;
 
   static final _targets = <WalkStep, List<WalkTargetState>>{};
   static final _player = AudioPlayer();
   static Timer? _timer;
 
-  /// Opens Login; signing in starts the tutorial.
-  static void arm() {
+  /// Opens Login; signing in starts the tutorial ([version2]: no dark overlay).
+  static void arm({bool version2 = false}) {
     stop();
     armed = true;
+    v2 = version2;
     appNavigatorKey.currentState?.pushNamedAndRemoveUntil(
       AppRoutes.login,
       (_) => false,
@@ -91,7 +95,10 @@ class Walkthrough {
       step.value = null;
       // Let the sheet close first, then show the end screen.
       Future.delayed(const Duration(milliseconds: 350), () {
-        appNavigatorKey.currentState?.pushNamedAndRemoveUntil(AppRoutes.allSet, (_) => false);
+        appNavigatorKey.currentState?.pushNamedAndRemoveUntil(
+          AppRoutes.allSet,
+          (_) => false,
+        );
       });
       return;
     }
@@ -173,7 +180,9 @@ class WalkTargetState extends State<WalkTarget> {
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerUp: (_) {
-        if (widget.enabled && widget.completeOnTap) Walkthrough.complete(widget.step);
+        if (widget.enabled && widget.completeOnTap) {
+          Walkthrough.complete(widget.step);
+        }
       },
       child: KeyedSubtree(key: _key, child: widget.child),
     );
