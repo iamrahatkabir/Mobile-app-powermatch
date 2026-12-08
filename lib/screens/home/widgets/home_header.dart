@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app_routes.dart';
 import '../../../components/pm_icon.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_text_styles.dart';
@@ -72,7 +73,7 @@ class _CoinBadge extends StatelessWidget {
   }
 }
 
-/// Round bell button with unread dot. Yellow on Home; white with border when [outlined].
+/// Round bell button with unread dot; opens Notifications. Yellow on Home; white with border when [outlined].
 class NotificationButton extends StatelessWidget {
   const NotificationButton({super.key, required this.hasUnread, this.outlined = false});
 
@@ -81,6 +82,13 @@ class NotificationButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).pushNamed(AppRoutes.notifications),
+      child: _bell(),
+    );
+  }
+
+  Widget _bell() {
     return Container(
       width: 40,
       height: 40,

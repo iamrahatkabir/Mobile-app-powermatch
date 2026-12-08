@@ -28,49 +28,59 @@ class _StateSwitcherState extends State<StateSwitcher> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, box) {
-      final size = box.biggest;
-      // Phones start hidden so the design isn't covered.
-      final isPhone = size.width < _mobileBreakpoint;
-      _hidden ??= isPhone;
-      // Phones: start mid-height so the edge tab doesn't cover the header.
-      _position ??= Offset(AppSpacing.lg, isPhone ? size.height * 0.4 : AppSpacing.lg);
-      final pos = _clamp(_position!, size);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = box.biggest;
+        // Phones start hidden so the design isn't covered.
+        final isPhone = size.width < _mobileBreakpoint;
+        _hidden ??= isPhone;
+        // Phones: start mid-height so the edge tab doesn't cover the header.
+        _position ??= Offset(AppSpacing.lg, isPhone ? size.height * 0.4 : AppSpacing.lg);
+        final pos = _clamp(_position!, size);
 
-      return Stack(
-        children: [
-          widget.child,
-          if (_hidden!)
-            Positioned(
-              right: 0,
-              top: pos.dy,
-              child: _EdgeTab(onTap: () => setState(() => _hidden = false)),
-            )
-          else
-            Positioned(
-              left: pos.dx,
-              top: pos.dy,
-              child: _Panel(
-                width: _panelWidth,
-                onDrag: (delta) => setState(() => _position = _clamp(pos + delta, size)),
-                onHide: () => setState(() => _hidden = true),
+        return Stack(
+          children: [
+            widget.child,
+            if (_hidden!)
+              Positioned(
+                right: 0,
+                top: pos.dy,
+                child: _EdgeTab(onTap: () => setState(() => _hidden = false)),
+              )
+            else
+              Positioned(
+                left: pos.dx,
+                top: pos.dy,
+                child: _Panel(
+                  width: _panelWidth,
+                  maxHeight: size.height - pos.dy - AppSpacing.md,
+                  onDrag: (delta) => setState(() => _position = _clamp(pos + delta, size)),
+                  onHide: () => setState(() => _hidden = true),
+                ),
               ),
-            ),
-        ],
-      );
-    });
+          ],
+        );
+      },
+    );
   }
 
   Offset _clamp(Offset p, Size area) => Offset(
-        p.dx.clamp(0, (area.width - _panelWidth).clamp(0, double.infinity)),
-        p.dy.clamp(0, (area.height - 680).clamp(0, double.infinity)),
-      );
+    p.dx.clamp(0, (area.width - _panelWidth).clamp(0, double.infinity)),
+    // Keep at least ~320px of panel on screen; the list scrolls when taller.
+    p.dy.clamp(0, (area.height - 320).clamp(0, double.infinity)),
+  );
 }
 
 class _Panel extends StatelessWidget {
-  const _Panel({required this.width, required this.onDrag, required this.onHide});
+  const _Panel({
+    required this.width,
+    required this.maxHeight,
+    required this.onDrag,
+    required this.onHide,
+  });
 
   final double width;
+  final double maxHeight;
   final ValueChanged<Offset> onDrag;
   final VoidCallback onHide;
 
@@ -78,6 +88,7 @@ class _Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: width,
+      constraints: BoxConstraints(maxHeight: maxHeight),
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.white,
@@ -112,29 +123,46 @@ class _Panel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          const _GroupLabel('Screens'),
-          for (final screen in ScreenJump.values)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: ShadButton.outline(
-                size: ShadButtonSize.sm,
-                onPressed: screen.go,
-                child: Text(screen.label, style: AppTextStyles.bodySmallMedium),
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const _GroupLabel('Screens'),
+                  for (final screen in ScreenJump.values)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: ShadButton.outline(
+                        size: ShadButtonSize.sm,
+                        onPressed: screen.go,
+                        child: Text(screen.label, style: AppTextStyles.bodySmallMedium),
+                      ),
+                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _StateGroup<UserState>(
+                    title: 'Home user',
+                    notifier: currentUserState,
+                    values: UserState.values,
+                    label: (s) => s.label,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _StateGroup<JobsState>(
+                    title: 'Jobs',
+                    notifier: currentJobsState,
+                    values: JobsState.values,
+                    label: (s) => s.label,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _StateGroup<OfferState>(
+                    title: 'Offer details (step 1)',
+                    notifier: currentOfferState,
+                    values: OfferState.values,
+                    label: (s) => s.label,
+                  ),
+                ],
               ),
             ),
-          const SizedBox(height: AppSpacing.sm),
-          _StateGroup<UserState>(
-            title: 'Home user',
-            notifier: currentUserState,
-            values: UserState.values,
-            label: (s) => s.label,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          _StateGroup<JobsState>(
-            title: 'Jobs',
-            notifier: currentJobsState,
-            values: JobsState.values,
-            label: (s) => s.label,
           ),
         ],
       ),
@@ -215,8 +243,10 @@ class _EdgeTab extends StatelessWidget {
           ),
           child: RotatedBox(
             quarterTurns: 3,
-            child: Text('States',
-                style: AppTextStyles.bodySmallSemiBold.copyWith(color: AppColors.white)),
+            child: Text(
+              'States',
+              style: AppTextStyles.bodySmallSemiBold.copyWith(color: AppColors.white),
+            ),
           ),
         ),
       ),

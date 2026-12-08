@@ -5,53 +5,191 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../app_routes.dart';
 import '../../components/pm_badge.dart';
 import '../../components/pm_icon.dart';
+import '../../components/pm_pill_button.dart';
 import '../../data/mock/job_details_mock.dart';
+import '../../data/mock/offer_mock.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
+import '../offer/widgets/offer_widgets.dart';
 import 'widgets/job_card.dart';
 import 'widgets/job_details_widgets.dart';
+import 'widgets/reward_popup.dart';
+import 'widgets/view_schedule_sheet.dart';
 
-/// Job details — applicant invited to an interview
-/// (Figma: "Matches Details - No Candidate Requirements", 11447:149541).
-/// Opens from a job card with the Interview badge.
-class JobDetailsScreen extends StatelessWidget {
-  const JobDetailsScreen({super.key});
+/// Which job details design to show.
+enum JobDetailsVariant {
+  /// Figma 11447:149541 — "Interview" badge, Confirm Interview / Not Interested.
+  interview,
+
+  /// Figma 15683:27755 — "Offer" badge, View Details / Not Interested.
+  offer,
+
+  /// Figma 15725:67132 — "Offer Accepted" badge, Company Detail section, View Schedule.
+  offerAccepted,
+}
+
+/// Route argument for [AppRoutes.jobDetails].
+class JobDetailsArgs {
+  const JobDetailsArgs(this.variant, {this.showToast = false, this.showReward = false});
+
+  final JobDetailsVariant variant;
+
+  /// Offer Accepted only: show "Great! Your offering job confirmed." on open.
+  final bool showToast;
+
+  /// Offer Accepted only: show the "+1000 PP" reward popup on open (Figma 24538:74889).
+  final bool showReward;
+}
+
+/// Job details. Opens from a job card (Interview) or the job-offer notification (Offer).
+class JobDetailsScreen extends StatefulWidget {
+  const JobDetailsScreen({
+    super.key,
+    this.args = const JobDetailsArgs(JobDetailsVariant.interview),
+  });
+
+  final JobDetailsArgs args;
+
+  @override
+  State<JobDetailsScreen> createState() => _JobDetailsScreenState();
+}
+
+class _JobDetailsScreenState extends State<JobDetailsScreen> {
+  late bool _toast = widget.args.showToast;
+
+  JobDetailsVariant get _variant => widget.args.variant;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.args.showReward) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) RewardPopup.show(context);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final isInterview = _variant == JobDetailsVariant.interview;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.grey50,
-        bottomNavigationBar: const _InterviewActionBar(),
+        bottomNavigationBar: switch (_variant) {
+          JobDetailsVariant.interview => const _NoteActionBar(
+            icon: PmIcons.calendarAi,
+            text: 'You invited to a call interview at ',
+            boldText: JobDetailsMock.interviewDate,
+            primaryLabel: 'Confirm Interview',
+          ),
+          JobDetailsVariant.offer => _NoteActionBar(
+            icon: PmIcons.briefcaseAi,
+            text: 'Company sent you offer to start working at ',
+            boldText: OfferMock.offerNoteDate,
+            primaryLabel: 'View Details',
+            onPrimary: () => Navigator.of(context).pushNamed(AppRoutes.offerDetails),
+          ),
+          JobDetailsVariant.offerAccepted => const _ViewScheduleBar(),
+        },
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const _TopBar(),
             Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _Hero(),
-                    const DetailSectionHeader('About The Job'),
-                    const _AboutJob(),
-                    const DetailSectionHeader('Task That You Will Do'),
-                    DetailRows(children: [
-                      for (final (i, cat) in JobDetailsMock.tasks.indexed)
-                        _TaskCategoryRow(category: cat, initiallyOpen: i == 0),
-                    ]),
-                    const DetailSectionHeader('Job Preference'),
-                    _infoRows(JobDetailsMock.jobPreference),
-                    const DetailSectionHeader('Candidate Requirements'),
-                    _infoRows(JobDetailsMock.candidateRequirements),
-                    const DetailSectionHeader('Commute Option & Distance'),
-                    _infoRows(JobDetailsMock.commute),
-                    const DetailSectionHeader('Benefit that you will get'),
-                    _infoRows(JobDetailsMock.benefits),
-                  ],
-                ),
+              child: Stack(
+                children: [
+                  SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Hero(
+                          badge: switch (_variant) {
+                            JobDetailsVariant.interview => const PmBadge(
+                              label: 'Interview',
+                              tone: PmBadgeTone.info,
+                            ),
+                            JobDetailsVariant.offer => const PmBadge(
+                              label: 'Offer',
+                              tone: PmBadgeTone.success,
+                            ),
+                            JobDetailsVariant.offerAccepted => const PmBadge(
+                              label: 'Offer Accepted',
+                              tone: PmBadgeTone.success,
+                            ),
+                          },
+                        ),
+                        if (_variant == JobDetailsVariant.offerAccepted) ...[
+                          const DetailSectionHeader('Company Detail'),
+                          const DetailRows(
+                            children: [
+                              DetailInfoRow(
+                                info: DetailInfo(
+                                  icon: PmIcons.buildings,
+                                  label: 'Company Name',
+                                  value: OfferMock.acceptedCompany,
+                                ),
+                              ),
+                              DetailInfoRow(
+                                info: DetailInfo(
+                                  icon: PmIcons.smsOrange,
+                                  label: 'Email',
+                                  value: OfferMock.acceptedEmail,
+                                ),
+                              ),
+                              JobLocationRow(),
+                              ContactPersonRow(),
+                            ],
+                          ),
+                        ],
+                        const DetailSectionHeader('About The Job'),
+                        _AboutJob(collapsed: !isInterview),
+                        const DetailSectionHeader('Task That You Will Do'),
+                        DetailRows(
+                          children: [
+                            for (final (i, cat) in JobDetailsMock.tasks.indexed)
+                              _TaskCategoryRow(category: cat, initiallyOpen: i == 0),
+                          ],
+                        ),
+                        const DetailSectionHeader('Job Preference'),
+                        if (isInterview)
+                          _infoRows(JobDetailsMock.jobPreference)
+                        else
+                          DetailRows(
+                            children: [
+                              for (final r in JobDetailsMock.offerJobPreference)
+                                DetailInfoRow(info: r),
+                              // Offer: location row with map. Accepted: plain row (map is in Company Detail).
+                              if (_variant == JobDetailsVariant.offer)
+                                const JobLocationRow()
+                              else
+                                const DetailInfoRow(info: OfferMock.location),
+                            ],
+                          ),
+                        if (isInterview) ...[
+                          const DetailSectionHeader('Candidate Requirements'),
+                          _infoRows(JobDetailsMock.candidateRequirements),
+                        ],
+                        const DetailSectionHeader('Commute Option & Distance'),
+                        _infoRows(
+                          isInterview ? JobDetailsMock.commute : JobDetailsMock.offerCommute,
+                        ),
+                        const DetailSectionHeader('Benefit that you will get'),
+                        _infoRows(
+                          isInterview ? JobDetailsMock.benefits : JobDetailsMock.offerBenefits,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_toast)
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: 16,
+                      child: Center(child: _Toast(onClose: () => setState(() => _toast = false))),
+                    ),
+                ],
               ),
             ),
           ],
@@ -106,7 +244,9 @@ class _TopBar extends StatelessWidget {
 
 /// Yellow curved background, job title, City/Salary card and match score.
 class _Hero extends StatelessWidget {
-  const _Hero();
+  const _Hero({required this.badge});
+
+  final Widget badge;
 
   @override
   Widget build(BuildContext context) {
@@ -125,13 +265,20 @@ class _Hero extends StatelessWidget {
                   top: 0,
                   left: 0,
                   right: 0,
-                  child: SvgPicture.asset('assets/images/jobs/detail_bg_color.svg',
-                      height: 198, fit: BoxFit.fill),
+                  child: SvgPicture.asset(
+                    'assets/images/jobs/detail_bg_color.svg',
+                    height: 198,
+                    fit: BoxFit.fill,
+                  ),
                 ),
                 Positioned(
                   top: -26,
-                  child: Image.asset('assets/images/jobs/detail_illustration.png',
-                      width: 325, height: 143, fit: BoxFit.cover),
+                  child: Image.asset(
+                    'assets/images/jobs/detail_illustration.png',
+                    width: 325,
+                    height: 143,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 Positioned(
                   top: 16,
@@ -148,7 +295,7 @@ class _Hero extends StatelessWidget {
                       const SizedBox(height: 12),
                       Text(JobDetailsMock.title, style: AppTextStyles.headingH5),
                       const SizedBox(height: 4),
-                      const PmBadge(label: 'Interview', tone: PmBadgeTone.info),
+                      badge,
                     ],
                   ),
                 ),
@@ -274,7 +421,10 @@ class _MatchScore extends StatelessWidget {
 
 /// Job description + responsibilities (Figma: "Description Job").
 class _AboutJob extends StatelessWidget {
-  const _AboutJob();
+  const _AboutJob({this.collapsed = false});
+
+  /// Offer screens start closed with a one-line preview.
+  final bool collapsed;
 
   @override
   Widget build(BuildContext context) {
@@ -283,6 +433,11 @@ class _AboutJob extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: CollapsibleBlock(
         title: 'Job description',
+        initiallyOpen: !collapsed,
+        collapsedPreview: Text(
+          OfferMock.descriptionPreview,
+          style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey500),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -323,9 +478,90 @@ class _TaskCategoryRow extends StatelessWidget {
   }
 }
 
-/// Fixed bottom bar: interview invite note + Confirm / Not Interested.
-class _InterviewActionBar extends StatelessWidget {
-  const _InterviewActionBar();
+/// Fixed bottom bar: yellow-icon note + primary button + "Not Interested".
+class _NoteActionBar extends StatelessWidget {
+  const _NoteActionBar({
+    required this.icon,
+    required this.text,
+    required this.boldText,
+    required this.primaryLabel,
+    this.onPrimary,
+  });
+
+  final String icon;
+  final String text;
+  final String boldText;
+  final String primaryLabel;
+  final VoidCallback? onPrimary;
+
+  @override
+  Widget build(BuildContext context) {
+    return _BottomBar(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: AppColors.grey50,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: const BoxDecoration(
+                  color: AppColors.primary600,
+                  shape: BoxShape.circle,
+                ),
+                child: PmIcon(icon, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey600),
+                    children: [
+                      TextSpan(text: text),
+                      TextSpan(text: boldText, style: AppTextStyles.bodySmallSemiBold),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        PmPillButton(label: primaryLabel, onPressed: onPrimary ?? () {}),
+        const SizedBox(height: AppSpacing.sm),
+        PmPillButton(label: 'Not Interested', tone: PmPillTone.secondary, onPressed: () {}),
+      ],
+    );
+  }
+}
+
+/// Offer Accepted bottom bar: outline "View Schedule" → offer details sheet.
+class _ViewScheduleBar extends StatelessWidget {
+  const _ViewScheduleBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return _BottomBar(
+      children: [
+        PmPillButton(
+          label: 'View Schedule',
+          tone: PmPillTone.outline,
+          onPressed: () => ViewScheduleSheet.show(context),
+        ),
+      ],
+    );
+  }
+}
+
+/// White bar with a grey top line.
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.children});
+
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
@@ -341,55 +577,7 @@ class _InterviewActionBar extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: AppColors.grey50,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary600,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const PmIcon(PmIcons.calendarAi, size: 20),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey600),
-                          children: [
-                            const TextSpan(text: 'You invited to a call interview at '),
-                            TextSpan(
-                              text: JobDetailsMock.interviewDate,
-                              style: AppTextStyles.bodySmallSemiBold,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              _PillButton(
-                label: 'Confirm Interview',
-                color: AppColors.primary600,
-                pressedColor: AppColors.primary700,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              _PillButton(
-                label: 'Not Interested',
-                color: AppColors.grey100,
-                pressedColor: AppColors.grey200,
-              ),
-            ],
+            children: children,
           ),
         ),
       ),
@@ -397,24 +585,30 @@ class _InterviewActionBar extends StatelessWidget {
   }
 }
 
-class _PillButton extends StatelessWidget {
-  const _PillButton({required this.label, required this.color, required this.pressedColor});
+/// Dark pill toast: "Great! Your offering job confirmed." + close.
+class _Toast extends StatelessWidget {
+  const _Toast({required this.onClose});
 
-  final String label;
-  final Color color;
-  final Color pressedColor;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
-    return ShadButton(
-      width: double.infinity,
-      height: 48,
-      backgroundColor: color,
-      hoverBackgroundColor: pressedColor,
-      pressedBackgroundColor: pressedColor,
-      decoration: ShadDecoration(border: ShadBorder.all(radius: BorderRadius.circular(56))),
-      onPressed: () {},
-      child: Text(label, style: AppTextStyles.bodyMediumMedium),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(color: AppColors.grey800, borderRadius: BorderRadius.circular(200)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const PmIcon(PmIcons.tickCircleWhite, size: 20),
+          const SizedBox(width: 4),
+          Text(
+            'Great! Your offering job confirmed.',
+            style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.white),
+          ),
+          const SizedBox(width: 12),
+          GestureDetector(onTap: onClose, child: const PmIcon(PmIcons.closeWhite, size: 20)),
+        ],
+      ),
     );
   }
 }

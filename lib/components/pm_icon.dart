@@ -47,7 +47,29 @@ class PmIcons {
   static const car = '$_base/car.svg';
   static const moneySend = '$_base/money_send.svg';
   static const people = '$_base/people.svg';
+  // Notification icons (16px, coloured)
+  static const notifBriefcase = '$_base/notif_briefcase.svg';
+  static const notifTimerPause = '$_base/notif_timer_pause.svg';
+  static const notifClockCheck = '$_base/notif_clock_check.svg';
+  static const notifCalendarRemoveRed = '$_base/notif_calendar_remove_red.svg';
+  static const notifCalendarRemoveGreen = '$_base/notif_calendar_remove_green.svg';
+  static const notifTimer = '$_base/notif_timer.svg';
   static const calendarAi = '$_base/calendar_ai.svg'; // black, on yellow circle
+
+  // Job offer & contract flow (Figma 15725:68362).
+  static const buildings = '$_base/buildings.svg'; // orange
+  static const clockOrange = '$_base/clock_orange.svg';
+  static const smsOrange = '$_base/sms_orange.svg';
+  static const call = '$_base/call.svg'; // orange
+  static const callCalling = '$_base/call_calling.svg'; // 14, grey600
+  static const arrowTopRight = '$_base/arrow_top_right.svg'; // 16, blue dark
+  static const arrowRight20 = '$_base/arrow_right_20.svg'; // 20, grey800 (buttons)
+  static const download = '$_base/download.svg'; // grey700
+  static const tickCircleWhite = '$_base/tick_circle_white.svg';
+  static const closeWhite = '$_base/close_white.svg';
+  static const close = '$_base/close.svg'; // grey800
+  static const briefcaseCheck = '$_base/briefcase_check.svg'; // black, sheet header
+  static const briefcaseAi = '$_base/briefcase_ai.svg'; // black, on yellow circle
 }
 
 /// Renders a PowerMatch icon at its design size.
@@ -58,6 +80,5 @@ class PmIcon extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) =>
-      SvgPicture.asset(asset, width: size, height: size);
+  Widget build(BuildContext context) => SvgPicture.asset(asset, width: size, height: size);
 }

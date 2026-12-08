@@ -44,7 +44,13 @@ class DetailRows extends StatelessWidget {
 
 /// Orange icon tile (Figma: "Icon Container").
 class OrangeIconTile extends StatelessWidget {
-  const OrangeIconTile({super.key, required this.icon, this.size = 40, this.iconSize = 20, this.radius = 12});
+  const OrangeIconTile({
+    super.key,
+    required this.icon,
+    this.size = 40,
+    this.iconSize = 20,
+    this.radius = 12,
+  });
 
   final String icon;
   final double size;
@@ -67,51 +73,70 @@ class OrangeIconTile extends StatelessWidget {
 }
 
 /// Icon + label + value (or pills) row.
+/// [footer] sits under the value (e.g. "Open in Maps"), [bottom] under the whole row (e.g. a map).
 class DetailInfoRow extends StatelessWidget {
-  const DetailInfoRow({super.key, required this.info});
+  const DetailInfoRow({
+    super.key,
+    required this.info,
+    this.footer,
+    this.bottom,
+    this.background = AppColors.white,
+  });
 
   final DetailInfo info;
+  final Widget? footer;
+  final Widget? bottom;
+  final Color? background;
 
   @override
   Widget build(BuildContext context) {
     final pills = info.pills;
-    return Container(
-      color: AppColors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-      child: Row(
-        crossAxisAlignment: info.alignTop ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-        children: [
-          OrangeIconTile(icon: info.icon),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Figma: label sits in a 20px-tall box.
-                SizedBox(
-                  height: 20,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(info.label,
-                        style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey600)),
+    final row = Row(
+      crossAxisAlignment: info.alignTop ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+      children: [
+        OrangeIconTile(icon: info.icon),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Figma: label sits in a 20px-tall box.
+              SizedBox(
+                height: 20,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    info.label,
+                    style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey600),
                   ),
                 ),
-                if (pills != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [for (final p in pills) DetailPill(p)],
-                    ),
-                  )
-                else
-                  Text(info.value ?? '', style: AppTextStyles.bodyMediumMedium),
-              ],
-            ),
+              ),
+              if (pills != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [for (final p in pills) DetailPill(p)],
+                  ),
+                )
+              else
+                Text(info.value ?? '', style: AppTextStyles.bodyMediumMedium),
+              ?footer,
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
+    );
+    return Container(
+      color: background,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      child: bottom == null
+          ? row
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [row, const SizedBox(height: 12), bottom!],
+            ),
     );
   }
 }
@@ -180,6 +205,7 @@ class CollapsibleBlock extends StatefulWidget {
     this.titleColor = AppColors.grey800,
     this.trailingBadge,
     this.initiallyOpen = true,
+    this.collapsedPreview,
   });
 
   final String title;
@@ -187,6 +213,9 @@ class CollapsibleBlock extends StatefulWidget {
   final Color titleColor;
   final Widget? trailingBadge;
   final bool initiallyOpen;
+
+  /// Shown under the title while closed (e.g. a shortened description).
+  final Widget? collapsedPreview;
 
   @override
   State<CollapsibleBlock> createState() => _CollapsibleBlockState();
@@ -228,6 +257,9 @@ class _CollapsibleBlockState extends State<CollapsibleBlock> {
         if (_open) ...[
           const SizedBox(height: AppSpacing.sm),
           widget.child,
+        ] else if (widget.collapsedPreview != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          widget.collapsedPreview!,
         ],
       ],
     );
@@ -260,8 +292,10 @@ class MustHaveBadge extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          Text('Must Have',
-              style: AppTextStyles.textXsMedium.copyWith(color: PmBadgeTone.success.text)),
+          Text(
+            'Must Have',
+            style: AppTextStyles.textXsMedium.copyWith(color: PmBadgeTone.success.text),
+          ),
         ],
       ),
     );

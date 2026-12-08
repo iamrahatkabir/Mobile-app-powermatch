@@ -14,9 +14,15 @@ Note: Flutter 3.47+ deprecates `package:flutter/material.dart` → import `packa
 | Splash (app start) | lib/screens/auth/splash_screen.dart | done | 15893:3938 | logo, auto → Login after 2s |
 | Login — Empty / Filled | lib/screens/auth/login_screen.dart | done | 15893:3919 / 15893:3900 | one screen; Filled = prefilled (`LoginMock`); Sign In → Home |
 | Jobs for You — 3 states (`JobsState`): Profile incomplete / No matches / Matches | lib/screens/jobs/jobs_screen.dart | done | 11558:22334 / 11558:22402 / 11444:248931 (section 11278:18289) | parts in `lib/screens/jobs/widgets/` (header, profile card, search bar, empty state, JobCard). Mock: `lib/data/mock/jobs_mock.dart` (extra card with no offer/interview, as asked) |
-| Job details — Interview | lib/screens/jobs/job_details_screen.dart | done | 11447:149541 | opens from Interview job cards; parts in `widgets/job_details_widgets.dart`; mock `lib/data/mock/job_details_mock.dart`; collapsible description/tasks; Confirm / Not Interested do nothing yet |
+| Job details — Interview / Offer / Offer Accepted (`JobDetailsVariant` via `JobDetailsArgs`) | lib/screens/jobs/job_details_screen.dart | done | 11447:149541 + offer section 15725:68362 | opens from Interview job cards / notification View Offer; parts in `widgets/job_details_widgets.dart`; mock `lib/data/mock/job_details_mock.dart`; Offer → View Details opens Offer step 1; Offer Accepted has Company Detail, toast, View Schedule sheet (`widgets/view_schedule_sheet.dart`, Figma 15725:67198); Confirm / Not Interested do nothing yet |
+| Offer step 1 — Offer Details (state `OfferState`: can accept / already has a job) | lib/screens/offer/offer_details_screen.dart | done | 15725:65892 / 15725:66012 | Accept Offer → step 2 |
+| Offer step 2 — Submit Info (blank / error / filled) | lib/screens/offer/submit_info_screen.dart | done | 15725:54593 / 15936:4322 / 15887:9631 | empty Submit shows errors; all filled → step 3 |
+| Offer step 3 — Sign contract (+ loading skeleton) | lib/screens/offer/sign_contract_screen.dart | done | 15725:55634 / 15887:9714 | contract text `lib/data/mock/contract_mock.dart`; download button does nothing yet |
+| Offer step 4 — Hired | lib/screens/offer/hired_screen.dart | done | 15725:56003 | Start Earning → Job details Offer Accepted + toast + reward popup; countdown static |
+| Reward popup (+1000 PP) | lib/screens/jobs/widgets/reward_popup.dart | done | 24538:74889 | dialog over Job details (Offer Accepted) after Start Earning; fade + pop-in; light rays painted in code (glow + 2 blurred ray sets turning opposite ways, breathing); confetti falls once from top of screen (~2.2s) then gone; tap anywhere outside the button closes it; Go to PowerShop only closes it (no PowerShop screen yet); asset `assets/images/reward/powercoin_56.svg` |
+| Notifications | lib/screens/notifications/notifications_screen.dart | done | 15925:20909 | opens from any bell button; mock `lib/data/mock/notifications_mock.dart`; read items 50% opacity; View Offer → Job details (Offer); other action links do nothing yet |
 
-Navigation: `lib/app_routes.dart` (Splash → Login → Home; bottom bar taps switch Home ↔ Jobs via `AppRoutes.openTab`).
+Navigation: `lib/app_routes.dart` (Splash → Login → Home; bottom bar taps switch Home ↔ Jobs via `AppRoutes.openTab`; Notifications → View Offer → Job details Offer → `/offer` → `/offer/submit-info` → `/offer/sign-contract` → `/offer/hired` → Job details Offer Accepted).
 
 Design catalog: removed 2026-12-08. Shared Home parts: `widgets/yellow_background.dart`, `NotificationButton` in `widgets/home_header.dart`.
 
@@ -24,12 +30,14 @@ Design catalog: removed 2026-12-08. Shared Home parts: `widgets/yellow_backgroun
 | Component | File | Notes |
 |-----------|------|-------|
 | PmBadge | lib/components/pm_badge.dart | tones: brand (New), success (Offer), info (Interview), error (Rejected) |
+| PmPillButton | lib/components/pm_pill_button.dart | 48px pill; primary / secondary / outline; disabled = grey; `fullWidth: false` hugs label |
+| Offer widgets | lib/screens/offer/widgets/offer_widgets.dart | top bar, stepper, welcome, bottom action, note, LinedRows, JobLocationRow + CommuteMap, ContactPersonRow |
 | PmTextField | lib/components/pm_text_field.dart | ShadInput; icon turns dark when filled; password eye toggle |
 | PmIcon / PmIcons | lib/components/pm_icon.dart | PowerMatch DS SVG icons |
 | PmBottomNavBar | lib/components/pm_bottom_nav_bar.dart | `tabs:` candidateTabs (4) / applicantTabs (3); active tab uses bold icon; Home + Jobs exist |
 | CroppedImage | lib/components/cropped_image.dart | reproduces Figma image crops (tier icon sprite etc.) |
 | PhoneFrame | lib/components/phone_frame.dart | web desktop only, 390x844 |
-| StateSwitcher (prototype only) | lib/prototype/state_switcher.dart | floating, drag by title, Hide → edge tab. Groups: Screens (jump to Splash/Login/Home/Jobs) + Home user + Jobs. Lists: `lib/prototype/prototype_states.dart` |
+| StateSwitcher (prototype only) | lib/prototype/state_switcher.dart | floating, drag by title, Hide → edge tab. Groups: Screens (jumps incl. Notifications + every Offer step) + Home user + Jobs + Offer details (step 1). Panel scrolls. Lists: `lib/prototype/prototype_states.dart` |
 
 ## Theme / tokens
 `lib/theme/app_colors.dart`, `app_text_styles.dart`, `app_theme.dart` — PowerMatch tokens from Figma (Primary/Grey/Warning/Success, Inter text styles, shadows).

@@ -6,6 +6,11 @@ import 'screens/auth/splash_screen.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/jobs/job_details_screen.dart';
 import 'screens/jobs/jobs_screen.dart';
+import 'screens/notifications/notifications_screen.dart';
+import 'screens/offer/hired_screen.dart';
+import 'screens/offer/offer_details_screen.dart';
+import 'screens/offer/sign_contract_screen.dart';
+import 'screens/offer/submit_info_screen.dart';
 
 /// App navigation: Splash → Login → Home; bottom bar switches Home / Jobs.
 final appNavigatorKey = GlobalKey<NavigatorState>();
@@ -16,19 +21,39 @@ class AppRoutes {
   static const home = '/home';
   static const jobs = '/jobs';
   static const jobDetails = '/jobs/details';
+  static const notifications = '/notifications';
+
+  // Job offer & contract flow: Offer details → Submit info → Sign contract → Hired.
+  static const offerDetails = '/offer';
+  static const submitInfo = '/offer/submit-info';
+  static const signContract = '/offer/sign-contract';
+  static const hired = '/offer/hired';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final Widget page = switch (settings.name) {
       login => LoginScreen(prefilled: settings.arguments == LoginScreen.prefilledArg),
       home => const HomeScreen(),
       jobs => const JobsScreen(),
-      jobDetails => const JobDetailsScreen(),
+      jobDetails =>
+        settings.arguments is JobDetailsArgs
+            ? JobDetailsScreen(args: settings.arguments! as JobDetailsArgs)
+            : const JobDetailsScreen(),
+      notifications => const NotificationsScreen(),
+      offerDetails => const OfferDetailsScreen(),
+      submitInfo => SubmitInfoScreen(
+        prefilled: settings.arguments == SubmitInfoScreen.prefilledArg,
+      ),
+      signContract => SignContractScreen(
+        stayLoading: settings.arguments == SignContractScreen.loadingArg,
+      ),
+      hired => const HiredScreen(),
       _ => const SplashScreen(),
     };
     return PageRouteBuilder(
       settings: settings,
       pageBuilder: (_, _, _) => page,
-      transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
     );
   }
 

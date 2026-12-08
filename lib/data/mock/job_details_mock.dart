@@ -62,7 +62,10 @@ class JobDetailsMock {
     DetailInfo(icon: PmIcons.calendar2, label: 'Start Date ', value: '2 Weeks'),
     DetailInfo(icon: PmIcons.briefcaseTick, label: 'Min. Years of Expereince', value: '3 years '),
     DetailInfo(
-        icon: PmIcons.location, label: 'Job Location', value: '4517 Purdy Crescent, Arthur, Denmark'),
+      icon: PmIcons.location,
+      label: 'Job Location',
+      value: '4517 Purdy Crescent, Arthur, Denmark',
+    ),
   ];
 
   static const candidateRequirements = [
@@ -102,4 +105,38 @@ class JobDetailsMock {
   ];
 
   static const interviewDate = '24 May 2025, time 15:00 - 16:00';
+
+  // ── Offer / Offer Accepted versions (Figma 15683:27755, 15725:67132) ──
+
+  static const offerJobPreference = [
+    DetailInfo(icon: PmIcons.moneyTime, label: 'Hourly Rate', value: '200 DKK'),
+    DetailInfo(icon: PmIcons.calendar2, label: 'Start Date ', value: '2 Weeks'),
+    DetailInfo(icon: PmIcons.briefcaseTick, label: 'Min. Years of Expereince', value: '3 years '),
+  ];
+
+  static const offerCommute = [
+    DetailInfo(icon: PmIcons.driving, label: 'Commute Distance', value: '60 minutes'),
+    DetailInfo(
+      icon: PmIcons.bus,
+      label: 'Commute Option',
+      value: 'Carpooling from day one – wants a company car within a few weeks',
+    ),
+    DetailInfo(icon: PmIcons.personalcard, label: 'License Card', pills: ['Yes'], alignTop: true),
+    DetailInfo(icon: PmIcons.car, label: 'Company Car', value: 'In a few weeks'),
+  ];
+
+  static const offerBenefits = [
+    DetailInfo(
+      icon: PmIcons.calendar2,
+      label: 'Company Benefit',
+      pills: ['Paid Time Off (PTO)', 'Bonuses and Incentives'],
+      alignTop: true,
+    ),
+    DetailInfo(
+      icon: PmIcons.calendar2,
+      label: 'How are you working',
+      pills: ['In Teams', 'Alone'],
+      alignTop: true,
+    ),
+  ];
 }

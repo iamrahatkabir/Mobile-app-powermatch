@@ -23,19 +23,25 @@ class AppColors {
 
   // Warning
   static const warning50 = Color(0xFFFFFAEB);
+  static const warning400 = Color(0xFFFDB022);
   static const warning500 = Color(0xFFF79009);
   static const warning600 = Color(0xFFDC6803);
 
   // Success
   static const success50 = Color(0xFFECFDF3);
+  static const success100 = Color(0xFFDCFAE6);
   static const success200 = Color(0xFFABEFC6);
+  static const success400 = Color(0xFF47CD89);
   static const success500 = Color(0xFF17B26A);
+  static const success600 = Color(0xFF079455);
   static const success700 = Color(0xFF067647);
 
   // Error
   static const error25 = Color(0xFFFFFBFA);
   static const error50 = Color(0xFFFEF3F2);
+  static const error100 = Color(0xFFFEE4E2);
   static const error200 = Color(0xFFFECDCA);
+  static const error400 = Color(0xFFF97066);
   static const error500 = Color(0xFFF04438);
   static const error600 = Color(0xFFD92D20);
   static const error700 = Color(0xFFB42318);
@@ -43,6 +49,11 @@ class AppColors {
   // Orange
   static const orange50 = Color(0xFFFEF6EE);
   static const orange600 = Color(0xFFE04F16);
+
+  // Blue
+  static const blue400 = Color(0xFF53B1FD);
+  static const fuchsia400 = Color(0xFFE478FA);
+  static const blue700 = Color(0xFF175CD3);
 
   // Blue light
   static const blueLight50 = Color(0xFFF0F9FF);
