@@ -29,10 +29,10 @@ enum JobDetailsVariant {
   /// Figma 15725:67132 — "Offer Accepted" badge, Company Detail section, View Schedule.
   offerAccepted,
 
-  /// No-badge job (not in Figma; same layout as Offer): Mark as Interested.
-  /// Once marked: "Interested" badge + toast, button becomes "Remove Interested" (undo);
+  /// No-badge job (not in Figma; same layout as Offer): Request Interview.
+  /// Once requested: "Interview Requested" badge + toast, button becomes "Undo Interview Request";
   /// the job list shows the badge too.
-  interested,
+  requestInterview,
 }
 
 /// Route argument for [AppRoutes.jobDetails].
@@ -52,7 +52,7 @@ class JobDetailsArgs {
   /// Offer Accepted only: show the "+1000 PP" reward popup on open (Figma 24538:74889).
   final bool showReward;
 
-  /// Interested only: which job list card to mark (null from the States switcher).
+  /// Request interview only: which job list card to update (null from the States switcher).
   final String? jobTitle;
 }
 
@@ -71,15 +71,15 @@ class JobDetailsScreen extends StatefulWidget {
 
 class _JobDetailsScreenState extends State<JobDetailsScreen> {
   late bool _toast = widget.args.showToast;
-  late bool _interested = JobsMock.interested.value.contains(widget.args.jobTitle);
+  late bool _requested = JobsMock.interviewRequested.value.contains(widget.args.jobTitle);
 
   /// Mark / undo. Toast only when marking.
-  void _toggleInterested() {
-    final value = !_interested;
+  void _toggleInterviewRequest() {
+    final value = !_requested;
     final title = widget.args.jobTitle;
-    if (title != null) JobsMock.setInterested(title, value);
+    if (title != null) JobsMock.setInterviewRequested(title, value);
     setState(() {
-      _interested = value;
+      _requested = value;
       _toast = value;
     });
   }
@@ -118,9 +118,9 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
             onPrimary: () => Navigator.of(context).pushNamed(AppRoutes.offerDetails),
           ),
           JobDetailsVariant.offerAccepted => const _ViewScheduleBar(),
-          JobDetailsVariant.interested => _InterestedBar(
-            interested: _interested,
-            onToggle: _toggleInterested,
+          JobDetailsVariant.requestInterview => _RequestInterviewBar(
+            requested: _requested,
+            onToggle: _toggleInterviewRequest,
           ),
         },
         body: Column(
@@ -148,11 +148,11 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                               label: 'Offer Accepted',
                               tone: PmBadgeTone.success,
                             ),
-                            JobDetailsVariant.interested when _interested => const PmBadge(
-                              label: 'Interested',
+                            JobDetailsVariant.requestInterview when _requested => const PmBadge(
+                              label: 'Interview Requested',
                               tone: PmBadgeTone.grey,
                             ),
-                            JobDetailsVariant.interested => null,
+                            JobDetailsVariant.requestInterview => null,
                           },
                         ),
                         if (_variant == JobDetailsVariant.offerAccepted) ...[
@@ -197,7 +197,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                                 DetailInfoRow(info: r),
                               // Offer: location row with map. Accepted: plain row (map is in Company Detail).
                               if (_variant == JobDetailsVariant.offer ||
-                                  _variant == JobDetailsVariant.interested)
+                                  _variant == JobDetailsVariant.requestInterview)
                                 const JobLocationRow()
                               else
                                 const DetailInfoRow(info: OfferMock.location),
@@ -225,8 +225,8 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                       bottom: 16,
                       child: Center(
                         child: _Toast(
-                          message: _variant == JobDetailsVariant.interested
-                              ? 'Job marked as interested.'
+                          message: _variant == JobDetailsVariant.requestInterview
+                              ? 'Interview requested.'
                               : 'Great! Your offering job confirmed.',
                           onClose: () => setState(() => _toast = false),
                         ),
@@ -600,11 +600,11 @@ class _ViewScheduleBar extends StatelessWidget {
   }
 }
 
-/// No-badge job: "Mark as Interested" ↔ "Remove Interested" (undo).
-class _InterestedBar extends StatelessWidget {
-  const _InterestedBar({required this.interested, required this.onToggle});
+/// No-badge job: "Request Interview" ↔ "Undo Interview Request".
+class _RequestInterviewBar extends StatelessWidget {
+  const _RequestInterviewBar({required this.requested, required this.onToggle});
 
-  final bool interested;
+  final bool requested;
   final VoidCallback onToggle;
 
   @override
@@ -612,8 +612,8 @@ class _InterestedBar extends StatelessWidget {
     return _BottomBar(
       children: [
         PmPillButton(
-          label: interested ? 'Remove Interested' : 'Mark as Interested',
-          tone: interested ? PmPillTone.secondary : PmPillTone.primary,
+          label: requested ? 'Undo Interview Request' : 'Request Interview',
+          tone: requested ? PmPillTone.secondary : PmPillTone.primary,
           onPressed: onToggle,
         ),
       ],

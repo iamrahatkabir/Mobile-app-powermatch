@@ -21,11 +21,11 @@ class JobCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Interview, Offer and no-badge jobs open Job details (Rejected not designed yet).
     // Offer → same Job details (Offer) screen as Notifications "View Offer".
-    // No badge → Job details with "Mark as Interested".
+    // No badge → Job details with "Request Interview".
     final opensDetails = job.status != JobStatus.rejected;
     final args = switch (job.status) {
       JobStatus.offer => const JobDetailsArgs(JobDetailsVariant.offer),
-      JobStatus.none => JobDetailsArgs(JobDetailsVariant.interested, jobTitle: job.title),
+      JobStatus.none => JobDetailsArgs(JobDetailsVariant.requestInterview, jobTitle: job.title),
       _ => null,
     };
     return GestureDetector(
@@ -84,18 +84,18 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: JobsMock.interested,
-      builder: (context, interested, _) => _row(interested.contains(job.title)),
+      valueListenable: JobsMock.interviewRequested,
+      builder: (context, requested, _) => _row(requested.contains(job.title)),
     );
   }
 
-  Widget _row(bool isInterested) {
+  Widget _row(bool interviewRequested) {
     final status = switch (job.status) {
       JobStatus.offer => const PmBadge(label: 'Offer', tone: PmBadgeTone.success),
       JobStatus.interview => const PmBadge(label: 'Interview', tone: PmBadgeTone.info),
       JobStatus.rejected => const PmBadge(label: 'Rejected', tone: PmBadgeTone.error),
-      JobStatus.none when isInterested => const PmBadge(
-        label: 'Interested',
+      JobStatus.none when interviewRequested => const PmBadge(
+        label: 'Interview Requested',
         tone: PmBadgeTone.grey,
       ),
       JobStatus.none => null,

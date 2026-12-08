@@ -9,7 +9,7 @@ enum PmBadgeTone {
   success(AppColors.success50, AppColors.success200, AppColors.success700), // "Offer"
   info(AppColors.blueLight50, AppColors.blueLight200, AppColors.blueLight700), // "Interview"
   error(AppColors.error50, AppColors.error200, AppColors.error700), // "Rejected"
-  grey(AppColors.grey50, AppColors.grey200, AppColors.grey700); // "Interested"
+  grey(AppColors.grey50, AppColors.grey200, AppColors.grey700); // "Interview Requested"
 
   const PmBadgeTone(this.background, this.border, this.text);
 

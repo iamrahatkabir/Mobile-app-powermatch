@@ -30,16 +30,16 @@ class JobMatch {
 class JobsMock {
   static const profileCompletion = 80; // ring asset is drawn at 80%
 
-  /// Titles of jobs the candidate marked as interested (prototype state, shared by
+  /// Titles of jobs the candidate requested an interview for (prototype state, shared by
   /// the job list and Job details).
-  static final interested = ValueNotifier<Set<String>>({});
+  static final interviewRequested = ValueNotifier<Set<String>>({});
 
-  static void setInterested(String title, bool value) => interested.value = value
-      ? {...interested.value, title}
-      : ({...interested.value}..remove(title));
+  static void setInterviewRequested(String title, bool value) => interviewRequested.value = value
+      ? {...interviewRequested.value, title}
+      : ({...interviewRequested.value}..remove(title));
 
   static const matches = [
-    // No badge yet → can be marked as interested (top of list, as asked).
+    // No badge yet → can request an interview (top of list, as asked).
     JobMatch(
       title: 'Gipsarbejde',
       skills: 'Beklædning, Gipsarbejde',

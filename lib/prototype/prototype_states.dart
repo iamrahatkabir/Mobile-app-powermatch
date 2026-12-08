@@ -56,10 +56,10 @@ enum ScreenJump {
   home('Home', AppRoutes.home),
   jobs('Jobs', AppRoutes.jobs),
   jobDetailsInterview('Job details · Interview', AppRoutes.jobDetails),
-  jobDetailsInterested(
-    'Job details · Interested',
+  jobDetailsRequestInterview(
+    'Job details · Req. interview',
     AppRoutes.jobDetails,
-    JobDetailsArgs(JobDetailsVariant.interested),
+    JobDetailsArgs(JobDetailsVariant.requestInterview),
   ),
   notifications('Notifications', AppRoutes.notifications),
   jobDetailsOffer(
