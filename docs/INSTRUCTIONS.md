@@ -24,3 +24,4 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 17 | 2026-12-08 | Guided tutorial (v1 + v2): after the PowerShop purchase ('Okay, got it') go to **Home** (candidate with job), point to the Spin banner → spin the wheel → won reward → Got it → then 'You're all set' (flow ends there). |
 | 18 | 2026-12-08 | Guided tutorial: after the purchase, Home opens at the top — no auto-scroll or direct jump to the spin; the user scrolls Home down to the Spin banner by themselves (like the job details scroll step). |
 | 19 | 2026-12-08 | Guided tutorial end: 'You're all set' Continue → Home **Applicant · No job** (not Jobs). |
+| 20 | 2026-12-08 | Guided tutorial **v2**: quitting with X on the tooltip → Home **Applicant · No job**. |

@@ -664,7 +664,7 @@ class _TipCard extends StatelessWidget {
                 height: 32,
                 padding: EdgeInsets.zero,
                 hoverBackgroundColor: AppColors.black.withValues(alpha: 0.06),
-                onPressed: Walkthrough.stop,
+                onPressed: Walkthrough.quit,
                 icon: const PmIcon(PmIcons.close, size: 20),
               ),
             ],

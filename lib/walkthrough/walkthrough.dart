@@ -145,6 +145,13 @@ class Walkthrough {
     step.value = null;
   }
 
+  /// v2 X on the tooltip: quit the tutorial → Home as an applicant with no job.
+  static void quit() {
+    stop();
+    currentUserState.value = UserState.applicantNoJob;
+    appNavigatorKey.currentState?.pushNamedAndRemoveUntil(AppRoutes.home, (_) => false);
+  }
+
   /// The user did [done]; move on if it was the current step.
   static void complete(WalkStep done) {
     if (step.value != done) return;
