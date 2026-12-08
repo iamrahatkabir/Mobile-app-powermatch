@@ -7,6 +7,7 @@ import '../../components/pm_badge.dart';
 import '../../components/pm_icon.dart';
 import '../../components/pm_pill_button.dart';
 import '../../data/mock/job_details_mock.dart';
+import '../../data/mock/jobs_mock.dart';
 import '../../data/mock/offer_mock.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -27,11 +28,21 @@ enum JobDetailsVariant {
 
   /// Figma 15725:67132 — "Offer Accepted" badge, Company Detail section, View Schedule.
   offerAccepted,
+
+  /// No-badge job (not in Figma; same layout as Offer): Mark as Interested.
+  /// Once marked: "Interested" badge + toast, button becomes "Remove Interested" (undo);
+  /// the job list shows the badge too.
+  interested,
 }
 
 /// Route argument for [AppRoutes.jobDetails].
 class JobDetailsArgs {
-  const JobDetailsArgs(this.variant, {this.showToast = false, this.showReward = false});
+  const JobDetailsArgs(
+    this.variant, {
+    this.showToast = false,
+    this.showReward = false,
+    this.jobTitle,
+  });
 
   final JobDetailsVariant variant;
 
@@ -40,6 +51,9 @@ class JobDetailsArgs {
 
   /// Offer Accepted only: show the "+1000 PP" reward popup on open (Figma 24538:74889).
   final bool showReward;
+
+  /// Interested only: which job list card to mark (null from the States switcher).
+  final String? jobTitle;
 }
 
 /// Job details. Opens from a job card (Interview) or the job-offer notification (Offer).
@@ -57,6 +71,18 @@ class JobDetailsScreen extends StatefulWidget {
 
 class _JobDetailsScreenState extends State<JobDetailsScreen> {
   late bool _toast = widget.args.showToast;
+  late bool _interested = JobsMock.interested.value.contains(widget.args.jobTitle);
+
+  /// Mark / undo. Toast only when marking.
+  void _toggleInterested() {
+    final value = !_interested;
+    final title = widget.args.jobTitle;
+    if (title != null) JobsMock.setInterested(title, value);
+    setState(() {
+      _interested = value;
+      _toast = value;
+    });
+  }
 
   JobDetailsVariant get _variant => widget.args.variant;
 
@@ -92,6 +118,10 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
             onPrimary: () => Navigator.of(context).pushNamed(AppRoutes.offerDetails),
           ),
           JobDetailsVariant.offerAccepted => const _ViewScheduleBar(),
+          JobDetailsVariant.interested => _InterestedBar(
+            interested: _interested,
+            onToggle: _toggleInterested,
+          ),
         },
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,6 +148,11 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                               label: 'Offer Accepted',
                               tone: PmBadgeTone.success,
                             ),
+                            JobDetailsVariant.interested when _interested => const PmBadge(
+                              label: 'Interested',
+                              tone: PmBadgeTone.grey,
+                            ),
+                            JobDetailsVariant.interested => null,
                           },
                         ),
                         if (_variant == JobDetailsVariant.offerAccepted) ...[
@@ -161,7 +196,8 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                               for (final r in JobDetailsMock.offerJobPreference)
                                 DetailInfoRow(info: r),
                               // Offer: location row with map. Accepted: plain row (map is in Company Detail).
-                              if (_variant == JobDetailsVariant.offer)
+                              if (_variant == JobDetailsVariant.offer ||
+                                  _variant == JobDetailsVariant.interested)
                                 const JobLocationRow()
                               else
                                 const DetailInfoRow(info: OfferMock.location),
@@ -187,7 +223,14 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                       left: 16,
                       right: 16,
                       bottom: 16,
-                      child: Center(child: _Toast(onClose: () => setState(() => _toast = false))),
+                      child: Center(
+                        child: _Toast(
+                          message: _variant == JobDetailsVariant.interested
+                              ? 'Job marked as interested.'
+                              : 'Great! Your offering job confirmed.',
+                          onClose: () => setState(() => _toast = false),
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -246,7 +289,8 @@ class _TopBar extends StatelessWidget {
 class _Hero extends StatelessWidget {
   const _Hero({required this.badge});
 
-  final Widget badge;
+  /// Null → no badge (job not marked yet).
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -294,8 +338,7 @@ class _Hero extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(JobDetailsMock.title, style: AppTextStyles.headingH5),
-                      const SizedBox(height: 4),
-                      badge,
+                      if (badge != null) ...[const SizedBox(height: 4), badge!],
                     ],
                   ),
                 ),
@@ -557,6 +600,27 @@ class _ViewScheduleBar extends StatelessWidget {
   }
 }
 
+/// No-badge job: "Mark as Interested" ↔ "Remove Interested" (undo).
+class _InterestedBar extends StatelessWidget {
+  const _InterestedBar({required this.interested, required this.onToggle});
+
+  final bool interested;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return _BottomBar(
+      children: [
+        PmPillButton(
+          label: interested ? 'Remove Interested' : 'Mark as Interested',
+          tone: interested ? PmPillTone.secondary : PmPillTone.primary,
+          onPressed: onToggle,
+        ),
+      ],
+    );
+  }
+}
+
 /// White bar with a grey top line.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.children});
@@ -585,10 +649,11 @@ class _BottomBar extends StatelessWidget {
   }
 }
 
-/// Dark pill toast: "Great! Your offering job confirmed." + close.
+/// Dark pill toast with a tick + close.
 class _Toast extends StatelessWidget {
-  const _Toast({required this.onClose});
+  const _Toast({required this.message, required this.onClose});
 
+  final String message;
   final VoidCallback onClose;
 
   @override
@@ -601,10 +666,7 @@ class _Toast extends StatelessWidget {
         children: [
           const PmIcon(PmIcons.tickCircleWhite, size: 20),
           const SizedBox(width: 4),
-          Text(
-            'Great! Your offering job confirmed.',
-            style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.white),
-          ),
+          Text(message, style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.white)),
           const SizedBox(width: 12),
           GestureDetector(onTap: onClose, child: const PmIcon(PmIcons.closeWhite, size: 20)),
         ],

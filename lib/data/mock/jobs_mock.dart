@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Where the candidate is with a job.
 enum JobStatus { none, interview, offer, rejected }
 
@@ -28,7 +30,23 @@ class JobMatch {
 class JobsMock {
   static const profileCompletion = 80; // ring asset is drawn at 80%
 
+  /// Titles of jobs the candidate marked as interested (prototype state, shared by
+  /// the job list and Job details).
+  static final interested = ValueNotifier<Set<String>>({});
+
+  static void setInterested(String title, bool value) => interested.value = value
+      ? {...interested.value, title}
+      : ({...interested.value}..remove(title));
+
   static const matches = [
+    // No badge yet → can be marked as interested (top of list, as asked).
+    JobMatch(
+      title: 'Gipsarbejde',
+      skills: 'Beklædning, Gipsarbejde',
+      city: 'Copenhagen',
+      salary: 'DKK 190-200',
+      matchPercent: 65,
+    ),
     JobMatch(
       title: 'Spjæld og Service',
       skills: 'Gulvreparation og udskiftning, +2',
@@ -63,14 +81,6 @@ class JobsMock {
       matchPercent: 68,
       status: JobStatus.offer,
     ),
-    // No offer / interview yet (requested; not in Figma).
-    JobMatch(
-      title: 'Gipsarbejde',
-      skills: 'Beklædning, Gipsarbejde',
-      city: 'Copenhagen',
-      salary: 'DKK 190-200',
-      matchPercent: 65,
-    ),
     JobMatch(
       title: 'Tagarbejde',
       skills: 'Gulvreparation og udskiftning',
@@ -78,8 +88,7 @@ class JobsMock {
       salary: 'DKK 190-200',
       matchPercent: 60,
       status: JobStatus.rejected,
-      rejectReason:
-          'In placerat quam laoreet adipiscing. Facilisi quam siteasea nullam tincidunt. Fringilla tellus ornare est at neque. ',
+      rejectReason: 'In placerat quam laoreet adipiscing. Facilisi quam siteasea nullam tincidunt. Fringilla tellus ornare est at neque. ',
     ),
   ];
 }

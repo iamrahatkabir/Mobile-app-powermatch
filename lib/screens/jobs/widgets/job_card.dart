@@ -8,6 +8,7 @@ import '../../../data/mock/jobs_mock.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_text_styles.dart';
 import '../../../theme/app_theme.dart';
+import '../job_details_screen.dart';
 
 /// Job match card (Figma: "Job Card"). Small grey labels use a 16px line box like Figma.
 /// Rejected jobs show the reason instead of the match score.
@@ -18,12 +19,19 @@ class JobCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Only interview details are designed so far.
-    final opensDetails = job.status == JobStatus.interview;
+    // Interview, Offer and no-badge jobs open Job details (Rejected not designed yet).
+    // Offer → same Job details (Offer) screen as Notifications "View Offer".
+    // No badge → Job details with "Mark as Interested".
+    final opensDetails = job.status != JobStatus.rejected;
+    final args = switch (job.status) {
+      JobStatus.offer => const JobDetailsArgs(JobDetailsVariant.offer),
+      JobStatus.none => JobDetailsArgs(JobDetailsVariant.interested, jobTitle: job.title),
+      _ => null,
+    };
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: opensDetails
-          ? () => Navigator.of(context).pushNamed(AppRoutes.jobDetails)
+          ? () => Navigator.of(context).pushNamed(AppRoutes.jobDetails, arguments: args)
           : null,
       child: _card(),
     );
@@ -48,9 +56,13 @@ class JobCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _Data(label: 'City', value: job.city)),
+              Expanded(
+                child: _Data(label: 'City', value: job.city),
+              ),
               const SizedBox(width: 12),
-              Expanded(child: _Data(label: 'Salary', value: job.salary)),
+              Expanded(
+                child: _Data(label: 'Salary', value: job.salary),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
@@ -71,10 +83,21 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: JobsMock.interested,
+      builder: (context, interested, _) => _row(interested.contains(job.title)),
+    );
+  }
+
+  Widget _row(bool isInterested) {
     final status = switch (job.status) {
       JobStatus.offer => const PmBadge(label: 'Offer', tone: PmBadgeTone.success),
       JobStatus.interview => const PmBadge(label: 'Interview', tone: PmBadgeTone.info),
       JobStatus.rejected => const PmBadge(label: 'Rejected', tone: PmBadgeTone.error),
+      JobStatus.none when isInterested => const PmBadge(
+        label: 'Interested',
+        tone: PmBadgeTone.grey,
+      ),
       JobStatus.none => null,
     };
     return Row(
@@ -87,7 +110,10 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 job.skills,
-                style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500, height: 16 / 12),
+                style: AppTextStyles.bodySmallRegular.copyWith(
+                  color: AppColors.grey500,
+                  height: 16 / 12,
+                ),
               ),
             ],
           ),
@@ -96,10 +122,7 @@ class _Header extends StatelessWidget {
           const SizedBox(width: 10),
           const PmBadge(label: 'New', tone: PmBadgeTone.brand),
         ],
-        if (status != null) ...[
-          SizedBox(width: job.isNew ? AppSpacing.sm : 10),
-          status,
-        ],
+        if (status != null) ...[SizedBox(width: job.isNew ? AppSpacing.sm : 10), status],
       ],
     );
   }
@@ -116,7 +139,10 @@ class _Data extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500, height: 16 / 12)),
+        Text(
+          label,
+          style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500, height: 16 / 12),
+        ),
         Text(value, style: AppTextStyles.bodyMediumMedium),
       ],
     );
@@ -182,8 +208,13 @@ class _RejectReason extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Reason',
-                style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500, height: 16 / 12)),
+            Text(
+              'Reason',
+              style: AppTextStyles.bodySmallRegular.copyWith(
+                color: AppColors.grey500,
+                height: 16 / 12,
+              ),
+            ),
             Text(
               reason,
               style: AppTextStyles.bodyMediumMedium,
@@ -205,6 +236,5 @@ class StripesDecoration extends StatelessWidget {
   final String asset;
 
   @override
-  Widget build(BuildContext context) =>
-      SvgPicture.asset(asset, width: 154.994, height: 131.001);
+  Widget build(BuildContext context) => SvgPicture.asset(asset, width: 154.994, height: 131.001);
 }
