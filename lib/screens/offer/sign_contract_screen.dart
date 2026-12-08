@@ -9,6 +9,7 @@ import '../../components/pm_pill_button.dart';
 import '../../data/mock/contract_mock.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
+import '../../walkthrough/walkthrough.dart';
 import 'widgets/offer_widgets.dart';
 
 /// Step 3 of 4 — "Sign contract" (Figma 15725:55634).
@@ -52,9 +53,13 @@ class _SignContractScreenState extends State<SignContractScreen> {
         extendBody: true,
         bottomNavigationBar: OfferBottomAction(
           solid: _loading,
-          child: PmPillButton(
-            label: 'Sign Contract',
-            onPressed: _loading ? null : () => Navigator.of(context).pushNamed(AppRoutes.hired),
+          child: WalkTarget(
+            step: WalkStep.signContract,
+            enabled: !_loading,
+            child: PmPillButton(
+              label: 'Sign Contract',
+              onPressed: _loading ? null : () => Navigator.of(context).pushNamed(AppRoutes.hired),
+            ),
           ),
         ),
         body: Column(

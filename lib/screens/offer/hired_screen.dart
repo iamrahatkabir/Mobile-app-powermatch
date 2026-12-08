@@ -10,6 +10,7 @@ import '../../components/pm_pill_button.dart';
 import '../../data/mock/offer_mock.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
+import '../../walkthrough/walkthrough.dart';
 import '../jobs/job_details_screen.dart';
 import '../jobs/widgets/job_details_widgets.dart';
 import 'widgets/offer_widgets.dart';
@@ -27,15 +28,18 @@ class HiredScreen extends StatelessWidget {
         backgroundColor: AppColors.white,
         extendBody: true,
         bottomNavigationBar: OfferBottomAction(
-          child: PmPillButton(
-            label: 'Start Earning',
-            onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
-              AppRoutes.jobDetails,
-              (route) => route.isFirst,
-              arguments: const JobDetailsArgs(
-                JobDetailsVariant.offerAccepted,
-                showToast: true,
-                showReward: true,
+          child: WalkTarget(
+            step: WalkStep.startEarning,
+            child: PmPillButton(
+              label: 'Start Earning',
+              onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
+                AppRoutes.jobDetails,
+                (route) => route.isFirst,
+                arguments: const JobDetailsArgs(
+                  JobDetailsVariant.offerAccepted,
+                  showToast: true,
+                  showReward: true,
+                ),
               ),
             ),
           ),

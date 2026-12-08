@@ -4,6 +4,7 @@ import '../../../components/pm_icon.dart';
 import '../../../components/pm_pill_button.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_text_styles.dart';
+import '../../../walkthrough/walkthrough.dart';
 
 /// "Purchase Confirmed" bottom sheet (Figma 24539:77363).
 /// Figma note: tapping "Saved to your Rewards" should open My Rewards — screen not built yet.
@@ -104,7 +105,10 @@ class PurchaseDoneSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              PmPillButton(label: 'Okay, got it', onPressed: close),
+              WalkTarget(
+                step: WalkStep.gotIt,
+                child: PmPillButton(label: 'Okay, got it', onPressed: close),
+              ),
             ],
           ),
         ),

@@ -22,8 +22,11 @@ class HomeApplicant extends StatelessWidget {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.grey50,
-        bottomNavigationBar:
-            PmBottomNavBar(tabs: PmNavTab.applicantTabs, active: PmNavTab.home, onTap: AppRoutes.openTab),
+        bottomNavigationBar: PmBottomNavBar(
+          tabs: PmNavTab.applicantTabs,
+          active: PmNavTab.home,
+          onTap: AppRoutes.openTab,
+        ),
         body: SingleChildScrollView(
           child: Stack(
             children: [
@@ -61,9 +64,7 @@ class _ApplicantHeader extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          ClipOval(
-            child: Image.asset(HomeMock.avatar, width: 40, height: 40, fit: BoxFit.cover),
-          ),
+          ClipOval(child: Image.asset(HomeMock.avatar, width: 40, height: 40, fit: BoxFit.cover)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -128,9 +129,7 @@ class _ProfileEmptyState extends StatelessWidget {
             backgroundColor: AppColors.primary600,
             hoverBackgroundColor: AppColors.primary700,
             pressedBackgroundColor: AppColors.primary700,
-            decoration: ShadDecoration(
-              border: ShadBorder.all(radius: BorderRadius.circular(56)),
-            ),
+            decoration: ShadDecoration(border: ShadBorder.all(radius: BorderRadius.circular(56))),
             onPressed: onViewProfile,
             child: Text('View Profile  →', style: AppTextStyles.bodyMediumMedium),
           ),

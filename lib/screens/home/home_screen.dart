@@ -7,13 +7,13 @@ import '../../data/mock/home_mock.dart';
 import '../../prototype/prototype_states.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
+import 'home_applicant.dart';
 import 'widgets/benefits_section.dart';
 import 'widgets/home_header.dart';
 import 'widgets/powershop_banner.dart';
 import 'widgets/tier_card.dart';
 import 'widgets/week_card.dart';
 import 'widgets/yellow_background.dart';
-import 'home_applicant.dart';
 
 /// Home — picks the design for the selected prototype state.
 class HomeScreen extends StatelessWidget {
@@ -41,7 +41,11 @@ class _HomeCandidateWithJob extends StatelessWidget {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.grey50,
-        bottomNavigationBar: PmBottomNavBar(tabs: PmNavTab.candidateTabs, active: PmNavTab.home, onTap: AppRoutes.openTab),
+        bottomNavigationBar: PmBottomNavBar(
+          tabs: PmNavTab.candidateTabs,
+          active: PmNavTab.home,
+          onTap: AppRoutes.openTab,
+        ),
         body: SingleChildScrollView(
           child: Stack(
             children: [

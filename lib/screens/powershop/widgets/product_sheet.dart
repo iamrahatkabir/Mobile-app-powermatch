@@ -6,6 +6,7 @@ import '../../../components/pm_pill_button.dart';
 import '../../../data/mock/powershop_mock.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_text_styles.dart';
+import '../../../walkthrough/walkthrough.dart';
 import 'purchase_done_sheet.dart';
 import 'shop_widgets.dart';
 
@@ -141,7 +142,10 @@ class ProductSheet extends StatelessWidget {
           Container(
             color: AppColors.white,
             padding: EdgeInsets.fromLTRB(16, 16, 16, 1 + media.padding.bottom),
-            child: PmPillButton(label: 'Purchase gift card', onPressed: () => _purchase(context)),
+            child: WalkTarget(
+              step: WalkStep.purchase,
+              child: PmPillButton(label: 'Purchase gift card', onPressed: () => _purchase(context)),
+            ),
           ),
           if (media.padding.bottom == 0) const SizedBox(height: 15),
         ],

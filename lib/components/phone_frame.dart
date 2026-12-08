@@ -19,8 +19,7 @@ class PhoneFrame extends StatelessWidget {
     if (!kIsWeb || media.size.width < _breakpoint) return child;
 
     final theme = ShadTheme.of(context);
-    final scale = ((media.size.height - 48) / (_phoneSize.height + _bezel * 2))
-        .clamp(0.5, 1.0);
+    final scale = ((media.size.height - 48) / (_phoneSize.height + _bezel * 2)).clamp(0.5, 1.0);
 
     return ColoredBox(
       color: theme.colorScheme.muted,

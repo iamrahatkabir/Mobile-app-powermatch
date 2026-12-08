@@ -6,6 +6,7 @@ import '../../components/pm_icon.dart';
 import '../../data/mock/powershop_mock.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
+import '../../walkthrough/walkthrough.dart';
 import '../home/widgets/yellow_background.dart';
 import 'widgets/product_sheet.dart';
 import 'widgets/purchase_done_sheet.dart';
@@ -123,9 +124,13 @@ class _PowerShopScreenState extends State<PowerShopScreen> {
                                   if (i > row) const SizedBox(width: 8),
                                   Expanded(
                                     child: i < products.length
-                                        ? ProductCard(
-                                            product: products[i],
-                                            onTap: () => _openProduct(products[i]),
+                                        ? WalkTarget(
+                                            step: WalkStep.openGiftCard,
+                                            enabled: products[i] == PowerShopMock.fck,
+                                            child: ProductCard(
+                                              product: products[i],
+                                              onTap: () => _openProduct(products[i]),
+                                            ),
                                           )
                                         : const SizedBox(),
                                   ),

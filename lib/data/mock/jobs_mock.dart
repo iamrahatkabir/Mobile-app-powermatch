@@ -38,6 +38,35 @@ class JobsMock {
       ? {...interviewRequested.value, title}
       : ({...interviewRequested.value}..remove(title));
 
+  /// Guided tutorial sample jobs (first login). The first one is the job to open;
+  /// it matches Job details (Carpenter, Copenhagen, 120 DKK).
+  static const tutorialJob = JobMatch(
+    title: 'Carpenter',
+    skills: 'Renovering, Tilbygninger, +2',
+    city: 'Copenhagen',
+    salary: 'DKK 120',
+    matchPercent: 96,
+    isNew: true,
+  );
+
+  static const tutorialMatches = [
+    tutorialJob,
+    JobMatch(
+      title: 'Tagarbejde',
+      skills: 'Gulvreparation og udskiftning',
+      city: 'Copenhagen',
+      salary: 'DKK 190-200',
+      matchPercent: 82,
+    ),
+    JobMatch(
+      title: 'Gipsarbejde',
+      skills: 'Beklædning, Gipsarbejde',
+      city: 'Copenhagen',
+      salary: 'DKK 190-200',
+      matchPercent: 74,
+    ),
+  ];
+
   static const matches = [
     // No badge yet → can request an interview (top of list, as asked).
     JobMatch(

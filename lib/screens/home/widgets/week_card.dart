@@ -58,14 +58,22 @@ class WeekCard extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(child: _Stat(value: hours, label: 'Worked this week')),
+                    Expanded(
+                      child: _Stat(value: hours, label: 'Worked this week'),
+                    ),
                     const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: _Stat(value: earnings, label: 'Earnings', alignEnd: true)),
+                    Expanded(
+                      child: _Stat(value: earnings, label: 'Earnings', alignEnd: true),
+                    ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                SvgPicture.asset('assets/icons/line.svg',
-                    width: double.infinity, height: 1, fit: BoxFit.fill),
+                SvgPicture.asset(
+                  'assets/icons/line.svg',
+                  width: double.infinity,
+                  height: 1,
+                  fit: BoxFit.fill,
+                ),
                 const SizedBox(height: AppSpacing.md),
                 ShadButton(
                   width: double.infinity,
@@ -102,9 +110,11 @@ class _Stat extends StatelessWidget {
       crossAxisAlignment: alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Text(value, textAlign: align, style: AppTextStyles.bodyXLargeBold),
-        Text(label,
-            textAlign: align,
-            style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500)),
+        Text(
+          label,
+          textAlign: align,
+          style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
+        ),
       ],
     );
   }

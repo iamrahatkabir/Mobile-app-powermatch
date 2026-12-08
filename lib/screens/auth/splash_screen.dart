@@ -51,12 +51,20 @@ class _SplashScreenState extends State<SplashScreen> {
                 Positioned(
                   top: 0,
                   left: 15,
-                  child: SvgPicture.asset('assets/images/brand/logomark_96.svg', width: 96, height: 96),
+                  child: SvgPicture.asset(
+                    'assets/images/brand/logomark_96.svg',
+                    width: 96,
+                    height: 96,
+                  ),
                 ),
                 Positioned(
                   top: 108,
                   left: 0,
-                  child: SvgPicture.asset('assets/images/brand/logotype.svg', width: 151, height: 42),
+                  child: SvgPicture.asset(
+                    'assets/images/brand/logotype.svg',
+                    width: 151,
+                    height: 42,
+                  ),
                 ),
               ],
             ),

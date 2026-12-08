@@ -6,6 +6,7 @@ import '../../components/pm_icon.dart';
 import '../../data/mock/notifications_mock.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
+import '../../walkthrough/walkthrough.dart';
 
 /// Notifications (Figma 15925:20909). Opens from the bell button.
 class NotificationsScreen extends StatelessWidget {
@@ -25,7 +26,10 @@ class NotificationsScreen extends StatelessWidget {
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  for (final n in NotificationsMock.items)
+                  // Guided tutorial: only the sample job offer.
+                  for (final n in NotificationsMock.items.where(
+                    (n) => !Walkthrough.isActive || n.actionRoute != null,
+                  ))
                     NotificationItem(
                       notification: n,
                       onAction: n.actionRoute == null
@@ -154,11 +158,14 @@ class NotificationItem extends StatelessWidget {
                 ),
                 if (n.action != null) ...[
                   const SizedBox(height: 12),
-                  GestureDetector(
-                    onTap: onAction,
-                    child: Text(
-                      n.action!,
-                      style: AppTextStyles.textSmMedium.copyWith(color: AppColors.blue700),
+                  WalkTarget(
+                    step: WalkStep.viewOffer,
+                    child: GestureDetector(
+                      onTap: onAction,
+                      child: Text(
+                        n.action!,
+                        style: AppTextStyles.textSmMedium.copyWith(color: AppColors.blue700),
+                      ),
                     ),
                   ),
                 ],

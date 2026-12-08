@@ -417,12 +417,7 @@ class _MapObjects extends StatelessWidget {
 
 /// Label pill + 2×10 stem + dot (Figma: "Home" / "Workplace").
 class _Pin extends StatelessWidget {
-  const _Pin({
-    required this.color,
-    required this.dot,
-    required this.dotTop,
-    required this.label,
-  });
+  const _Pin({required this.color, required this.dot, required this.dotTop, required this.label});
 
   /// Room for the label; the pill itself hugs the text.
   static const boxWidth = 140.0;

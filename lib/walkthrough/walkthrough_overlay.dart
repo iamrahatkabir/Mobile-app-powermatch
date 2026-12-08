@@ -1,0 +1,599 @@
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
+
+import '../app_routes.dart';
+import '../components/pm_icon.dart';
+import '../components/pm_pill_button.dart';
+import '../data/mock/offer_mock.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
+import 'walkthrough.dart';
+
+/// Draws the guided tutorial over the app: dims everything except the element to
+/// tap, blocks taps elsewhere, shows the hint card and the fake push notification.
+class WalkthroughOverlay extends StatefulWidget {
+  const WalkthroughOverlay({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<WalkthroughOverlay> createState() => _WalkthroughOverlayState();
+}
+
+class _WalkthroughOverlayState extends State<WalkthroughOverlay>
+    with TickerProviderStateMixin {
+  final _stackKey = GlobalKey();
+  late final Ticker _ticker = createTicker((_) => _track());
+  late final _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
+  Rect? _hole;
+
+  @override
+  void initState() {
+    super.initState();
+    Walkthrough.step.addListener(_onStep);
+  }
+
+  @override
+  void dispose() {
+    Walkthrough.step.removeListener(_onStep);
+    _ticker.dispose();
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  void _onStep() {
+    final active = Walkthrough.isActive;
+    if (active && !_ticker.isActive) {
+      _ticker.start();
+      _pulse.repeat();
+    } else if (!active && _ticker.isActive) {
+      _ticker.stop();
+      _pulse.stop();
+    }
+    setState(() => _hole = null);
+  }
+
+  /// Follows the target every frame (screens animate, sheets slide in).
+  void _track() {
+    final box = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final rect = Walkthrough.targetRect(box);
+    if (rect != _hole) setState(() => _hole = rect);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final step = Walkthrough.step.value;
+    final hole = _hole?.inflate(6);
+    final dim =
+        step == WalkStep.welcome ||
+        (hole != null && !step!.onPopup && !step.isScroll);
+    return Stack(
+      key: _stackKey,
+      children: [
+        widget.child,
+        if (step != null) ...[
+          Positioned.fill(
+            child: _TapBlocker(
+              hole: hole,
+              child: AnimatedOpacity(
+                opacity: dim ? 1 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: CustomPaint(
+                  painter: _SpotlightPainter(hole: hole, pulse: _pulse),
+                ),
+              ),
+            ),
+          ),
+          // Popup steps have no dim: still ring the button so it's clear what to tap.
+          if (hole != null && step.onPopup)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _SpotlightPainter(
+                    hole: hole,
+                    pulse: _pulse,
+                    dim: false,
+                  ),
+                ),
+              ),
+            ),
+          Positioned.fill(
+            child: Material(
+              type: MaterialType.transparency,
+              child: LayoutBuilder(
+                builder: (context, box) => _cards(step, hole, box.biggest),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _cards(WalkStep step, Rect? hole, Size size) {
+    final top = MediaQuery.paddingOf(context).top;
+    return Stack(
+      children: [
+        // Fake push notification from the top of the screen.
+        AnimatedPositioned(
+          duration: const Duration(milliseconds: 450),
+          curve: Curves.easeOutBack,
+          left: 8,
+          right: 8,
+          top: step == WalkStep.openNotification ? top + 8 : -140,
+          child: const WalkTarget(
+            step: WalkStep.openNotification,
+            child: _PushNotification(),
+          ),
+        ),
+        if (step == WalkStep.welcome)
+          const Center(
+            child: Padding(padding: EdgeInsets.all(16), child: _WelcomeCard()),
+          )
+        else if (step == WalkStep.waiting)
+          const Positioned(
+            left: 16,
+            right: 16,
+            bottom: 32,
+            child: _WaitingCard(),
+          )
+        else if (step.isScroll && hole != null)
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 16 + MediaQuery.paddingOf(context).bottom,
+            child: IgnorePointer(child: _ScrollCue(text: step.hint!)),
+          )
+        else if (hole != null)
+          _placeHint(step, hole, size),
+      ],
+    );
+  }
+
+  /// Hint card below the target, or above it when the target is low on screen.
+  Widget _placeHint(WalkStep step, Rect hole, Size size) {
+    final below = step.onPopup || hole.center.dy < size.height / 2;
+    final card = _HintCard(key: ValueKey(step), step: step);
+    return Positioned(
+      left: 16,
+      right: 16,
+      top: below ? hole.bottom + 12 : null,
+      bottom: below ? null : size.height - hole.top + 12,
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(step),
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+        builder: (_, t, child) => Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, (below ? -8 : 8) * (1 - t)),
+            child: child,
+          ),
+        ),
+        child: card,
+      ),
+    );
+  }
+}
+
+/// Absorbs every tap except inside [hole] (those reach the app underneath).
+class _TapBlocker extends SingleChildRenderObjectWidget {
+  const _TapBlocker({required this.hole, super.child});
+
+  final Rect? hole;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTapBlocker(hole);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderTapBlocker renderObject,
+  ) => renderObject.hole = hole;
+}
+
+class _RenderTapBlocker extends RenderProxyBox {
+  _RenderTapBlocker(this.hole);
+
+  Rect? hole;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!size.contains(position)) return false;
+    if (hole?.contains(position) ?? false) return false;
+    result.add(BoxHitTestEntry(this, position));
+    return true;
+  }
+}
+
+/// Dark backdrop with a rounded hole and a soft pulsing yellow ring around it.
+class _SpotlightPainter extends CustomPainter {
+  _SpotlightPainter({required this.hole, required this.pulse, this.dim = true})
+    : super(repaint: pulse);
+
+  final Rect? hole;
+  final Animation<double> pulse;
+
+  /// False: only the pulsing ring around the hole, no dark backdrop.
+  final bool dim;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final full = Path()..addRect(Offset.zero & size);
+    final h = hole;
+    if (h == null) {
+      canvas.drawPath(
+        full,
+        Paint()..color = AppColors.black.withValues(alpha: 0.4),
+      );
+      return;
+    }
+    final rrect = RRect.fromRectAndRadius(h, const Radius.circular(14));
+    // Even-odd fill cuts the hole (reliable on web too).
+    if (dim) {
+      canvas.drawPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(Offset.zero & size)
+          ..addRRect(rrect),
+        Paint()..color = AppColors.black.withValues(alpha: 0.4),
+      );
+    }
+    final t = pulse.value;
+    canvas.drawRRect(
+      rrect.inflate(2 + 8 * t),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = AppColors.primary600.withValues(alpha: 1 - t),
+    );
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = AppColors.primary600,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SpotlightPainter old) =>
+      old.hole != hole || old.dim != dim;
+}
+
+/// "Guided tutorial" label on the welcome card.
+class _TutorialLabel extends StatelessWidget {
+  const _TutorialLabel();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'Guided tutorial',
+      style: AppTextStyles.bodySmallSemiBold.copyWith(color: AppColors.grey500),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: AppShadows.dropShadow24,
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Hint text only (the welcome card explains the tutorial).
+class _HintCard extends StatelessWidget {
+  const _HintCard({super.key, required this.step});
+
+  final WalkStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Card(
+      child: Text(
+        step.hint!,
+        style: AppTextStyles.bodyLargeSemiBold.copyWith(
+          color: AppColors.grey900,
+        ),
+      ),
+    );
+  }
+}
+
+/// Eye-catching "scroll down" cue: pulsing yellow button with bouncing double
+/// chevrons over a dark pill with the hint.
+class _ScrollCue extends StatefulWidget {
+  const _ScrollCue({required this.text});
+
+  final String text;
+
+  @override
+  State<_ScrollCue> createState() => _ScrollCueState();
+}
+
+class _ScrollCueState extends State<_ScrollCue>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnimatedBuilder(
+          animation: _c,
+          builder: (_, _) {
+            final t = _c.value;
+            // Bounce down and back once per cycle.
+            final bounce = Curves.easeInOut.transform(
+              t < 0.5 ? t * 2 : (1 - t) * 2,
+            );
+            return SizedBox(
+              width: 88,
+              height: 88,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Pulsing ring.
+                  Container(
+                    width: 56 + 32 * t,
+                    height: 56 + 32 * t,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.primary600.withValues(
+                        alpha: 0.5 * (1 - t),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.primary600,
+                      boxShadow: AppShadows.dropShadow24,
+                    ),
+                    child: Transform.translate(
+                      offset: Offset(0, -6 + 8 * bounce),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Opacity(
+                            opacity: 0.45 + 0.55 * bounce,
+                            child: const PmIcon(
+                              PmIcons.arrowDownDark,
+                              size: 20,
+                            ),
+                          ),
+                          Transform.translate(
+                            offset: const Offset(0, -10),
+                            child: Opacity(
+                              opacity: 1 - 0.55 * bounce,
+                              child: const PmIcon(
+                                PmIcons.arrowDownDark,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: AppColors.grey900,
+            borderRadius: BorderRadius.circular(100),
+            boxShadow: AppShadows.dropShadow24,
+          ),
+          child: Text(
+            widget.text,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMediumSemiBold.copyWith(
+              color: AppColors.white,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// First card after login: explains the tutorial.
+class _WelcomeCard extends StatelessWidget {
+  const _WelcomeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return _Card(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SvgPicture.asset(
+            'assets/images/brand/logomark_64.svg',
+            width: 56,
+            height: 56,
+          ),
+          const SizedBox(height: 16),
+          const _TutorialLabel(),
+          const SizedBox(height: 8),
+          Text(
+            'Welcome to PowerMatch!',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyXLargeSemiBold.copyWith(
+              color: AppColors.grey900,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Everything you’ll see here is sample data. '
+            'Let’s take a quick tour: find a job, get hired and spend your rewards.',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMediumRegular.copyWith(
+              color: AppColors.grey600,
+            ),
+          ),
+          const SizedBox(height: 20),
+          PmPillButton(
+            label: 'Start tutorial',
+            onPressed: () => Walkthrough.complete(WalkStep.welcome),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WaitingCard extends StatelessWidget {
+  const _WaitingCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return _Card(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: AppColors.warning500,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  WalkStep.waiting.hint!,
+                  style: AppTextStyles.bodyMediumSemiBold.copyWith(
+                    color: AppColors.grey900,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                // Real replies take longer than in the tutorial.
+                Text(
+                  'In real life this can take a few days. We’ll notify you when a company '
+                  'invites you to an interview or sends you an offer.',
+                  style: AppTextStyles.bodySmallRegular.copyWith(
+                    color: AppColors.grey600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Phone-style push notification; tapping it opens Notifications.
+class _PushNotification extends StatelessWidget {
+  const _PushNotification();
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () =>
+          appNavigatorKey.currentState?.pushNamed(AppRoutes.notifications),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: AppShadows.dropShadow24,
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: SvgPicture.asset(
+                'assets/images/brand/logomark_64.svg',
+                width: 40,
+                height: 40,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'PowerMatch',
+                          style: AppTextStyles.bodySmallMedium.copyWith(
+                            color: AppColors.grey500,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        'now',
+                        style: AppTextStyles.bodySmallRegular.copyWith(
+                          color: AppColors.grey400,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    'You’ve got a job offer!',
+                    style: AppTextStyles.bodyMediumSemiBold.copyWith(
+                      color: AppColors.grey900,
+                    ),
+                  ),
+                  Text(
+                    '${OfferMock.companyName} sent you an offer for Carpenter.',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodySmallRegular.copyWith(
+                      color: AppColors.grey600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

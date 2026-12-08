@@ -6,6 +6,7 @@ import '../screens/jobs/job_details_screen.dart';
 import '../screens/offer/sign_contract_screen.dart';
 import '../screens/offer/submit_info_screen.dart';
 import '../screens/powershop/powershop_screen.dart';
+import '../walkthrough/walkthrough.dart';
 
 /// PROTOTYPE ONLY — design states the switcher can show.
 /// Add a new value here when a new design state arrives from Figma.
@@ -97,9 +98,8 @@ enum ScreenJump {
   final String route;
   final Object? argument;
 
-  void go() => appNavigatorKey.currentState?.pushNamedAndRemoveUntil(
-    route,
-    (_) => false,
-    arguments: argument,
-  );
+  void go() {
+    Walkthrough.stop();
+    appNavigatorKey.currentState?.pushNamedAndRemoveUntil(route, (_) => false, arguments: argument);
+  }
 }

@@ -64,20 +64,24 @@ class TierCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(currentTier, style: AppTextStyles.bodyLargeSemiBold),
-              Text.rich(TextSpan(children: [
+              Text.rich(
                 TextSpan(
-                  text: '$hoursToNext hours ',
-                  style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey900),
+                  children: [
+                    TextSpan(
+                      text: '$hoursToNext hours ',
+                      style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey900),
+                    ),
+                    TextSpan(
+                      text: 'to ',
+                      style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
+                    ),
+                    TextSpan(
+                      text: nextTier,
+                      style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.warning500),
+                    ),
+                  ],
                 ),
-                TextSpan(
-                  text: 'to ',
-                  style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
-                ),
-                TextSpan(
-                  text: nextTier,
-                  style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.warning500),
-                ),
-              ])),
+              ),
             ],
           ),
         ),
@@ -152,14 +156,14 @@ class _StamspillerIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CroppedImage(
-        asset: _sprite,
-        width: width,
-        height: height,
-        left: -1.70,
-        top: -0.7747,
-        scaleWidth: 4.3846,
-        scaleHeight: 2.6435,
-      );
+    asset: _sprite,
+    width: width,
+    height: height,
+    left: -1.70,
+    top: -0.7747,
+    scaleWidth: 4.3846,
+    scaleHeight: 2.6435,
+  );
 }
 
 class _TierStep extends StatelessWidget {

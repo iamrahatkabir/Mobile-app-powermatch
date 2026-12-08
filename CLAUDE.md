@@ -24,6 +24,7 @@
 ## Prototype states
 - `lib/prototype/` = prototype-only tools (States switcher). Not part of the real app; devs remove the `StateSwitcher` wrapper in `main.dart`.
 - New design state: add a value to that screen's state enum in `prototype_states.dart` (e.g. `UserState`, `JobsState`), then `switch` on its notifier in the screen; new screen with states → new enum + `_StateGroup` in the switcher.
+- Switcher "Walkthrough" group: one link runs the guided tutorial (`lib/walkthrough/`; screens wrap the button to tap in `WalkTarget(step: WalkStep.x)`; new tutorial step → add to `WalkStep`). Jumping via "Screens" stops the tutorial.
 - Switcher "Screens" group jumps to screens (`ScreenJump`). Per-screen state groups: Home user (`UserState`), Jobs (`JobsState`), Offer details (`OfferState`). App flow: Splash → Login → Home; bottom bar Home ↔ Jobs; Jobs no-badge card → Job details (Request interview) → Request Interview / Undo Interview Request → badge on card; Notifications View Offer → Job details (Offer) → Offer steps 1–4 → Job details (Offer Accepted) + reward popup → PowerShop (`lib/app_routes.dart`).
 
 ## Figma

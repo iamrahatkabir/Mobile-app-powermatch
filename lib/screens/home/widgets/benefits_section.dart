@@ -67,8 +67,10 @@ class _BenefitCard extends StatelessWidget {
               children: [
                 _Logo(benefit: benefit),
                 Text(benefit.title, style: AppTextStyles.bodyMediumMedium),
-                Text(benefit.subtitle,
-                    style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500)),
+                Text(
+                  benefit.subtitle,
+                  style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
+                ),
               ],
             ),
           ),
@@ -109,8 +111,12 @@ class _Logo extends StatelessWidget {
             )
           else if (size != null)
             Center(
-              child: Image.asset(benefit.logo,
-                  width: size.width, height: size.height, fit: BoxFit.cover),
+              child: Image.asset(
+                benefit.logo,
+                width: size.width,
+                height: size.height,
+                fit: BoxFit.cover,
+              ),
             ),
         ],
       ),

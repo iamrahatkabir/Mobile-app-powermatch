@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -12,6 +14,7 @@ import '../../data/mock/offer_mock.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
+import '../../walkthrough/walkthrough.dart';
 import '../offer/widgets/offer_widgets.dart';
 import 'widgets/job_card.dart';
 import 'widgets/job_details_widgets.dart';
@@ -86,9 +89,49 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
 
   JobDetailsVariant get _variant => widget.args.variant;
 
+  /// Guided tutorial: content gently "peeks" up and back until the user scrolls,
+  /// so it's obvious the page scrolls.
+  final _scroll = ScrollController();
+  Timer? _nudgeTimer;
+  bool _userScrolled = false;
+
+  void _onWalkStep() {
+    _nudgeTimer?.cancel();
+    // Request Interview sits at the very end: scroll fully down so it's not cut off.
+    if (Walkthrough.step.value == WalkStep.requestInterview && _scroll.hasClients) {
+      _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+      return;
+    }
+    if (Walkthrough.step.value != WalkStep.scrollDetails) return;
+    Future.delayed(const Duration(milliseconds: 700), _nudge);
+    _nudgeTimer = Timer.periodic(const Duration(milliseconds: 3000), (_) => _nudge());
+  }
+
+  Future<void> _nudge() async {
+    if (!mounted || _userScrolled || !_scroll.hasClients) return;
+    if (Walkthrough.step.value != WalkStep.scrollDetails) return;
+    await _scroll.animateTo(90, duration: const Duration(milliseconds: 450), curve: Curves.easeOut);
+    if (!mounted || _userScrolled || !_scroll.hasClients) return;
+    await _scroll.animateTo(0, duration: const Duration(milliseconds: 450), curve: Curves.easeIn);
+  }
+
+  @override
+  void dispose() {
+    Walkthrough.step.removeListener(_onWalkStep);
+    _nudgeTimer?.cancel();
+    _scroll.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    Walkthrough.step.addListener(_onWalkStep);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onWalkStep());
     if (widget.args.showReward) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) RewardPopup.show(context);
@@ -99,6 +142,14 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final isInterview = _variant == JobDetailsVariant.interview;
+    // Guided tutorial: Request Interview isn't sticky; it sits at the end of the details,
+    // so the user scrolls to it.
+    final inlineRequestBar =
+        Walkthrough.isActive && _variant == JobDetailsVariant.requestInterview;
+    final requestBar = _RequestInterviewBar(
+      requested: _requested,
+      onToggle: _toggleInterviewRequest,
+    );
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -115,124 +166,146 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
             text: 'Company sent you offer to start working at ',
             boldText: OfferMock.offerNoteDate,
             primaryLabel: 'View Details',
+            primaryStep: WalkStep.viewDetails,
             onPrimary: () => Navigator.of(context).pushNamed(AppRoutes.offerDetails),
           ),
           JobDetailsVariant.offerAccepted => const _ViewScheduleBar(),
-          JobDetailsVariant.requestInterview => _RequestInterviewBar(
-            requested: _requested,
-            onToggle: _toggleInterviewRequest,
-          ),
+          JobDetailsVariant.requestInterview => inlineRequestBar ? null : requestBar,
         },
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const _TopBar(),
             Expanded(
-              child: Stack(
-                children: [
-                  SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _Hero(
-                          badge: switch (_variant) {
-                            JobDetailsVariant.interview => const PmBadge(
-                              label: 'Interview',
-                              tone: PmBadgeTone.info,
-                            ),
-                            JobDetailsVariant.offer => const PmBadge(
-                              label: 'Offer',
-                              tone: PmBadgeTone.success,
-                            ),
-                            JobDetailsVariant.offerAccepted => const PmBadge(
-                              label: 'Offer Accepted',
-                              tone: PmBadgeTone.success,
-                            ),
-                            JobDetailsVariant.requestInterview when _requested => const PmBadge(
-                              label: 'Interview Requested',
-                              tone: PmBadgeTone.grey,
-                            ),
-                            JobDetailsVariant.requestInterview => null,
-                          },
-                        ),
-                        if (_variant == JobDetailsVariant.offerAccepted) ...[
-                          const DetailSectionHeader('Company Detail'),
-                          const DetailRows(
-                            children: [
-                              DetailInfoRow(
-                                info: DetailInfo(
-                                  icon: PmIcons.buildings,
-                                  label: 'Company Name',
-                                  value: OfferMock.acceptedCompany,
-                                ),
-                              ),
-                              DetailInfoRow(
-                                info: DetailInfo(
-                                  icon: PmIcons.smsOrange,
-                                  label: 'Email',
-                                  value: OfferMock.acceptedEmail,
-                                ),
-                              ),
-                              JobLocationRow(),
-                              ContactPersonRow(),
-                            ],
-                          ),
-                        ],
-                        const DetailSectionHeader('About The Job'),
-                        _AboutJob(collapsed: !isInterview),
-                        const DetailSectionHeader('Task That You Will Do'),
-                        DetailRows(
+              // Guided tutorial: user scrolls the details to the end before Request Interview.
+              child: WalkTarget(
+                step: WalkStep.scrollDetails,
+                completeOnTap: false,
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (n) {
+                    // Mouse wheel sends no UserScrollNotification; nudges stay under 100px.
+                    if (n is UserScrollNotification || n.metrics.pixels > 100) {
+                      _userScrolled = true;
+                    }
+                    if (_userScrolled && n.metrics.extentAfter < 24) {
+                      Walkthrough.complete(WalkStep.scrollDetails);
+                    }
+                    return false;
+                  },
+                  child: Stack(
+                    children: [
+                      SingleChildScrollView(
+                        controller: _scroll,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            for (final (i, cat) in JobDetailsMock.tasks.indexed)
-                              _TaskCategoryRow(category: cat, initiallyOpen: i == 0),
+                            _Hero(
+                              badge: switch (_variant) {
+                                JobDetailsVariant.interview => const PmBadge(
+                                  label: 'Interview',
+                                  tone: PmBadgeTone.info,
+                                ),
+                                JobDetailsVariant.offer => const PmBadge(
+                                  label: 'Offer',
+                                  tone: PmBadgeTone.success,
+                                ),
+                                JobDetailsVariant.offerAccepted => const PmBadge(
+                                  label: 'Offer Accepted',
+                                  tone: PmBadgeTone.success,
+                                ),
+                                JobDetailsVariant.requestInterview when _requested => const PmBadge(
+                                  label: 'Interview Requested',
+                                  tone: PmBadgeTone.grey,
+                                ),
+                                JobDetailsVariant.requestInterview => null,
+                              },
+                            ),
+                            if (_variant == JobDetailsVariant.offerAccepted) ...[
+                              const DetailSectionHeader('Company Detail'),
+                              const DetailRows(
+                                children: [
+                                  DetailInfoRow(
+                                    info: DetailInfo(
+                                      icon: PmIcons.buildings,
+                                      label: 'Company Name',
+                                      value: OfferMock.acceptedCompany,
+                                    ),
+                                  ),
+                                  DetailInfoRow(
+                                    info: DetailInfo(
+                                      icon: PmIcons.smsOrange,
+                                      label: 'Email',
+                                      value: OfferMock.acceptedEmail,
+                                    ),
+                                  ),
+                                  JobLocationRow(),
+                                  ContactPersonRow(),
+                                ],
+                              ),
+                            ],
+                            const DetailSectionHeader('About The Job'),
+                            _AboutJob(collapsed: !isInterview),
+                            const DetailSectionHeader('Task That You Will Do'),
+                            DetailRows(
+                              children: [
+                                for (final (i, cat) in JobDetailsMock.tasks.indexed)
+                                  _TaskCategoryRow(category: cat, initiallyOpen: i == 0),
+                              ],
+                            ),
+                            const DetailSectionHeader('Job Preference'),
+                            if (isInterview)
+                              _infoRows(JobDetailsMock.jobPreference)
+                            else
+                              DetailRows(
+                                children: [
+                                  for (final r in JobDetailsMock.offerJobPreference)
+                                    DetailInfoRow(info: r),
+                                  // Offer: location row with map. Accepted: plain row (map is in Company Detail).
+                                  if (_variant == JobDetailsVariant.offer ||
+                                      _variant == JobDetailsVariant.requestInterview)
+                                    const JobLocationRow()
+                                  else
+                                    const DetailInfoRow(info: OfferMock.location),
+                                ],
+                              ),
+                            if (isInterview) ...[
+                              const DetailSectionHeader('Candidate Requirements'),
+                              _infoRows(JobDetailsMock.candidateRequirements),
+                            ],
+                            const DetailSectionHeader('Commute Option & Distance'),
+                            _infoRows(
+                              isInterview ? JobDetailsMock.commute : JobDetailsMock.offerCommute,
+                            ),
+                            const DetailSectionHeader('Benefit that you will get'),
+                            _infoRows(
+                              isInterview ? JobDetailsMock.benefits : JobDetailsMock.offerBenefits,
+                            ),
+                            if (inlineRequestBar) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              requestBar,
+                              // Room below the button so the phone's rounded corners don't clip it.
+                              Container(height: AppSpacing.lg, color: AppColors.white),
+                            ],
                           ],
                         ),
-                        const DetailSectionHeader('Job Preference'),
-                        if (isInterview)
-                          _infoRows(JobDetailsMock.jobPreference)
-                        else
-                          DetailRows(
-                            children: [
-                              for (final r in JobDetailsMock.offerJobPreference)
-                                DetailInfoRow(info: r),
-                              // Offer: location row with map. Accepted: plain row (map is in Company Detail).
-                              if (_variant == JobDetailsVariant.offer ||
-                                  _variant == JobDetailsVariant.requestInterview)
-                                const JobLocationRow()
-                              else
-                                const DetailInfoRow(info: OfferMock.location),
-                            ],
-                          ),
-                        if (isInterview) ...[
-                          const DetailSectionHeader('Candidate Requirements'),
-                          _infoRows(JobDetailsMock.candidateRequirements),
-                        ],
-                        const DetailSectionHeader('Commute Option & Distance'),
-                        _infoRows(
-                          isInterview ? JobDetailsMock.commute : JobDetailsMock.offerCommute,
-                        ),
-                        const DetailSectionHeader('Benefit that you will get'),
-                        _infoRows(
-                          isInterview ? JobDetailsMock.benefits : JobDetailsMock.offerBenefits,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_toast)
-                    Positioned(
-                      left: 16,
-                      right: 16,
-                      bottom: 16,
-                      child: Center(
-                        child: _Toast(
-                          message: _variant == JobDetailsVariant.requestInterview
-                              ? 'Interview requested.'
-                              : 'Great! Your offering job confirmed.',
-                          onClose: () => setState(() => _toast = false),
-                        ),
                       ),
-                    ),
-                ],
+                      if (_toast)
+                        Positioned(
+                          left: 16,
+                          right: 16,
+                          bottom: 16,
+                          child: Center(
+                            child: _Toast(
+                              message: _variant == JobDetailsVariant.requestInterview
+                                  ? 'Interview requested.'
+                                  : 'Great! Your offering job confirmed.',
+                              onClose: () => setState(() => _toast = false),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],
@@ -346,9 +419,13 @@ class _Hero extends StatelessWidget {
               ],
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 12, 16, 20),
-            child: _MatchScore(percent: JobDetailsMock.matchPercent),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+            child: _MatchScore(
+              percent: Walkthrough.isActive
+                  ? JobsMock.tutorialJob.matchPercent
+                  : JobDetailsMock.matchPercent,
+            ),
           ),
         ],
       ),
@@ -529,6 +606,7 @@ class _NoteActionBar extends StatelessWidget {
     required this.boldText,
     required this.primaryLabel,
     this.onPrimary,
+    this.primaryStep,
   });
 
   final String icon;
@@ -536,6 +614,9 @@ class _NoteActionBar extends StatelessWidget {
   final String boldText;
   final String primaryLabel;
   final VoidCallback? onPrimary;
+
+  /// Guided tutorial step for the primary button.
+  final WalkStep? primaryStep;
 
   @override
   Widget build(BuildContext context) {
@@ -574,7 +655,7 @@ class _NoteActionBar extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        PmPillButton(label: primaryLabel, onPressed: onPrimary ?? () {}),
+        _maybeTarget(primaryStep, PmPillButton(label: primaryLabel, onPressed: onPrimary ?? () {})),
         const SizedBox(height: AppSpacing.sm),
         PmPillButton(label: 'Not Interested', tone: PmPillTone.secondary, onPressed: () {}),
       ],
@@ -611,15 +692,21 @@ class _RequestInterviewBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return _BottomBar(
       children: [
-        PmPillButton(
-          label: requested ? 'Undo Interview Request' : 'Request Interview',
-          tone: requested ? PmPillTone.secondary : PmPillTone.primary,
-          onPressed: onToggle,
+        WalkTarget(
+          step: WalkStep.requestInterview,
+          child: PmPillButton(
+            label: requested ? 'Undo Interview Request' : 'Request Interview',
+            tone: requested ? PmPillTone.secondary : PmPillTone.primary,
+            onPressed: onToggle,
+          ),
         ),
       ],
     );
   }
 }
+
+Widget _maybeTarget(WalkStep? step, Widget child) =>
+    step == null ? child : WalkTarget(step: step, child: child);
 
 /// White bar with a grey top line.
 class _BottomBar extends StatelessWidget {

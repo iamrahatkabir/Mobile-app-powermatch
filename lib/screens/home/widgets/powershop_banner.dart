@@ -25,7 +25,9 @@ class PowershopBanner extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned.fill(child: Opacity(opacity: 0.6, child: Image.asset(_bg, fit: BoxFit.cover))),
+          Positioned.fill(
+            child: Opacity(opacity: 0.6, child: Image.asset(_bg, fit: BoxFit.cover)),
+          ),
           // Phone screenshots, anchored to the right edge like the design.
           Positioned(
             right: -5,
@@ -45,8 +47,10 @@ class PowershopBanner extends StatelessWidget {
                 Text('PowerShop', style: AppTextStyles.bodyLargeSemiBold),
                 SizedBox(
                   width: 134, // 130 in Figma; +4 so web text wraps to 2 lines like the design
-                  child: Text('Wolt, Netflix, Xbox etc gift cards & more...',
-                      style: AppTextStyles.bodySmallRegular),
+                  child: Text(
+                    'Wolt, Netflix, Xbox etc gift cards & more...',
+                    style: AppTextStyles.bodySmallRegular,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 ShadButton(

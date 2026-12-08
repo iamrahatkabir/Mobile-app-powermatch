@@ -4,6 +4,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
+import '../walkthrough/walkthrough.dart';
 import 'prototype_states.dart';
 
 /// PROTOTYPE ONLY — floating panel to switch design states.
@@ -129,6 +130,17 @@ class _Panel extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // One link for the whole guided tutorial (first login → all set).
+                  const _GroupLabel('Walkthrough'),
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: ShadButton.outline(
+                      size: ShadButtonSize.sm,
+                      onPressed: Walkthrough.arm,
+                      child: Text('Applicant first login', style: AppTextStyles.bodySmallMedium),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   const _GroupLabel('Screens'),
                   for (final screen in ScreenJump.values)
                     Padding(

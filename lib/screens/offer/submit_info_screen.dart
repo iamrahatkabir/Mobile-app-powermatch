@@ -8,6 +8,7 @@ import '../../components/pm_pill_button.dart';
 import '../../data/mock/offer_mock.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
+import '../../walkthrough/walkthrough.dart';
 import 'widgets/offer_widgets.dart';
 
 /// Step 2 of 4 — "Submit Info" (Figma: Blank 15725:54593, Error 15936:4322, Filled 15887:9631).
@@ -27,7 +28,10 @@ class SubmitInfoScreen extends StatefulWidget {
 class _SubmitInfoScreenState extends State<SubmitInfoScreen> {
   late final _controllers = [
     for (final f in OfferMock.submitFields)
-      TextEditingController(text: widget.prefilled ? f.filledValue : ''),
+      TextEditingController(
+        // Guided tutorial: already filled in.
+        text: widget.prefilled || Walkthrough.isActive ? f.filledValue : '',
+      ),
   ];
   bool _submitted = false;
 
@@ -55,10 +59,13 @@ class _SubmitInfoScreenState extends State<SubmitInfoScreen> {
         backgroundColor: AppColors.white,
         extendBody: true,
         bottomNavigationBar: OfferBottomAction(
-          child: PmPillButton(
-            label: 'Submit',
-            trailingIcon: PmIcons.arrowRight20,
-            onPressed: _submit,
+          child: WalkTarget(
+            step: WalkStep.submitInfo,
+            child: PmPillButton(
+              label: 'Submit',
+              trailingIcon: PmIcons.arrowRight20,
+              onPressed: _submit,
+            ),
           ),
         ),
         body: Column(

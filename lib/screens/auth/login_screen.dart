@@ -1,3 +1,4 @@
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -9,6 +10,7 @@ import '../../data/mock/login_mock.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
+import '../../walkthrough/walkthrough.dart';
 
 /// Login (Figma: "6. Sign in - Empty" 15893:3919 / "7. Sign in - Filled" 15893:3900).
 /// Empty and filled are the same screen; filled = after the user types.
@@ -35,7 +37,15 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _signIn() => Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+  /// First login after the walkthrough link → guided tutorial on Jobs for You.
+  void _signIn() {
+    if (Walkthrough.armed) {
+      Walkthrough.start();
+      Navigator.of(context).pushReplacementNamed(AppRoutes.jobs);
+    } else {
+      Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -145,14 +155,16 @@ class _OrDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget line() => Expanded(
-          child: SvgPicture.asset(PmIcons.dividerLine, height: 1, fit: BoxFit.fill),
-        );
+    Widget line() =>
+        Expanded(child: SvgPicture.asset(PmIcons.dividerLine, height: 1, fit: BoxFit.fill));
     return Row(
       children: [
         line(),
         const SizedBox(width: AppSpacing.sm),
-        Text('or sign in with', style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey500)),
+        Text(
+          'or sign in with',
+          style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey500),
+        ),
         const SizedBox(width: AppSpacing.sm),
         line(),
       ],
@@ -191,13 +203,15 @@ class _SignUpPrompt extends StatelessWidget {
     final base = AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey600);
     return Text.rich(
       textAlign: TextAlign.center,
-      TextSpan(children: [
-        TextSpan(text: 'Don’t have an account? ', style: base),
-        TextSpan(
-          text: 'Sign up',
-          style: AppTextStyles.bodyMediumSemiBold.copyWith(color: AppColors.blueDark),
-        ),
-      ]),
+      TextSpan(
+        children: [
+          TextSpan(text: 'Don’t have an account? ', style: base),
+          TextSpan(
+            text: 'Sign up',
+            style: AppTextStyles.bodyMediumSemiBold.copyWith(color: AppColors.blueDark),
+          ),
+        ],
+      ),
     );
   }
 }

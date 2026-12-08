@@ -7,6 +7,7 @@ import '../../components/pm_pill_button.dart';
 import '../../data/mock/offer_mock.dart';
 import '../../prototype/prototype_states.dart';
 import '../../theme/app_colors.dart';
+import '../../walkthrough/walkthrough.dart';
 import '../jobs/widgets/job_details_widgets.dart';
 import 'widgets/offer_widgets.dart';
 
@@ -29,10 +30,13 @@ class OfferDetailsScreen extends StatelessWidget {
             bottomNavigationBar: OfferBottomAction(
               child: hasJob
                   ? const OfferNote('Please contact PowerMatch to accept this offer.')
-                  : PmPillButton(
-                      label: 'Accept Offer',
-                      trailingIcon: PmIcons.arrowRight20,
-                      onPressed: () => Navigator.of(context).pushNamed(AppRoutes.submitInfo),
+                  : WalkTarget(
+                      step: WalkStep.acceptOffer,
+                      child: PmPillButton(
+                        label: 'Accept Offer',
+                        trailingIcon: PmIcons.arrowRight20,
+                        onPressed: () => Navigator.of(context).pushNamed(AppRoutes.submitInfo),
+                      ),
                     ),
             ),
             body: Column(

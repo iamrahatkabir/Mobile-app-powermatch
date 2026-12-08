@@ -10,6 +10,7 @@ import '../../prototype/prototype_states.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
+import '../../walkthrough/walkthrough.dart';
 import 'widgets/job_card.dart';
 import 'widgets/jobs_widgets.dart';
 
@@ -35,18 +36,16 @@ class JobsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               JobsHeader(
-                profileCard:
-                    state == JobsState.profileIncomplete ? const ProfileProgressCard() : null,
+                profileCard: state == JobsState.profileIncomplete
+                    ? const ProfileProgressCard()
+                    : null,
               ),
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.all(AppSpacing.md),
-                        child: JobsSearchBar(),
-                      ),
+                      const Padding(padding: EdgeInsets.all(AppSpacing.md), child: JobsSearchBar()),
                       switch (state) {
                         JobsState.profileIncomplete => const _ProfileIncomplete(),
                         JobsState.noMatches => const _NoMatches(),
@@ -145,14 +144,22 @@ class _MatchList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Guided tutorial shows sample jobs.
+    final jobs = Walkthrough.isActive ? JobsMock.tutorialMatches : JobsMock.matches;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, job) in JobsMock.matches.indexed) ...[
+          for (final (i, job) in jobs.indexed) ...[
             if (i > 0) const SizedBox(height: 12),
-            JobCard(job: job),
+            if (job == JobsMock.tutorialJob)
+              WalkTarget(
+                step: WalkStep.openJob,
+                child: JobCard(job: job),
+              )
+            else
+              JobCard(job: job),
           ],
         ],
       ),

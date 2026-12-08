@@ -34,10 +34,7 @@ class JobsHeader extends StatelessWidget {
                   const NotificationButton(hasUnread: true, outlined: true),
                 ],
               ),
-              if (profileCard != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                profileCard!,
-              ],
+              if (profileCard != null) ...[const SizedBox(height: AppSpacing.md), profileCard!],
             ],
           ),
         ),
@@ -79,7 +76,10 @@ class ProfileProgressCard extends StatelessWidget {
                   TextSpan(
                     style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey600),
                     children: [
-                      TextSpan(text: 'Complete your profile', style: AppTextStyles.bodySmallSemiBold),
+                      TextSpan(
+                        text: 'Complete your profile',
+                        style: AppTextStyles.bodySmallSemiBold,
+                      ),
                       const TextSpan(text: ' now to find better job matches faster.'),
                     ],
                   ),
@@ -109,12 +109,19 @@ class _ProgressRing extends StatelessWidget {
           // 42.98px SVG (38.58 ring + stroke bleed), centred 0.27px up-left.
           Transform.translate(
             offset: const Offset(-0.27, -0.27),
-            child: SvgPicture.asset('assets/images/jobs/ring_track.svg', width: 42.975, height: 42.975),
+            child: SvgPicture.asset(
+              'assets/images/jobs/ring_track.svg',
+              width: 42.975,
+              height: 42.975,
+            ),
           ),
           Transform.translate(
             offset: const Offset(-0.27, -0.27),
-            child: SvgPicture.asset('assets/images/jobs/ring_progress_80.svg',
-                width: 42.975, height: 42.975),
+            child: SvgPicture.asset(
+              'assets/images/jobs/ring_progress_80.svg',
+              width: 42.975,
+              height: 42.975,
+            ),
           ),
           Transform.translate(
             offset: const Offset(-1.4, 0),
@@ -209,8 +216,11 @@ class JobsEmptyState extends StatelessWidget {
           const SizedBox(height: 20),
           SizedBox(
             width: 211,
-            child: Text('No matches so far',
-                textAlign: TextAlign.center, style: AppTextStyles.bodyLargeMedium),
+            child: Text(
+              'No matches so far',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodyLargeMedium,
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           message,

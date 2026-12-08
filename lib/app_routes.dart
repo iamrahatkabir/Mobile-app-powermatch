@@ -12,6 +12,7 @@ import 'screens/offer/offer_details_screen.dart';
 import 'screens/offer/sign_contract_screen.dart';
 import 'screens/offer/submit_info_screen.dart';
 import 'screens/powershop/powershop_screen.dart';
+import 'screens/walkthrough/all_set_screen.dart';
 
 /// App navigation: Splash → Login → Home; bottom bar switches Home / Jobs.
 final appNavigatorKey = GlobalKey<NavigatorState>();
@@ -33,6 +34,9 @@ class AppRoutes {
   // PowerShop: gift cards → details sheet → purchase confirmed sheet.
   static const powerShop = '/powershop';
 
+  // Guided tutorial end screen.
+  static const allSet = '/walkthrough/all-set';
+
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final Widget page = switch (settings.name) {
       login => LoginScreen(prefilled: settings.arguments == LoginScreen.prefilledArg),
@@ -52,6 +56,7 @@ class AppRoutes {
       ),
       hired => const HiredScreen(),
       powerShop => PowerShopScreen(openSheet: settings.arguments as String?),
+      allSet => const AllSetScreen(),
       _ => const SplashScreen(),
     };
     return PageRouteBuilder(
