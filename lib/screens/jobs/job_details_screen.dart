@@ -18,6 +18,7 @@ import '../../walkthrough/walkthrough.dart';
 import '../offer/widgets/offer_widgets.dart';
 import 'widgets/job_card.dart';
 import 'widgets/job_details_widgets.dart';
+import 'widgets/interview_invite_sheet.dart';
 import 'widgets/reward_popup.dart';
 import 'widgets/view_schedule_sheet.dart';
 
@@ -44,6 +45,7 @@ class JobDetailsArgs {
     this.variant, {
     this.showToast = false,
     this.showReward = false,
+    this.showInviteSheet = false,
     this.jobTitle,
   });
 
@@ -54,6 +56,10 @@ class JobDetailsArgs {
 
   /// Offer Accepted only: show the "+1000 PP" reward popup on open (Figma 24538:74889).
   final bool showReward;
+
+  /// Interview only: open the "Ready for Your Invitation?" sheet on arrival
+  /// (guided tutorial Back).
+  final bool showInviteSheet;
 
   /// Request interview only: which job list card to update (null from the States switcher).
   final String? jobTitle;
@@ -94,6 +100,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
   final _scroll = ScrollController();
   Timer? _nudgeTimer;
   bool _userScrolled = false;
+  bool _returningToTop = false;
 
   void _onWalkStep() {
     _nudgeTimer?.cancel();
@@ -107,6 +114,14 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
       return;
     }
     if (Walkthrough.step.value != WalkStep.scrollDetails) return;
+    // Back from Request Interview (v2): return to the top and start over.
+    if (_scroll.hasClients && _scroll.offset > 0) {
+      _userScrolled = false;
+      _returningToTop = true;
+      _scroll
+          .animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut)
+          .whenComplete(() => _returningToTop = false);
+    }
     Future.delayed(const Duration(milliseconds: 700), _nudge);
     _nudgeTimer = Timer.periodic(const Duration(milliseconds: 3000), (_) => _nudge());
   }
@@ -132,6 +147,11 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
     super.initState();
     Walkthrough.step.addListener(_onWalkStep);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onWalkStep());
+    if (widget.args.showInviteSheet) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) InterviewInviteSheet.show(context);
+      });
+    }
     if (widget.args.showReward) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) RewardPopup.show(context);
@@ -144,8 +164,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
     final isInterview = _variant == JobDetailsVariant.interview;
     // Guided tutorial: Request Interview isn't sticky; it sits at the end of the details,
     // so the user scrolls to it.
-    final inlineRequestBar =
-        Walkthrough.isActive && _variant == JobDetailsVariant.requestInterview;
+    final inlineRequestBar = Walkthrough.isActive && _variant == JobDetailsVariant.requestInterview;
     final requestBar = _RequestInterviewBar(
       requested: _requested,
       onToggle: _toggleInterviewRequest,
@@ -155,11 +174,13 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
       child: Scaffold(
         backgroundColor: AppColors.grey50,
         bottomNavigationBar: switch (_variant) {
-          JobDetailsVariant.interview => const _NoteActionBar(
+          JobDetailsVariant.interview => _NoteActionBar(
             icon: PmIcons.calendarAi,
             text: 'You invited to a call interview at ',
             boldText: JobDetailsMock.interviewDate,
             primaryLabel: 'Confirm Interview',
+            primaryStep: WalkStep.confirmInterview,
+            onPrimary: () => InterviewInviteSheet.show(context),
           ),
           JobDetailsVariant.offer => _NoteActionBar(
             icon: PmIcons.briefcaseAi,
@@ -183,6 +204,8 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                 completeOnTap: false,
                 child: NotificationListener<ScrollNotification>(
                   onNotification: (n) {
+                    // Ignore our own scroll back to the top (v2 Back).
+                    if (_returningToTop) return false;
                     // Mouse wheel sends no UserScrollNotification; nudges stay under 100px.
                     if (n is UserScrollNotification || n.metrics.pixels > 100) {
                       _userScrolled = true;

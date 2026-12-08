@@ -4,6 +4,25 @@ import 'package:material_ui/material_ui.dart';
 /// PowerMatch design system icons (SVGs from Figma). Do not use Lucide.
 class PmIcons {
   static const _base = 'assets/icons';
+  static const arrowRightOrange = '$_base/arrow_right_orange.svg'; // 20, orange500
+  static const arrowRight14 = '$_base/arrow_right_14.svg'; // 14, grey500
+  static const arrowCoin = '$_base/arrow_coin.svg'; // 12, warning600 (coin badge)
+  static const xClose = '$_base/x_close.svg'; // 20, grey700
+  // Tier benefits list (gold = Holdspiller, blue = Stamspiller, orange = Anfører)
+  static const tierPointsGold = '$_base/tier_points_gold.svg';
+  static const tierShopGold = '$_base/tier_shop_gold.svg';
+  static const tierDollarBlue = '$_base/tier_dollar_blue.svg';
+  static const tierPointsBlue = '$_base/tier_points_blue.svg';
+  static const tierGiftBlue = '$_base/tier_gift_blue.svg';
+  static const tierMoneyBlue = '$_base/tier_money_blue.svg';
+  static const tierShopBlue = '$_base/tier_shop_blue.svg';
+  static const tierSpinBlue = '$_base/tier_spin_blue.svg';
+  static const tierDollarOrange = '$_base/tier_dollar_orange.svg';
+  static const tierPointsOrange = '$_base/tier_points_orange.svg';
+  static const tierGiftOrange = '$_base/tier_gift_orange.svg';
+  static const tierMoneyOrange = '$_base/tier_money_orange.svg';
+  static const tierShopOrange = '$_base/tier_shop_orange.svg';
+  static const tierSpinOrange = '$_base/tier_spin_orange.svg';
   static const menuBold = '$_base/menu_bold.svg';
   static const menu = '$_base/menu.svg'; // outline, inactive nav
   static const briefcase = '$_base/briefcase.svg';
@@ -55,6 +74,12 @@ class PmIcons {
   static const notifCalendarRemoveGreen = '$_base/notif_calendar_remove_green.svg';
   static const notifTimer = '$_base/notif_timer.svg';
   static const calendarAi = '$_base/calendar_ai.svg'; // black, on yellow circle
+
+  // Interview invitation sheet (Figma 24562:85127).
+  static const calendar24 = '$_base/calendar_24.svg'; // 24, black (featured icon)
+  static const calendar2Small = '$_base/calendar_2_16.svg'; // 16, grey500
+  static const clockSmall = '$_base/clock_16.svg'; // 16, grey500
+  static const keyboardOpenSmall = '$_base/keyboard_open_16.svg'; // 16, grey500
 
   // Job offer & contract flow (Figma 15725:68362).
   static const buildings = '$_base/buildings.svg'; // orange

@@ -8,7 +8,7 @@ import '../../../theme/app_theme.dart';
 const _bg = 'assets/images/home/powershop_banner.png';
 const _phone = 'assets/images/home/powershop_phone.png';
 
-/// PowerShop promo banner with phone screenshots.
+/// PowerShop promo banner with phone screenshots, 280px card in the home banner row (Figma 19133:28720).
 class PowershopBanner extends StatelessWidget {
   const PowershopBanner({super.key, this.onExplore});
 
@@ -17,7 +17,8 @@ class PowershopBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
+      width: 280,
+      height: 130,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         border: Border.all(color: AppColors.grey100),
@@ -26,21 +27,35 @@ class PowershopBanner extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: Opacity(opacity: 0.6, child: Image.asset(_bg, fit: BoxFit.cover)),
+            child: Opacity(
+              opacity: 0.6,
+              child: Image.asset(_bg, fit: BoxFit.cover),
+            ),
           ),
-          // Phone screenshots, anchored to the right edge like the design.
+          // Phone screenshots (Figma positions inside the border).
           Positioned(
-            right: -5,
+            left: 236,
             top: -44,
-            child: Image.asset(_phone, width: 90, height: 188, fit: BoxFit.cover),
+            child: Image.asset(
+              _phone,
+              width: 90,
+              height: 188,
+              fit: BoxFit.cover,
+            ),
           ),
           Positioned(
-            right: 28,
+            left: 153,
             top: 16,
-            child: Image.asset(_phone, width: 140, height: 292, fit: BoxFit.cover),
+            child: Image.asset(
+              _phone,
+              width: 140,
+              height: 292,
+              fit: BoxFit.cover,
+            ),
           ),
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            // 16 in Figma (border inside); Flutter adds the 1px border, so 15.
+            padding: const EdgeInsets.all(AppSpacing.md - 1),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -55,7 +70,9 @@ class PowershopBanner extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 ShadButton(
                   height: 32,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                   backgroundColor: AppColors.white,
                   hoverBackgroundColor: AppColors.grey50,
                   pressedBackgroundColor: AppColors.grey100,
@@ -63,7 +80,10 @@ class PowershopBanner extends StatelessWidget {
                     border: ShadBorder.all(radius: BorderRadius.circular(56)),
                   ),
                   onPressed: onExplore,
-                  child: Text('Explore Shop', style: AppTextStyles.bodySmallMedium),
+                  child: Text(
+                    'Explore Shop',
+                    style: AppTextStyles.bodySmallMedium,
+                  ),
                 ),
               ],
             ),

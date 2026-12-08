@@ -11,6 +11,8 @@ import 'home_applicant.dart';
 import 'widgets/benefits_section.dart';
 import 'widgets/home_header.dart';
 import 'widgets/powershop_banner.dart';
+import 'widgets/promo_banners.dart';
+import 'widgets/spin_wheel_sheet.dart';
 import 'widgets/tier_card.dart';
 import 'widgets/week_card.dart';
 import 'widgets/yellow_background.dart';
@@ -74,11 +76,15 @@ class _HomeCandidateWithJob extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.md,
+                      ),
                       child: Column(
                         children: [
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                            ),
                             child: WeekCard(
                               week: HomeMock.weekNumber,
                               hours: HomeMock.hoursWorked,
@@ -92,9 +98,15 @@ class _HomeCandidateWithJob extends StatelessWidget {
                             benefits: HomeMock.benefits,
                           ),
                           const SizedBox(height: 20),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                            child: PowershopBanner(onExplore: () {}),
+                          // Spin wheel, Refer a friend, PowerShop — left-right scroll.
+                          PromoBannerRow(
+                            banners: [
+                              SpinBanner(
+                                onTap: () => SpinWheelSheet.show(context),
+                              ),
+                              const ReferBanner(),
+                              PowershopBanner(onExplore: () {}),
+                            ],
                           ),
                         ],
                       ),

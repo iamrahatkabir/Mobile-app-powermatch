@@ -7,9 +7,6 @@ class HomeMock {
   static const powercoins = '1,670';
   static const hasUnreadNotifications = true;
 
-  // Applicant (no job)
-  static const applicantWeekRange = '26 Feb 2024 - 3 Mar 2024';
-
   // Tier
   static const currentTier = 'Stamspiller';
   static const nextTier = 'Anfører';

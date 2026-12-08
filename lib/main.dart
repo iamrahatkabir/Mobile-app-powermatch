@@ -5,6 +5,7 @@ import 'components/phone_frame.dart';
 import 'prototype/state_switcher.dart';
 import 'app_routes.dart';
 import 'theme/app_theme.dart';
+import 'walkthrough/walkthrough.dart';
 import 'walkthrough/walkthrough_overlay.dart';
 
 void main() => runApp(const PowerMatchApp());
@@ -20,6 +21,7 @@ class PowerMatchApp extends StatelessWidget {
       theme: AppTheme.light,
       themeMode: ThemeMode.light,
       navigatorKey: appNavigatorKey,
+      navigatorObservers: [Walkthrough.navObserver],
       initialRoute: AppRoutes.splash,
       onGenerateRoute: AppRoutes.onGenerateRoute,
       builder: (context, child) => StateSwitcher(

@@ -54,16 +54,14 @@ class AllSetScreen extends StatelessWidget {
                     Text(
                       'You finished the guided tutorial.',
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.bodyMediumRegular.copyWith(
-                        color: AppColors.grey600,
-                      ),
+                      style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey600),
                     ),
                     const Spacer(),
                     PmPillButton(
                       label: 'Continue',
-                      onPressed: () => Navigator.of(
-                        context,
-                      ).pushNamedAndRemoveUntil(AppRoutes.jobs, (_) => false),
+                      onPressed: () =>
+                          Navigator.of(context)
+                              .pushNamedAndRemoveUntil(AppRoutes.jobs, (_) => false),
                     ),
                   ],
                 ),

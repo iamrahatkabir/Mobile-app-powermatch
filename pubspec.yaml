@@ -64,12 +64,15 @@ flutter:
   assets:
     - assets/icons/
     - assets/images/home/
+    - assets/images/home/applicant/
+    - assets/images/spin/
+    - assets/images/tier_benefits/
     - assets/images/brand/
     - assets/images/jobs/
     - assets/images/offer/
+    - assets/images/interview/
     - assets/images/reward/
     - assets/images/shop/
-    - assets/images/walkthrough/
     - assets/sounds/
 
   # To add assets to your application, add an assets section, like this:

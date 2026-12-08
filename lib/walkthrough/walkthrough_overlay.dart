@@ -22,8 +22,7 @@ class WalkthroughOverlay extends StatefulWidget {
   State<WalkthroughOverlay> createState() => _WalkthroughOverlayState();
 }
 
-class _WalkthroughOverlayState extends State<WalkthroughOverlay>
-    with TickerProviderStateMixin {
+class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProviderStateMixin {
   final _stackKey = GlobalKey();
   late final Ticker _ticker = createTicker((_) => _track());
   late final _pulse = AnimationController(
@@ -70,11 +69,10 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay>
   Widget build(BuildContext context) {
     final step = Walkthrough.step.value;
     final hole = _hole?.inflate(6);
-    // v2: never dim.
+    // v2: no overlay at all.
     final dim =
         !Walkthrough.v2 &&
-        (step == WalkStep.welcome ||
-            (hole != null && !step!.onPopup && !step.isScroll));
+        (step == WalkStep.welcome || (hole != null && !step!.onPopup && !step.isScroll));
     return Stack(
       key: _stackKey,
       children: [
@@ -82,6 +80,7 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay>
         if (step != null) ...[
           Positioned.fill(
             child: _TapBlocker(
+              // Only the indicated target can be used (v2: or Next on the tooltip).
               hole: hole,
               child: AnimatedOpacity(
                 opacity: dim ? 1 : 0,
@@ -92,26 +91,19 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay>
               ),
             ),
           ),
-          // No dim (popup steps, or v2): still ring the button so it's clear what to tap.
-          if (hole != null &&
-              (step.onPopup || (Walkthrough.v2 && !step.isScroll)))
+          // No dim (popup steps, or v2): still ring the target so it's clear where.
+          if (hole != null && (step.onPopup || (Walkthrough.v2 && !step.isScroll)))
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
-                  painter: _SpotlightPainter(
-                    hole: hole,
-                    pulse: _pulse,
-                    dim: false,
-                  ),
+                  painter: _SpotlightPainter(hole: hole, pulse: _pulse, dim: false),
                 ),
               ),
             ),
           Positioned.fill(
             child: Material(
               type: MaterialType.transparency,
-              child: LayoutBuilder(
-                builder: (context, box) => _cards(step, hole, box.biggest),
-              ),
+              child: LayoutBuilder(builder: (context, box) => _cards(step, hole, box.biggest)),
             ),
           ),
         ],
@@ -129,23 +121,20 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay>
           curve: Curves.easeOutBack,
           left: 8,
           right: 8,
-          top: step == WalkStep.openNotification ? top + 8 : -140,
-          child: const WalkTarget(
-            step: WalkStep.openNotification,
-            child: _PushNotification(),
+          top: step.isPush ? top + 8 : -140,
+          child: WalkTarget(
+            step: step.isPush ? step : WalkStep.openNotification,
+            child: _PushNotification(invite: step == WalkStep.openInvite),
           ),
         ),
-        if (step == WalkStep.welcome)
+        if (Walkthrough.v2)
+          ..._tipV2(step, hole, size)
+        else if (step == WalkStep.welcome)
           const Center(
             child: Padding(padding: EdgeInsets.all(16), child: _WelcomeCard()),
           )
-        else if (step == WalkStep.waiting)
-          const Positioned(
-            left: 16,
-            right: 16,
-            bottom: 32,
-            child: _WaitingCard(),
-          )
+        else if (step.isWait)
+          Positioned(left: 16, right: 16, bottom: 32, child: _WaitingCard(step: step))
         else if (step.isScroll && hole != null)
           Positioned(
             left: 16,
@@ -153,29 +142,88 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay>
             bottom: 16 + MediaQuery.paddingOf(context).bottom,
             child: IgnorePointer(child: _ScrollCue(text: step.hint!)),
           )
-        else if (hole != null) ...[
-          // v2: a hand taps the target (fingertip on it, under the hint card).
-          if (Walkthrough.v2)
-            Positioned(
-              left: hole.center.dx - _TapHand.fingertip.dx,
-              top: hole.center.dy - _TapHand.fingertip.dy,
-              child: const IgnorePointer(child: _TapHand()),
-            ),
+        else if (hole != null)
           _placeHint(step, hole, size),
-        ],
       ],
     );
+  }
+
+  /// v2: colorful welcome card, or the tooltip next to the target (bottom when
+  /// there's no single target to point at).
+  List<Widget> _tipV2(WalkStep step, Rect? hole, Size size) {
+    if (step == WalkStep.welcome) {
+      return const [
+        Center(
+          child: Padding(padding: EdgeInsets.all(16), child: _WelcomeCardV2()),
+        ),
+      ];
+    }
+    final bottom = 16 + MediaQuery.paddingOf(context).bottom;
+    if (step.isWait || step.isScroll) {
+      return [
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: bottom,
+          child: _TipCard(key: ValueKey(step), step: step, onNext: _next),
+        ),
+      ];
+    }
+    if (hole == null) return const [];
+    if (step.hintAtTop) {
+      return [
+        Positioned(
+          left: 16,
+          right: 16,
+          top: MediaQuery.paddingOf(context).top + 16,
+          child: _TipCard(key: ValueKey(step), step: step, onNext: _next),
+        ),
+      ];
+    }
+    final below = step.onPopup || hole.center.dy < size.height / 2;
+    // Arrow under the target's centre, kept off the rounded corners.
+    final arrowX = (hole.center.dx - 16).clamp(24.0, size.width - 32 - 24);
+    return [
+      Positioned(
+        left: 16,
+        right: 16,
+        top: below ? hole.bottom + 6 : null,
+        bottom: below ? null : size.height - hole.top + 6,
+        child: _TipCard(
+          key: ValueKey(step),
+          step: step,
+          arrowX: arrowX,
+          arrowUp: below,
+          onNext: _next,
+        ),
+      ),
+    ];
+  }
+
+  /// v2 Next: steps without a button move on; others tap the target for the user.
+  void _next() {
+    final step = Walkthrough.step.value;
+    if (step == null) return;
+    if (step == WalkStep.welcome || step.isWait || step.isScroll) {
+      Walkthrough.complete(step);
+      return;
+    }
+    final box = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    final hole = _hole;
+    if (box == null || hole == null) return;
+    Walkthrough.tapAt(box.localToGlobal(hole.center));
   }
 
   /// Hint card below the target, or above it when the target is low on screen.
   Widget _placeHint(WalkStep step, Rect hole, Size size) {
     final below = step.onPopup || hole.center.dy < size.height / 2;
     final card = _HintCard(key: ValueKey(step), step: step);
+    final topOfScreen = MediaQuery.paddingOf(context).top + 16;
     return Positioned(
       left: 16,
       right: 16,
-      top: below ? hole.bottom + 12 : null,
-      bottom: below ? null : size.height - hole.top + 12,
+      top: step.hintAtTop ? topOfScreen : (below ? hole.bottom + 12 : null),
+      bottom: step.hintAtTop || below ? null : size.height - hole.top + 12,
       child: TweenAnimationBuilder<double>(
         key: ValueKey(step),
         tween: Tween(begin: 0, end: 1),
@@ -183,10 +231,7 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay>
         curve: Curves.easeOut,
         builder: (_, t, child) => Opacity(
           opacity: t,
-          child: Transform.translate(
-            offset: Offset(0, (below ? -8 : 8) * (1 - t)),
-            child: child,
-          ),
+          child: Transform.translate(offset: Offset(0, (below ? -8 : 8) * (1 - t)), child: child),
         ),
         child: card,
       ),
@@ -201,14 +246,11 @@ class _TapBlocker extends SingleChildRenderObjectWidget {
   final Rect? hole;
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderTapBlocker(hole);
+  RenderObject createRenderObject(BuildContext context) => _RenderTapBlocker(hole);
 
   @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderTapBlocker renderObject,
-  ) => renderObject.hole = hole;
+  void updateRenderObject(BuildContext context, _RenderTapBlocker renderObject) =>
+      renderObject.hole = hole;
 }
 
 class _RenderTapBlocker extends RenderProxyBox {
@@ -219,6 +261,7 @@ class _RenderTapBlocker extends RenderProxyBox {
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
     if (!size.contains(position)) return false;
+    if (Walkthrough.simulatingTap) return false;
     if (hole?.contains(position) ?? false) return false;
     result.add(BoxHitTestEntry(this, position));
     return true;
@@ -241,10 +284,7 @@ class _SpotlightPainter extends CustomPainter {
     final full = Path()..addRect(Offset.zero & size);
     final h = hole;
     if (h == null) {
-      canvas.drawPath(
-        full,
-        Paint()..color = AppColors.black.withValues(alpha: 0.4),
-      );
+      canvas.drawPath(full, Paint()..color = AppColors.black.withValues(alpha: 0.4));
       return;
     }
     final rrect = RRect.fromRectAndRadius(h, const Radius.circular(14));
@@ -276,8 +316,7 @@ class _SpotlightPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SpotlightPainter old) =>
-      old.hole != hole || old.dim != dim;
+  bool shouldRepaint(_SpotlightPainter old) => old.hole != hole || old.dim != dim;
 }
 
 /// "Guided tutorial" label on the welcome card.
@@ -305,7 +344,7 @@ class _Card extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: Walkthrough.v2 ? AppShadows.tooltip : AppShadows.dropShadow24,
+        boxShadow: AppShadows.dropShadow24,
       ),
       child: child,
     );
@@ -323,9 +362,7 @@ class _HintCard extends StatelessWidget {
     return _Card(
       child: Text(
         step.hint!,
-        style: AppTextStyles.bodyLargeSemiBold.copyWith(
-          color: AppColors.grey900,
-        ),
+        style: AppTextStyles.bodyLargeSemiBold.copyWith(color: AppColors.grey900),
       ),
     );
   }
@@ -342,12 +379,9 @@ class _ScrollCue extends StatefulWidget {
   State<_ScrollCue> createState() => _ScrollCueState();
 }
 
-class _ScrollCueState extends State<_ScrollCue>
-    with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  )..repeat();
+class _ScrollCueState extends State<_ScrollCue> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))
+    ..repeat();
 
   @override
   void dispose() {
@@ -365,9 +399,7 @@ class _ScrollCueState extends State<_ScrollCue>
           builder: (_, _) {
             final t = _c.value;
             // Bounce down and back once per cycle.
-            final bounce = Curves.easeInOut.transform(
-              t < 0.5 ? t * 2 : (1 - t) * 2,
-            );
+            final bounce = Curves.easeInOut.transform(t < 0.5 ? t * 2 : (1 - t) * 2);
             return SizedBox(
               width: 88,
               height: 88,
@@ -380,9 +412,7 @@ class _ScrollCueState extends State<_ScrollCue>
                     height: 56 + 32 * t,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppColors.primary600.withValues(
-                        alpha: 0.5 * (1 - t),
-                      ),
+                      color: AppColors.primary600.withValues(alpha: 0.5 * (1 - t)),
                     ),
                   ),
                   Container(
@@ -400,19 +430,13 @@ class _ScrollCueState extends State<_ScrollCue>
                         children: [
                           Opacity(
                             opacity: 0.45 + 0.55 * bounce,
-                            child: const PmIcon(
-                              PmIcons.arrowDownDark,
-                              size: 20,
-                            ),
+                            child: const PmIcon(PmIcons.arrowDownDark, size: 20),
                           ),
                           Transform.translate(
                             offset: const Offset(0, -10),
                             child: Opacity(
                               opacity: 1 - 0.55 * bounce,
-                              child: const PmIcon(
-                                PmIcons.arrowDownDark,
-                                size: 20,
-                              ),
+                              child: const PmIcon(PmIcons.arrowDownDark, size: 20),
                             ),
                           ),
                         ],
@@ -435,9 +459,7 @@ class _ScrollCueState extends State<_ScrollCue>
           child: Text(
             widget.text,
             textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMediumSemiBold.copyWith(
-              color: AppColors.white,
-            ),
+            style: AppTextStyles.bodyMediumSemiBold.copyWith(color: AppColors.white),
           ),
         ),
       ],
@@ -455,29 +477,21 @@ class _WelcomeCard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SvgPicture.asset(
-            'assets/images/brand/logomark_64.svg',
-            width: 56,
-            height: 56,
-          ),
+          SvgPicture.asset('assets/images/brand/logomark_64.svg', width: 56, height: 56),
           const SizedBox(height: 16),
           const _TutorialLabel(),
           const SizedBox(height: 8),
           Text(
             'Welcome to PowerMatch!',
             textAlign: TextAlign.center,
-            style: AppTextStyles.bodyXLargeSemiBold.copyWith(
-              color: AppColors.grey900,
-            ),
+            style: AppTextStyles.bodyXLargeSemiBold.copyWith(color: AppColors.grey900),
           ),
           const SizedBox(height: 8),
           Text(
             'Everything you’ll see here is sample data. '
             'Let’s take a quick tour: find a job, get hired and spend your rewards.',
             textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMediumRegular.copyWith(
-              color: AppColors.grey600,
-            ),
+            style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey600),
           ),
           const SizedBox(height: 20),
           PmPillButton(
@@ -491,7 +505,9 @@ class _WelcomeCard extends StatelessWidget {
 }
 
 class _WaitingCard extends StatelessWidget {
-  const _WaitingCard();
+  const _WaitingCard({required this.step});
+
+  final WalkStep step;
 
   @override
   Widget build(BuildContext context) {
@@ -502,10 +518,7 @@ class _WaitingCard extends StatelessWidget {
           const SizedBox(
             width: 20,
             height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              color: AppColors.warning500,
-            ),
+            child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.warning500),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -513,19 +526,14 @@ class _WaitingCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  WalkStep.waiting.hint!,
-                  style: AppTextStyles.bodyMediumSemiBold.copyWith(
-                    color: AppColors.grey900,
-                  ),
+                  step.hint!,
+                  style: AppTextStyles.bodyMediumSemiBold.copyWith(color: AppColors.grey900),
                 ),
                 const SizedBox(height: 2),
                 // Real replies take longer than in the tutorial.
                 Text(
-                  'In real life this can take a few days. We’ll notify you when a company '
-                  'invites you to an interview or sends you an offer.',
-                  style: AppTextStyles.bodySmallRegular.copyWith(
-                    color: AppColors.grey600,
-                  ),
+                  step.note!,
+                  style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey600),
                 ),
               ],
             ),
@@ -538,13 +546,15 @@ class _WaitingCard extends StatelessWidget {
 
 /// Phone-style push notification; tapping it opens Notifications.
 class _PushNotification extends StatelessWidget {
-  const _PushNotification();
+  const _PushNotification({required this.invite});
+
+  /// Interview invitation (true) or job offer (false).
+  final bool invite;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () =>
-          appNavigatorKey.currentState?.pushNamed(AppRoutes.notifications),
+      onTap: () => appNavigatorKey.currentState?.pushNamed(AppRoutes.notifications),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -556,11 +566,7 @@ class _PushNotification extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: SvgPicture.asset(
-                'assets/images/brand/logomark_64.svg',
-                width: 40,
-                height: 40,
-              ),
+              child: SvgPicture.asset('assets/images/brand/logomark_64.svg', width: 40, height: 40),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -572,32 +578,26 @@ class _PushNotification extends StatelessWidget {
                       Expanded(
                         child: Text(
                           'PowerMatch',
-                          style: AppTextStyles.bodySmallMedium.copyWith(
-                            color: AppColors.grey500,
-                          ),
+                          style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey500),
                         ),
                       ),
                       Text(
                         'now',
-                        style: AppTextStyles.bodySmallRegular.copyWith(
-                          color: AppColors.grey400,
-                        ),
+                        style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey400),
                       ),
                     ],
                   ),
                   Text(
-                    'You’ve got a job offer!',
-                    style: AppTextStyles.bodyMediumSemiBold.copyWith(
-                      color: AppColors.grey900,
-                    ),
+                    invite ? 'You’ve got an interview invitation!' : 'You’ve got a job offer!',
+                    style: AppTextStyles.bodyMediumSemiBold.copyWith(color: AppColors.grey900),
                   ),
                   Text(
-                    '${OfferMock.companyName} sent you an offer for Carpenter.',
+                    invite
+                        ? '${OfferMock.companyName} invited you to a phone call interview.'
+                        : '${OfferMock.companyName} sent you an offer for Carpenter.',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodySmallRegular.copyWith(
-                      color: AppColors.grey600,
-                    ),
+                    style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey600),
                   ),
                 ],
               ),
@@ -609,79 +609,241 @@ class _PushNotification extends StatelessWidget {
   }
 }
 
-/// Guided tutorial v2: 3D pointing hand (from the designer) that keeps tapping, with a ripple at the fingertip.
-class _TapHand extends StatefulWidget {
-  const _TapHand();
+/// v2 tooltip: yellow gradient card with an arrow to the target, the hint,
+/// close (skip the tutorial), Back and Next.
+class _TipCard extends StatelessWidget {
+  const _TipCard({
+    super.key,
+    required this.step,
+    required this.onNext,
+    this.arrowX,
+    this.arrowUp = true,
+  });
 
-  static const asset = 'assets/images/walkthrough/hand_tap.png';
-  static const size = 64.0;
+  final WalkStep step;
+  final VoidCallback onNext;
 
-  /// Fingertip inside the 350×350 image (x 148, y 30), scaled to [size].
-  static const fingertip = Offset(size * 148 / 350, size * 30 / 350);
+  /// Arrow's left edge inside the card; null = no arrow.
+  final double? arrowX;
+  final bool arrowUp;
 
-  @override
-  State<_TapHand> createState() => _TapHandState();
-}
-
-class _TapHandState extends State<_TapHand> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
+  static const _arrow = Size(20, 10);
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (context, child) {
-        final t = _c.value;
-        // 0–0.25 press down, 0.25–0.5 release, then rest; ripple grows after the press.
-        final press = t < 0.25 ? t / 0.25 : (t < 0.5 ? 1 - (t - 0.25) / 0.25 : 0.0);
-        final ripple = t < 0.2 ? 0.0 : ((t - 0.2) / 0.6).clamp(0.0, 1.0);
-        const tip = _TapHand.fingertip;
-        return SizedBox(
-          width: _TapHand.size,
-          height: _TapHand.size,
-          child: Stack(
-            clipBehavior: Clip.none,
+    final card = Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.primary400, AppColors.primary600],
+        ),
+        boxShadow: AppShadows.dropShadow24,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Positioned(
-                left: tip.dx - 18,
-                top: tip.dy - 18,
-                child: Opacity(
-                  opacity: (1 - ripple) * 0.35,
-                  child: Transform.scale(
-                    scale: 0.2 + 0.8 * ripple,
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: const BoxDecoration(
-                        color: AppColors.grey900,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    step.hint!,
+                    style: AppTextStyles.bodyLargeSemiBold.copyWith(color: AppColors.grey900),
                   ),
                 ),
               ),
-              Transform.translate(
-                offset: Offset(0, 3 * press),
-                child: Transform.scale(
-                  scale: 1 - 0.1 * press,
-                  alignment: Alignment.topCenter,
-                  child: child,
-                ),
+              const SizedBox(width: 8),
+              // Close = skip the tutorial and explore on your own.
+              ShadIconButton.ghost(
+                width: 32,
+                height: 32,
+                padding: EdgeInsets.zero,
+                hoverBackgroundColor: AppColors.black.withValues(alpha: 0.06),
+                onPressed: Walkthrough.stop,
+                icon: const PmIcon(PmIcons.close, size: 20),
               ),
             ],
           ),
-        );
-      },
-      child: Image.asset(_TapHand.asset, width: _TapHand.size, height: _TapHand.size),
+          if (step.note != null) ...[
+            const SizedBox(height: 4),
+            Padding(
+              padding: const EdgeInsets.only(right: 40),
+              child: Text(
+                step.note!,
+                style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey800),
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              if (Walkthrough.canGoBack)
+                _TipButton(label: 'Back', dark: false, onPressed: Walkthrough.back),
+              const Spacer(),
+              _TipButton(label: 'Next', dark: true, onPressed: onNext),
+            ],
+          ),
+        ],
+      ),
+    );
+    final x = arrowX;
+    final content = x == null
+        ? card
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (arrowUp) _arrowAt(x, up: true),
+              card,
+              if (!arrowUp) _arrowAt(x, up: false),
+            ],
+          );
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+      builder: (_, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(offset: Offset(0, (arrowUp ? -8 : 8) * (1 - t)), child: child),
+      ),
+      child: content,
+    );
+  }
+
+  Widget _arrowAt(double x, {required bool up}) => Padding(
+    padding: EdgeInsets.only(left: x),
+    child: CustomPaint(
+      size: _arrow,
+      painter: _ArrowPainter(up: up, color: up ? AppColors.primary400 : AppColors.primary600),
+    ),
+  );
+}
+
+class _ArrowPainter extends CustomPainter {
+  const _ArrowPainter({required this.up, required this.color});
+
+  final bool up;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = up
+        ? (Path()
+            ..moveTo(0, size.height)
+            ..lineTo(size.width / 2, 0)
+            ..lineTo(size.width, size.height))
+        : (Path()
+            ..moveTo(0, 0)
+            ..lineTo(size.width / 2, size.height)
+            ..lineTo(size.width, 0));
+    canvas.drawPath(path..close(), Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_ArrowPainter old) => old.up != up || old.color != color;
+}
+
+/// v2 tooltip / welcome pill: dark (main action) or soft (Back, Skip).
+class _TipButton extends StatelessWidget {
+  const _TipButton({
+    required this.label,
+    required this.dark,
+    required this.onPressed,
+    this.fullWidth = false,
+  });
+
+  final String label;
+  final bool dark;
+  final VoidCallback onPressed;
+  final bool fullWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final soft = AppColors.black.withValues(alpha: 0.08);
+    final softPressed = AppColors.black.withValues(alpha: 0.14);
+    return ShadButton(
+      width: fullWidth ? double.infinity : null,
+      height: fullWidth ? 48 : 40,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      backgroundColor: dark ? AppColors.grey900 : soft,
+      hoverBackgroundColor: dark ? AppColors.grey800 : softPressed,
+      pressedBackgroundColor: dark ? AppColors.grey800 : softPressed,
+      decoration: ShadDecoration(
+        border: ShadBorder.all(radius: BorderRadius.circular(56)),
+        disableSecondaryBorder: true,
+      ),
+      onPressed: onPressed,
+      child: Text(
+        label,
+        style: AppTextStyles.bodyMediumMedium.copyWith(
+          color: dark ? AppColors.white : AppColors.grey900,
+        ),
+      ),
+    );
+  }
+}
+
+/// v2 welcome: yellow gradient card.
+class _WelcomeCardV2 extends StatelessWidget {
+  const _WelcomeCardV2();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.primary400, AppColors.primary600],
+        ),
+        boxShadow: AppShadows.dropShadow24,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: const BoxDecoration(
+              color: AppColors.white,
+              shape: BoxShape.circle,
+              boxShadow: AppShadows.dropShadow24,
+            ),
+            child: SvgPicture.asset('assets/images/brand/logomark_64.svg', width: 48, height: 48),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'Guided tutorial',
+            style: AppTextStyles.bodySmallSemiBold.copyWith(color: AppColors.grey700),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Welcome to PowerMatch!',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.headingH4Bold.copyWith(color: AppColors.grey900),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Everything you’ll see here is sample data. '
+            'Let’s take a quick tour: find a job, get hired and spend your rewards.',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey800),
+          ),
+          const SizedBox(height: 24),
+          _TipButton(
+            label: 'Start tutorial',
+            dark: true,
+            fullWidth: true,
+            onPressed: () => Walkthrough.complete(WalkStep.welcome),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import '../../app_routes.dart';
 import '../../components/pm_icon.dart';
 import '../../screens/jobs/job_details_screen.dart';
 import '../../theme/app_colors.dart';
+import '../../walkthrough/walkthrough.dart';
 
 /// Part of a notification message; [bold] parts are darker Medium text.
 class MessagePart {
@@ -24,6 +25,7 @@ class AppNotification {
     this.action,
     this.actionRoute,
     this.actionArgument,
+    this.walkStep,
     this.isRead = false,
   });
 
@@ -39,6 +41,9 @@ class AppNotification {
   /// Screen the action opens (null = no action in the prototype yet).
   final String? actionRoute;
   final Object? actionArgument;
+
+  /// Guided tutorial step that taps the action (only this one shows then).
+  final WalkStep? walkStep;
 
   /// Read notifications show their text at 50% opacity.
   final bool isRead;
@@ -56,6 +61,18 @@ class NotificationsMock {
       action: 'View Offer',
       actionRoute: AppRoutes.jobDetails,
       actionArgument: JobDetailsArgs(JobDetailsVariant.offer),
+      walkStep: WalkStep.viewOffer,
+    ),
+    AppNotification(
+      icon: PmIcons.notifBriefcase,
+      iconBackground: AppColors.blueLight50,
+      title: 'Interview invitation',
+      time: '5 mins ago',
+      message: [MessagePart('Reno Power APS invited you to a phone call interview.')],
+      action: 'View Interview',
+      actionRoute: AppRoutes.jobDetails,
+      actionArgument: JobDetailsArgs(JobDetailsVariant.interview),
+      walkStep: WalkStep.viewInterview,
     ),
     AppNotification(
       icon: PmIcons.notifTimerPause,

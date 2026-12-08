@@ -106,6 +106,14 @@ class JobDetailsMock {
 
   static const interviewDate = '24 May 2025, time 15:00 - 16:00';
 
+  // Interview invitation sheet after "Confirm Interview" (Figma 24562:85127).
+  static const inviteTitle = 'Ready for Your Invitation?';
+  static const inviteText =
+      'You are invited to an interview by the company, approve your invitation';
+  static const inviteDate = '20 May 2024';
+  static const inviteTime = '15:00 - 16:00';
+  static const inviteType = 'Phone Call Interview';
+
   // ── Offer / Offer Accepted versions (Figma 15683:27755, 15725:67132) ──
 
   static const offerJobPreference = [

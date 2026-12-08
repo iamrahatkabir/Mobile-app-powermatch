@@ -14,6 +14,7 @@ class HomeHeader extends StatelessWidget {
     required this.avatar,
     required this.powercoins,
     required this.hasUnread,
+    this.showCoinArrow = false,
   });
 
   final String name;
@@ -21,13 +22,23 @@ class HomeHeader extends StatelessWidget {
   final String powercoins;
   final bool hasUnread;
 
+  /// Small arrow after the coin count (Applicant home).
+  final bool showCoinArrow;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          ClipOval(child: Image.asset(avatar, width: 40, height: 40, fit: BoxFit.cover)),
+          ClipOval(
+            child: Image.asset(
+              avatar,
+              width: 40,
+              height: 40,
+              fit: BoxFit.cover,
+            ),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -35,7 +46,7 @@ class HomeHeader extends StatelessWidget {
               children: [
                 Text('Hi, $name', style: AppTextStyles.bodyMediumMedium),
                 const SizedBox(height: 2),
-                _CoinBadge(value: powercoins),
+                _CoinBadge(value: powercoins, showArrow: showCoinArrow),
               ],
             ),
           ),
@@ -48,9 +59,10 @@ class HomeHeader extends StatelessWidget {
 }
 
 class _CoinBadge extends StatelessWidget {
-  const _CoinBadge({required this.value});
+  const _CoinBadge({required this.value, this.showArrow = false});
 
   final String value;
+  final bool showArrow;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +78,16 @@ class _CoinBadge extends StatelessWidget {
         children: [
           const PmIcon(PmIcons.powercoin, size: 17),
           const SizedBox(width: 2),
-          Text(value, style: AppTextStyles.bodySmallSemiBold.copyWith(color: AppColors.warning600)),
+          Text(
+            value,
+            style: AppTextStyles.bodySmallSemiBold.copyWith(
+              color: AppColors.warning600,
+            ),
+          ),
+          if (showArrow) ...[
+            const SizedBox(width: 2),
+            const PmIcon(PmIcons.arrowCoin, size: 12),
+          ],
         ],
       ),
     );
@@ -75,7 +96,11 @@ class _CoinBadge extends StatelessWidget {
 
 /// Round bell button with unread dot; opens Notifications. Yellow on Home; white with border when [outlined].
 class NotificationButton extends StatelessWidget {
-  const NotificationButton({super.key, required this.hasUnread, this.outlined = false});
+  const NotificationButton({
+    super.key,
+    required this.hasUnread,
+    this.outlined = false,
+  });
 
   final bool hasUnread;
   final bool outlined;
@@ -98,7 +123,10 @@ class NotificationButton extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.grey200),
             )
-          : const BoxDecoration(color: AppColors.primary400, shape: BoxShape.circle),
+          : const BoxDecoration(
+              color: AppColors.primary400,
+              shape: BoxShape.circle,
+            ),
       child: Stack(
         alignment: Alignment.center,
         children: [

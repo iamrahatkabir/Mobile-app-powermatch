@@ -55,6 +55,7 @@ enum ScreenJump {
   loginEmpty('Login · Empty', AppRoutes.login),
   loginFilled('Login · Filled', AppRoutes.login, LoginScreen.prefilledArg),
   home('Home', AppRoutes.home),
+  tierBenefits('Tier benefits', AppRoutes.tierBenefits),
   jobs('Jobs', AppRoutes.jobs),
   jobDetailsInterview('Job details · Interview', AppRoutes.jobDetails),
   jobDetailsRequestInterview(

@@ -1,23 +1,46 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_routes.dart';
 import '../data/mock/jobs_mock.dart';
 import '../prototype/prototype_states.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/jobs/job_details_screen.dart';
+import '../screens/powershop/powershop_screen.dart';
 
-/// Guided tutorial for an applicant's first login (sample data only, not skippable).
-/// Flow: Jobs → job details (Request Interview) → push notification → offer →
-/// offer steps 1–4 → reward → PowerShop purchase → "You're all set".
+/// Guided tutorial for an applicant's first login (sample data only).
+/// Flow: Jobs → job details (Request Interview) → interview invitation
+/// (push → View Interview → Confirm → Approve Schedule) → interview completed →
+/// offer push → offer steps 1–4 → reward → PowerShop purchase → "You're all set".
 enum WalkStep {
   welcome(null),
   openJob('This job is a 96% match for you. Tap to open it.'),
   scrollDetails('Scroll down to see the full job details.'),
   requestInterview('Like it? Request an interview.'),
-  waiting('Interview requested!'),
-  openNotification('The company replied. Tap the notification.'),
+  waiting(
+    'Interview requested!',
+    note:
+        'In real life this can take a few days. We’ll notify you when a company '
+        'invites you to an interview or sends you an offer.',
+  ),
+  openInvite('The company invited you to an interview. Tap the notification.'),
+  viewInterview('You got an interview invitation! Open it.'),
+  confirmInterview(
+    'They want a phone call. Interviews can also be in person or on Google Meet. '
+    'Confirm it.',
+  ),
+  approveSchedule('Check the date and time, then approve.'),
+  interviewDone(
+    'Interview completed!',
+    note:
+        'In real life the company decides after the interview. '
+        'We’ll notify you if they send you an offer.',
+  ),
+  openNotification('The company sent you an offer. Tap the notification.'),
   viewOffer('You got a job offer! Open it.'),
   viewDetails('See what the company is offering.'),
   acceptOffer('Looks good. Accept the offer.'),
@@ -29,13 +52,26 @@ enum WalkStep {
   purchase('Buy it with your PowerPoints.'),
   gotIt('Done! Your reward is on its way.');
 
-  const WalkStep(this.hint);
+  const WalkStep(this.hint, {this.note});
 
   final String? hint;
+
+  /// Extra line under the hint on "time passes" cards.
+  final String? note;
+
+  /// Time passes here (no button): v1 moves on by itself, v2 waits for Next.
+  bool get isWait => this == waiting || this == interviewDone;
+
+  /// A push notification slides in from the top; tapping it opens Notifications.
+  bool get isPush => this == openInvite || this == openNotification;
 
   /// Reward popup has its own dark backdrop and its card sits above the button:
   /// no extra dim, hint goes below.
   bool get onPopup => this == goToPowerShop;
+
+  /// Hint at the top of the screen (no arrow) so it doesn't cover what to read,
+  /// e.g. the interview date/time on the invitation sheet.
+  bool get hintAtTop => this == approveSchedule;
 
   /// The user scrolls the target (no tap): no dim, hint pinned to the bottom.
   bool get isScroll => this == scrollDetails;
@@ -51,8 +87,21 @@ class Walkthrough {
   /// Set by the "Walkthrough" link: the next Sign In starts the tutorial.
   static bool armed = false;
 
-  /// Version 2: same tutorial, no dark overlay; tooltips get a drop shadow.
+  /// Version 2: no overlay; the user drives the tutorial from the tooltip
+  /// (Next / Back / close to skip) instead of tapping the screen.
   static bool v2 = false;
+
+  /// Tracks open pages so v2 "Back" can rebuild an earlier step's screens.
+  static final navObserver = _PageObserver();
+
+  /// True while v2 "Next" sends its pretend tap (the tap blocker lets it through).
+  static bool simulatingTap = false;
+
+  static final _history = <_Snapshot>[];
+  static int _pointer = 900000;
+
+  /// v2: is there a step to go back to?
+  static bool get canGoBack => _history.isNotEmpty;
 
   static bool get isActive => step.value != null;
 
@@ -60,7 +109,7 @@ class Walkthrough {
   static final _player = AudioPlayer();
   static Timer? _timer;
 
-  /// Opens Login; signing in starts the tutorial ([version2]: no dark overlay).
+  /// Opens Login; signing in starts the tutorial ([version2]: the v2 copy).
   static void arm({bool version2 = false}) {
     stop();
     armed = true;
@@ -78,6 +127,7 @@ class Walkthrough {
     JobsMock.interviewRequested.value = {};
     currentJobsState.value = JobsState.matches;
     currentOfferState.value = OfferState.canAccept;
+    _history.clear();
     step.value = WalkStep.welcome;
   }
 
@@ -85,32 +135,96 @@ class Walkthrough {
   static void stop() {
     _timer?.cancel();
     armed = false;
+    _history.clear();
     step.value = null;
   }
 
   /// The user did [done]; move on if it was the current step.
   static void complete(WalkStep done) {
     if (step.value != done) return;
+    if (v2) {
+      // Screens before the step's action, so Back can return here.
+      _history.add(
+        _Snapshot(done, List.of(navObserver.pages), Set.of(JobsMock.interviewRequested.value)),
+      );
+    }
     if (done == WalkStep.gotIt) {
       step.value = null;
       // Let the sheet close first, then show the end screen.
       Future.delayed(const Duration(milliseconds: 350), () {
-        appNavigatorKey.currentState?.pushNamedAndRemoveUntil(
-          AppRoutes.allSet,
-          (_) => false,
-        );
+        appNavigatorKey.currentState?.pushNamedAndRemoveUntil(AppRoutes.allSet, (_) => false);
       });
       return;
     }
     final next = WalkStep.values[done.index + 1];
     step.value = next;
-    if (next == WalkStep.waiting) {
-      // Long enough to read the "can take a few days" note.
-      _timer = Timer(const Duration(milliseconds: 5000), () {
-        if (step.value != WalkStep.waiting) return;
-        step.value = WalkStep.openNotification;
-        _player.play(AssetSource('sounds/notification.wav'));
-      });
+    if (next.isPush) {
+      _player.play(AssetSource('sounds/notification.wav'));
+    }
+    // v1: the reply arrives by itself; v2: the user taps Next.
+    if (next.isWait && !v2) {
+      // Long enough to read the note.
+      _timer = Timer(const Duration(milliseconds: 5000), () => complete(next));
+    }
+  }
+
+  /// v2 "Next" on a tap step: taps the target for the user (same as a real tap).
+  static void tapAt(Offset globalPosition) {
+    final binding = GestureBinding.instance;
+    final id = _pointer++;
+    simulatingTap = true;
+    try {
+      binding.handlePointerEvent(PointerDownEvent(pointer: id, position: globalPosition));
+      binding.handlePointerEvent(PointerUpEvent(pointer: id, position: globalPosition));
+    } finally {
+      simulatingTap = false;
+    }
+  }
+
+  /// v2 "Back": returns to the previous step and its screen.
+  static void back() {
+    if (_history.isEmpty) return;
+    final snap = _history.removeLast();
+    _timer?.cancel();
+    final nav = appNavigatorKey.currentState;
+    final samePages = listEquals(snap.pages, navObserver.pages);
+    final sameData = setEquals(snap.requested, JobsMock.interviewRequested.value);
+    // Popups and sheets aren't pages: rebuild to close or reopen them.
+    final popupOpen = navObserver.hasPopup;
+    final needsPopup = const {
+      WalkStep.approveSchedule,
+      WalkStep.goToPowerShop,
+      WalkStep.purchase,
+      WalkStep.gotIt,
+    }.contains(snap.step);
+    JobsMock.interviewRequested.value = snap.requested;
+    step.value = snap.step;
+    if (nav == null || (samePages && sameData && !popupOpen && !needsPopup)) {
+      return;
+    }
+    final settings = [for (final p in snap.pages) p.settings];
+    for (var i = 0; i < settings.length; i++) {
+      final last = i == settings.length - 1;
+      var args = settings[i].arguments;
+      // Only the top page may open its popup again.
+      if (!last && args is JobDetailsArgs && args.showReward) {
+        args = JobDetailsArgs(args.variant, jobTitle: args.jobTitle);
+      }
+      // Interview invitation sheet open at this step: reopen it.
+      if (last && args is JobDetailsArgs && snap.step == WalkStep.approveSchedule) {
+        args = JobDetailsArgs(args.variant, jobTitle: args.jobTitle, showInviteSheet: true);
+      }
+      if (last &&
+          settings[i].name == AppRoutes.powerShop &&
+          (snap.step == WalkStep.purchase || snap.step == WalkStep.gotIt)) {
+        args = PowerShopScreen.productArg;
+      }
+      final name = settings[i].name!;
+      if (i == 0) {
+        nav.pushNamedAndRemoveUntil(name, (_) => false, arguments: args);
+      } else {
+        nav.pushNamed(name, arguments: args);
+      }
     }
   }
 
@@ -159,6 +273,16 @@ class WalkTargetState extends State<WalkTarget> {
   }
 
   @override
+  void didUpdateWidget(WalkTarget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Same widget, new step (e.g. the push notification): register again.
+    if (oldWidget.step != widget.step) {
+      Walkthrough._targets[oldWidget.step]?.remove(this);
+      (Walkthrough._targets[widget.step] ??= []).add(this);
+    }
+  }
+
+  @override
   void dispose() {
     Walkthrough._targets[widget.step]?.remove(this);
     super.dispose();
@@ -186,5 +310,43 @@ class WalkTargetState extends State<WalkTarget> {
       },
       child: KeyedSubtree(key: _key, child: widget.child),
     );
+  }
+}
+
+/// v2 history: a step and the screens/data before its action.
+class _Snapshot {
+  const _Snapshot(this.step, this.pages, this.requested);
+
+  final WalkStep step;
+  final List<Route<dynamic>> pages;
+  final Set<String> requested;
+}
+
+/// Keeps the navigator's routes in order (pages and popups).
+class _PageObserver extends NavigatorObserver {
+  final _routes = <Route<dynamic>>[];
+
+  List<Route<dynamic>> get pages => _routes.whereType<PageRoute>().toList();
+
+  bool get hasPopup => _routes.any((r) => r is PopupRoute);
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _routes.add(route);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _routes.remove(route);
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _routes.remove(route);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    final i = oldRoute == null ? -1 : _routes.indexOf(oldRoute);
+    if (newRoute == null) return;
+    if (i >= 0) {
+      _routes[i] = newRoute;
+    } else {
+      _routes.add(newRoute);
+    }
   }
 }

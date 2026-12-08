@@ -26,12 +26,8 @@ class ConfettiBurst extends StatefulWidget {
   State<ConfettiBurst> createState() => _ConfettiBurstState();
 }
 
-class _ConfettiBurstState extends State<ConfettiBurst>
-    with SingleTickerProviderStateMixin {
-  late final _controller = AnimationController(
-    vsync: this,
-    duration: ConfettiBurst.duration,
-  );
+class _ConfettiBurstState extends State<ConfettiBurst> with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(vsync: this, duration: ConfettiBurst.duration);
 
   @override
   void initState() {
@@ -95,9 +91,7 @@ class _ConfettiPainter extends CustomPainter {
       if (local <= 0) continue;
       final fall = Curves.easeIn.transform(local); // speeds up like gravity
       final y = -20 + (size.height + 40) * fall;
-      final x =
-          p.x * size.width +
-          math.sin(local * 4 * math.pi + p.swayPhase) * p.sway;
+      final x = p.x * size.width + math.sin(local * 4 * math.pi + p.swayPhase) * p.sway;
       final paint = Paint()..color = p.color;
       canvas
         ..save()
@@ -108,11 +102,7 @@ class _ConfettiPainter extends CustomPainter {
       } else {
         canvas.drawRRect(
           RRect.fromRectAndRadius(
-            Rect.fromCenter(
-              center: Offset.zero,
-              width: p.size * 0.4,
-              height: p.size,
-            ),
+            Rect.fromCenter(center: Offset.zero, width: p.size * 0.4, height: p.size),
             const Radius.circular(1),
           ),
           paint,

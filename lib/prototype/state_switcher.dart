@@ -36,10 +36,7 @@ class _StateSwitcherState extends State<StateSwitcher> {
         final isPhone = size.width < _mobileBreakpoint;
         _hidden ??= isPhone;
         // Phones: start mid-height so the edge tab doesn't cover the header.
-        _position ??= Offset(
-          AppSpacing.lg,
-          isPhone ? size.height * 0.4 : AppSpacing.lg,
-        );
+        _position ??= Offset(AppSpacing.lg, isPhone ? size.height * 0.4 : AppSpacing.lg);
         final pos = _clamp(_position!, size);
 
         return Stack(
@@ -58,8 +55,7 @@ class _StateSwitcherState extends State<StateSwitcher> {
                 child: _Panel(
                   width: _panelWidth,
                   maxHeight: size.height - pos.dy - AppSpacing.md,
-                  onDrag: (delta) =>
-                      setState(() => _position = _clamp(pos + delta, size)),
+                  onDrag: (delta) => setState(() => _position = _clamp(pos + delta, size)),
                   onHide: () => setState(() => _hidden = true),
                 ),
               ),
@@ -114,13 +110,8 @@ class _Panel extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     onPanUpdate: (d) => onDrag(d.delta),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.xs,
-                      ),
-                      child: Text(
-                        '⠿  States',
-                        style: AppTextStyles.bodySmallSemiBold,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                      child: Text('⠿  States', style: AppTextStyles.bodySmallSemiBold),
                     ),
                   ),
                 ),
@@ -146,13 +137,10 @@ class _Panel extends StatelessWidget {
                     child: ShadButton.outline(
                       size: ShadButtonSize.sm,
                       onPressed: Walkthrough.arm,
-                      child: Text(
-                        'Applicant first login',
-                        style: AppTextStyles.bodySmallMedium,
-                      ),
+                      child: Text('Applicant first login', style: AppTextStyles.bodySmallMedium),
                     ),
                   ),
-                  // Version 2: no dark overlay, tooltips with drop shadow.
+                  // Version 2: copy of v1 to design on.
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
                     child: ShadButton.outline(
@@ -172,10 +160,7 @@ class _Panel extends StatelessWidget {
                       child: ShadButton.outline(
                         size: ShadButtonSize.sm,
                         onPressed: screen.go,
-                        child: Text(
-                          screen.label,
-                          style: AppTextStyles.bodySmallMedium,
-                        ),
+                        child: Text(screen.label, style: AppTextStyles.bodySmallMedium),
                       ),
                     ),
                   const SizedBox(height: AppSpacing.sm),
@@ -238,18 +223,12 @@ class _StateGroup<T> extends StatelessWidget {
                   ? ShadButton(
                       size: ShadButtonSize.sm,
                       onPressed: () {},
-                      child: Text(
-                        label(value),
-                        style: AppTextStyles.bodySmallMedium,
-                      ),
+                      child: Text(label(value), style: AppTextStyles.bodySmallMedium),
                     )
                   : ShadButton.outline(
                       size: ShadButtonSize.sm,
                       onPressed: () => notifier.value = value,
-                      child: Text(
-                        label(value),
-                        style: AppTextStyles.bodySmallMedium,
-                      ),
+                      child: Text(label(value), style: AppTextStyles.bodySmallMedium),
                     ),
             ),
         ],
@@ -264,10 +243,8 @@ class _GroupLabel extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
-  );
+  Widget build(BuildContext context) =>
+      Text(text, style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500));
 }
 
 /// Small tab on the right edge shown while the switcher is hidden.
@@ -283,23 +260,16 @@ class _EdgeTab extends StatelessWidget {
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.md,
-            horizontal: 6,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: 6),
           decoration: const BoxDecoration(
             color: AppColors.grey800,
-            borderRadius: BorderRadius.horizontal(
-              left: Radius.circular(AppRadius.md),
-            ),
+            borderRadius: BorderRadius.horizontal(left: Radius.circular(AppRadius.md)),
           ),
           child: RotatedBox(
             quarterTurns: 3,
             child: Text(
               'States',
-              style: AppTextStyles.bodySmallSemiBold.copyWith(
-                color: AppColors.white,
-              ),
+              style: AppTextStyles.bodySmallSemiBold.copyWith(color: AppColors.white),
             ),
           ),
         ),

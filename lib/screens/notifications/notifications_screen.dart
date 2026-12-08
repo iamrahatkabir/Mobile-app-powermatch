@@ -26,9 +26,9 @@ class NotificationsScreen extends StatelessWidget {
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  // Guided tutorial: only the sample job offer.
+                  // Guided tutorial: only the notification for the current step.
                   for (final n in NotificationsMock.items.where(
-                    (n) => !Walkthrough.isActive || n.actionRoute != null,
+                    (n) => !Walkthrough.isActive || n.walkStep == Walkthrough.step.value,
                   ))
                     NotificationItem(
                       notification: n,
@@ -159,7 +159,7 @@ class NotificationItem extends StatelessWidget {
                 if (n.action != null) ...[
                   const SizedBox(height: 12),
                   WalkTarget(
-                    step: WalkStep.viewOffer,
+                    step: n.walkStep ?? WalkStep.viewOffer,
                     child: GestureDetector(
                       onTap: onAction,
                       child: Text(
