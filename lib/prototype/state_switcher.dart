@@ -31,8 +31,10 @@ class _StateSwitcherState extends State<StateSwitcher> {
     return LayoutBuilder(builder: (context, box) {
       final size = box.biggest;
       // Phones start hidden so the design isn't covered.
-      _hidden ??= size.width < _mobileBreakpoint;
-      _position ??= const Offset(AppSpacing.lg, AppSpacing.lg);
+      final isPhone = size.width < _mobileBreakpoint;
+      _hidden ??= isPhone;
+      // Phones: start mid-height so the edge tab doesn't cover the header.
+      _position ??= Offset(AppSpacing.lg, isPhone ? size.height * 0.4 : AppSpacing.lg);
       final pos = _clamp(_position!, size);
 
       return Stack(

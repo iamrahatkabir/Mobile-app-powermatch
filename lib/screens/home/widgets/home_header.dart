@@ -39,7 +39,7 @@ class HomeHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          _NotificationButton(hasUnread: hasUnread),
+          NotificationButton(hasUnread: hasUnread),
         ],
       ),
     );
@@ -72,8 +72,9 @@ class _CoinBadge extends StatelessWidget {
   }
 }
 
-class _NotificationButton extends StatelessWidget {
-  const _NotificationButton({required this.hasUnread});
+/// Yellow round bell button with unread dot.
+class NotificationButton extends StatelessWidget {
+  const NotificationButton({super.key, required this.hasUnread});
 
   final bool hasUnread;
 

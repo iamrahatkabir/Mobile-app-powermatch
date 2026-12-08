@@ -12,6 +12,7 @@ class PmIcons {
   static const powercoin = '$_base/powercoin.svg';
   static const arrowIcon = '$_base/arrow_icon.svg';
   static const arrowRight = '$_base/arrow_right.svg';
+  static const arrowDown = '$_base/arrow_down.svg';
 }
 
 /// Renders a PowerMatch icon at its design size.

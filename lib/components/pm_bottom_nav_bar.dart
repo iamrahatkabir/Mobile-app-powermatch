@@ -4,11 +4,23 @@ import '../theme/app_colors.dart';
 import 'pm_icon.dart';
 
 /// Tabs of the employee bottom bar (Figma: "Employee Bottom Bar").
-enum PmNavTab { home, jobs, timesheet, settings }
+enum PmNavTab {
+  home,
+  jobs,
+  timesheet,
+  settings;
+
+  /// Candidate (has job) bar — Figma "Employee Bottom Bar".
+  static const candidateTabs = [home, jobs, timesheet, settings];
+
+  /// Applicant (no job) bar — Figma "Applicant nav".
+  static const applicantTabs = [home, jobs, settings];
+}
 
 class PmBottomNavBar extends StatelessWidget {
-  const PmBottomNavBar({super.key, required this.active, this.onTap});
+  const PmBottomNavBar({super.key, required this.tabs, required this.active, this.onTap});
 
+  final List<PmNavTab> tabs;
   final PmNavTab active;
   final ValueChanged<PmNavTab>? onTap;
 
@@ -25,12 +37,14 @@ class PmBottomNavBar extends StatelessWidget {
       decoration: const BoxDecoration(color: AppColors.white, boxShadow: AppShadows.bottomBar),
       child: SafeArea(
         top: false,
-        child: SizedBox(
+        child: Container(
           height: 64,
+          // Figma: 10px side inset, items spread evenly between.
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              for (final tab in PmNavTab.values)
+              for (final tab in tabs)
                 _NavItem(
                   icon: _icons[tab]!,
                   active: tab == active,

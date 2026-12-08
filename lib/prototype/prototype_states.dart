@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 /// PROTOTYPE ONLY — design states the switcher can show.
 /// Add a new value here when a new design state arrives from Figma.
 enum UserState {
-  candidateWithJob('Candidate · Has job');
+  candidateWithJob('Candidate · Has job'),
+  applicantNoJob('Applicant · No job');
 
   const UserState(this.label);
 
