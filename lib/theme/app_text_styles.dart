@@ -59,4 +59,6 @@ class AppTextStyles {
 
   /// Body XLarge — 18
   static final bodyXLargeBold = _inter(18, FontWeight.w700, 1.4);
+  static final bodyXLargeSemiBold = _inter(18, FontWeight.w600, 1.4);
+  static final headingH4Bold = _inter(24, FontWeight.w600, 1.5); // Figma "Heading/H4-Bold"
 }

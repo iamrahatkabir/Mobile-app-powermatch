@@ -5,6 +5,7 @@ import '../screens/auth/login_screen.dart';
 import '../screens/jobs/job_details_screen.dart';
 import '../screens/offer/sign_contract_screen.dart';
 import '../screens/offer/submit_info_screen.dart';
+import '../screens/powershop/powershop_screen.dart';
 
 /// PROTOTYPE ONLY — design states the switcher can show.
 /// Add a new value here when a new design state arrives from Figma.
@@ -80,7 +81,10 @@ enum ScreenJump {
     'Job details · Reward',
     AppRoutes.jobDetails,
     JobDetailsArgs(JobDetailsVariant.offerAccepted, showToast: true, showReward: true),
-  );
+  ),
+  powerShop('PowerShop', AppRoutes.powerShop),
+  powerShopProduct('PowerShop · Gift card', AppRoutes.powerShop, PowerShopScreen.productArg),
+  powerShopPurchased('PowerShop · Purchased', AppRoutes.powerShop, PowerShopScreen.purchasedArg);
 
   const ScreenJump(this.label, this.route, [this.argument]);
 

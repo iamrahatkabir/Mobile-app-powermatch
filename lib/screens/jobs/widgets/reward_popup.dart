@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../../app_routes.dart';
 import '../../../components/pm_icon.dart';
 import '../../../components/pm_pill_button.dart';
 import '../../../data/mock/offer_mock.dart';
@@ -55,8 +56,9 @@ class RewardPopup extends StatelessWidget {
                     label: 'Go to PowerShop',
                     trailingIcon: PmIcons.arrowRight20,
                     fullWidth: false,
-                    // PowerShop screen isn't built yet → just closes the popup.
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => Navigator.of(context)
+                      ..pop()
+                      ..pushNamed(AppRoutes.powerShop),
                   ),
                 ],
               ),

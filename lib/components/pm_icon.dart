@@ -68,6 +68,10 @@ class PmIcons {
   static const tickCircleWhite = '$_base/tick_circle_white.svg';
   static const closeWhite = '$_base/close_white.svg';
   static const close = '$_base/close.svg'; // grey800
+  static const searchNormal = '$_base/search_normal.svg'; // 20, grey500
+  static const arrowLeft = '$_base/arrow_left.svg'; // 20, grey800
+  static const check30 = '$_base/check_30.svg'; // 30, white
+  static const wallet = '$_base/wallet.svg'; // 20, black
   static const briefcaseCheck = '$_base/briefcase_check.svg'; // black, sheet header
   static const briefcaseAi = '$_base/briefcase_ai.svg'; // black, on yellow circle
 }
