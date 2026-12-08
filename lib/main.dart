@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import 'components/phone_frame.dart';
-import 'screens/catalog/catalog_screen.dart';
+import 'prototype/state_switcher.dart';
+import 'screens/home/home_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() => runApp(const PowerMatchApp());
@@ -16,10 +17,9 @@ class PowerMatchApp extends StatelessWidget {
       title: 'PowerMatch',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
       themeMode: ThemeMode.light,
-      home: const CatalogScreen(),
-      builder: (context, child) => PhoneFrame(child: child!),
+      home: const HomeScreen(),
+      builder: (context, child) => StateSwitcher(child: PhoneFrame(child: child!)),
     );
   }
 }

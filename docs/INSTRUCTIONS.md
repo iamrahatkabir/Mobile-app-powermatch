@@ -8,7 +8,11 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 2 | 2026-12-07 | Keep answers short. |
 | 3 | 2026-12-07 | Track every instruction and change in docs so new sessions don't re-read the code. |
 | 4 | 2026-12-07 | Stack: Flutter, Android mobile app. |
-| 5 | 2026-12-07 | App opens on a Design catalog screen (categories: Home, Jobs, etc.). Every new design screen must be registered in `lib/catalog/design_registry.dart` under its category. |
+| 5 | 2026-12-07 | ~~App opens on a Design catalog screen~~ — **replaced 2026-12-08: catalog removed, app opens on Home.** |
 | 6 | 2026-12-07 | **Don't add anything beyond what the user asked** (no extra categories, screens, text, features). Ask instead. |
 | 7 | 2026-12-07 | Stakeholders view the prototype via a public Vercel link (no APK). Desktop shows app in a phone frame. |
 | 8 | 2026-12-07 | Only the `main` branch, no other branches. Explain things in plain, simple words (no jargon). |
+| 9 | 2026-12-08 | Follow user's Figma screenshots exactly (colors, fonts, everything). Icons + other assets come from the **PowerMatch design system**. Brand color = PowerMatch design system brand color. Ask questions when unsure. |
+| 10 | 2026-12-08 | **No Lucide icons.** Use PowerMatch design system icons (SVGs exported from Figma, `lib/components/pm_icon.dart`). |
+| 11 | 2026-12-08 | Designs come as Figma links (file `Mobile App - PowerMatch`, key `EISqWoTWjoHId1yR1AstaD`). Build from Figma data, match exactly. |
+| 12 | 2026-12-08 | Screens have multiple **states** (e.g. candidate with job / without job). Global **States switcher** (draggable, hideable, sits outside the phone on desktop) switches them. Every new state → add to `UserState` in `lib/prototype/prototype_states.dart` + handle it in the screen. |

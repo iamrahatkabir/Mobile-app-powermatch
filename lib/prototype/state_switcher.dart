@@ -1,0 +1,169 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
+import '../theme/app_theme.dart';
+import 'prototype_states.dart';
+
+/// PROTOTYPE ONLY — floating panel to switch design states.
+/// Drag it by its title. "Hide" tucks it into a tab on the screen edge.
+/// Sits over the whole window, so on desktop it can live outside the phone frame.
+/// Developers: remove this wrapper in main.dart for the real app.
+class StateSwitcher extends StatefulWidget {
+  const StateSwitcher({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<StateSwitcher> createState() => _StateSwitcherState();
+}
+
+class _StateSwitcherState extends State<StateSwitcher> {
+  static const _panelWidth = 200.0;
+  static const _mobileBreakpoint = 600.0;
+
+  Offset? _position;
+  bool? _hidden;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, box) {
+      final size = box.biggest;
+      // Phones start hidden so the design isn't covered.
+      _hidden ??= size.width < _mobileBreakpoint;
+      _position ??= const Offset(AppSpacing.lg, AppSpacing.lg);
+      final pos = _clamp(_position!, size);
+
+      return Stack(
+        children: [
+          widget.child,
+          if (_hidden!)
+            Positioned(
+              right: 0,
+              top: pos.dy,
+              child: _EdgeTab(onTap: () => setState(() => _hidden = false)),
+            )
+          else
+            Positioned(
+              left: pos.dx,
+              top: pos.dy,
+              child: _Panel(
+                width: _panelWidth,
+                onDrag: (delta) => setState(() => _position = _clamp(pos + delta, size)),
+                onHide: () => setState(() => _hidden = true),
+              ),
+            ),
+        ],
+      );
+    });
+  }
+
+  Offset _clamp(Offset p, Size area) => Offset(
+        p.dx.clamp(0, (area.width - _panelWidth).clamp(0, double.infinity)),
+        p.dy.clamp(0, (area.height - 120).clamp(0, double.infinity)),
+      );
+}
+
+class _Panel extends StatelessWidget {
+  const _Panel({required this.width, required this.onDrag, required this.onHide});
+
+  final double width;
+  final ValueChanged<Offset> onDrag;
+  final VoidCallback onHide;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        border: Border.all(color: AppColors.grey200),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: AppShadows.dropShadow24,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.move,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onPanUpdate: (d) => onDrag(d.delta),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                      child: Text('⠿  States', style: AppTextStyles.bodySmallSemiBold),
+                    ),
+                  ),
+                ),
+              ),
+              ShadButton.ghost(
+                size: ShadButtonSize.sm,
+                onPressed: onHide,
+                child: Text('Hide', style: AppTextStyles.bodySmallMedium),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          ValueListenableBuilder(
+            valueListenable: currentUserState,
+            builder: (context, selected, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final state in UserState.values)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: state == selected
+                        ? ShadButton(
+                            size: ShadButtonSize.sm,
+                            onPressed: () {},
+                            child: Text(state.label, style: AppTextStyles.bodySmallMedium),
+                          )
+                        : ShadButton.outline(
+                            size: ShadButtonSize.sm,
+                            onPressed: () => currentUserState.value = state,
+                            child: Text(state.label, style: AppTextStyles.bodySmallMedium),
+                          ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Small tab on the right edge shown while the switcher is hidden.
+class _EdgeTab extends StatelessWidget {
+  const _EdgeTab({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: 6),
+          decoration: const BoxDecoration(
+            color: AppColors.grey800,
+            borderRadius: BorderRadius.horizontal(left: Radius.circular(AppRadius.md)),
+          ),
+          child: RotatedBox(
+            quarterTurns: 3,
+            child: Text('States',
+                style: AppTextStyles.bodySmallSemiBold.copyWith(color: AppColors.white)),
+          ),
+        ),
+      ),
+    );
+  }
+}

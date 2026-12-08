@@ -1,0 +1,49 @@
+import 'package:material_ui/material_ui.dart';
+
+/// PowerMatch color tokens (names match the Figma styles).
+class AppColors {
+  // Primary (brand yellow)
+  static const primary400 = Color(0xFFFBF19E);
+  static const primary500 = Color(0xFFF9ED81);
+  static const primary600 = Color(0xFFF8E965); // brand
+  static const primary700 = Color(0xFFDACA60);
+
+  // Grey
+  static const grey50 = Color(0xFFF9FAFB);
+  static const grey100 = Color(0xFFF2F4F7);
+  static const grey200 = Color(0xFFEAECF0);
+  static const grey300 = Color(0xFFD0D5DD);
+  static const grey400 = Color(0xFF98A2B3);
+  static const grey500 = Color(0xFF667085);
+  static const grey700 = Color(0xFF344054);
+  static const grey800 = Color(0xFF182230);
+  static const grey900 = Color(0xFF101828);
+
+  // Warning
+  static const warning50 = Color(0xFFFFFAEB);
+  static const warning500 = Color(0xFFF79009);
+  static const warning600 = Color(0xFFDC6803);
+
+  // Success
+  static const success500 = Color(0xFF17B26A);
+
+  // Error
+  static const error500 = Color(0xFFF04438);
+
+  // Base
+  static const white = Color(0xFFFFFFFF);
+  static const black = Color(0xFF000000);
+}
+
+/// Shadows from the Figma effect styles.
+class AppShadows {
+  /// "Drop Shadow 24px"
+  static const dropShadow24 = [
+    BoxShadow(color: Color(0x1F101828), offset: Offset(0, 12), blurRadius: 24, spreadRadius: -4),
+  ];
+
+  /// Bottom navigation bar shadow (points upward).
+  static const bottomBar = [
+    BoxShadow(color: Color(0x0D000000), offset: Offset(0, -4), blurRadius: 16),
+  ];
+}

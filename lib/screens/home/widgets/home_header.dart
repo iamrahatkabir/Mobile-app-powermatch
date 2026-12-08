@@ -1,0 +1,108 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../components/pm_icon.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/app_text_styles.dart';
+import '../../../theme/app_theme.dart';
+
+/// Avatar, greeting, powercoin badge and notification button.
+class HomeHeader extends StatelessWidget {
+  const HomeHeader({
+    super.key,
+    required this.name,
+    required this.avatar,
+    required this.powercoins,
+    required this.hasUnread,
+  });
+
+  final String name;
+  final String avatar;
+  final String powercoins;
+  final bool hasUnread;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          ClipOval(child: Image.asset(avatar, width: 40, height: 40, fit: BoxFit.cover)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Hi, $name', style: AppTextStyles.bodyMediumMedium),
+                const SizedBox(height: 2),
+                _CoinBadge(value: powercoins),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          _NotificationButton(hasUnread: hasUnread),
+        ],
+      ),
+    );
+  }
+}
+
+class _CoinBadge extends StatelessWidget {
+  const _CoinBadge({required this.value});
+
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(2, 2, 4, 2),
+      decoration: BoxDecoration(
+        color: AppColors.warning50,
+        border: Border.all(color: AppColors.primary700),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const PmIcon(PmIcons.powercoin, size: 17),
+          const SizedBox(width: 2),
+          Text(value, style: AppTextStyles.bodySmallSemiBold.copyWith(color: AppColors.warning600)),
+        ],
+      ),
+    );
+  }
+}
+
+class _NotificationButton extends StatelessWidget {
+  const _NotificationButton({required this.hasUnread});
+
+  final bool hasUnread;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: const BoxDecoration(color: AppColors.primary400, shape: BoxShape.circle),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          const PmIcon(PmIcons.notification, size: 20),
+          if (hasUnread)
+            Positioned(
+              top: 8,
+              right: 8,
+              child: Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: AppColors.success500,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.primary500, width: 1.5),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

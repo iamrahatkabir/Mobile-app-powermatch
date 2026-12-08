@@ -13,10 +13,25 @@
 - Answer **short**. No long explanations unless asked.
 - **Never add anything the user didn't ask for** (screens, categories, copy, features). Ask first.
 
+## PowerMatch design system (source for brand, icons, assets)
+- Source of truth: design system artifact https://claude.ai/artifact/P53rwd7rZwvNk1kqUknKoD
+- Local copy (web design lab): `~/PowerMatch Projects/pm-design-lab-next` → tokens in `src/styles/globals.css`, rules in its `CLAUDE.md`, assets in `public/` (logo `powermatch-logo.svg`, `brand/`, `avatars/`).
+- Brand: `#F8E965` (dark #E6D84E, light #FBF2A1, bg #FEFCE9, text-on-bg #7A6B0C). Text on brand = gray-900 #101828. Grays/status colors: see globals.css.
+- Font: Inter via `google_fonts` (display: Poppins). Icons: **PowerMatch DS SVGs only** (`assets/icons/`, `PmIcon(PmIcons.x, size:)`). Never Lucide. New icons → export from Figma into `assets/icons/`.
+- Brand rule: yellow ≤5% of a screen (primary CTA, logo, active nav, small badges, icon tiles). Match scores green.
+- Screens: follow user's Figma screenshots exactly; DS only fills gaps (icons/assets/tokens).
+
+## Prototype states
+- `lib/prototype/` = prototype-only tools (States switcher). Not part of the real app; devs remove the `StateSwitcher` wrapper in `main.dart`.
+- New design state: add a `UserState` value, then `switch` on `currentUserState` in the screen.
+
+## Figma
+- Mobile file key `EISqWoTWjoHId1yR1AstaD`. Use figma-design-to-code skill → get_design_context. Download assets into `assets/` (never Figma URLs). Skip the iOS status bar/home indicator in designs (device draws its own).
+
 ## Tech stack
 - Flutter (Dart), Material 3 base.
 - UI components: **shadcn_ui** package (`pub.dev/packages/shadcn_ui`) — shadcn/ui for Flutter. Use its components first; only build custom ones when shadcn has none.
-- Design tokens (colors, type, spacing, radius) live in one theme file — never hard-code values in screens.
+- Design tokens: `lib/theme/app_colors.dart` (Figma color + shadow names), `app_text_styles.dart` (Figma text styles), `app_theme.dart` (shadcn mapped to PM colors, AppSpacing, AppRadius). Never hard-code values in screens.
 
 ## Code rules (dev-friendly handoff)
 - Structure: `lib/theme/`, `lib/components/` (reusable), `lib/screens/<feature>/`, `lib/data/mock/`.
@@ -31,7 +46,7 @@
 
 ## Preview
 - Live: `flutter run` on Android emulator or USB phone → hot reload with `r`, hot restart `R`.
-- Quick look in browser: `flutter run -d chrome` (approximate, not exact Android).
+- Localhost: `flutter run -d web-server --web-port 3000` → open http://localhost:3000 in normal Chrome; press `r` in terminal then refresh to see edits (don't use `-d chrome`: closing its window stops the app) (approximate, not exact Android).
 
 ## Stakeholder prototype (web)
 - Public link: https://powermatch-prototype-mu.vercel.app (Vercel project `powermatch-prototype`).
