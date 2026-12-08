@@ -19,10 +19,13 @@ class AppTextStyles {
   static final bodyMediumSemiBold = _inter(14, FontWeight.w600, 1.4);
 
   /// Body Large — 16
+  static final bodyLargeRegular = _inter(16, FontWeight.w400, 1.5);
   static final bodyLargeMedium = _inter(16, FontWeight.w500, 1.5);
   static final bodyLargeSemiBold = _inter(16, FontWeight.w600, 1.5);
 
   /// Heading H4 — 24
+  static final headingH5 = _inter(20, FontWeight.w500, 1.5);
+  static final textXsMedium = _inter(12, FontWeight.w500, 18 / 12); // Figma "Text xs/Medium"
   static final headingH4 = _inter(24, FontWeight.w500, 1.2).copyWith(color: AppColors.grey900);
 
   /// Small link (Figma: Body Small/SemiBold, Manrope) — e.g. "Forgot password?"

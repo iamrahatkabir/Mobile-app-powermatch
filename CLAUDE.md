@@ -23,7 +23,8 @@
 
 ## Prototype states
 - `lib/prototype/` = prototype-only tools (States switcher). Not part of the real app; devs remove the `StateSwitcher` wrapper in `main.dart`.
-- New design state: add a `UserState` value, then `switch` on `currentUserState` in the screen.
+- New design state: add a value to that screen's state enum in `prototype_states.dart` (e.g. `UserState`, `JobsState`), then `switch` on its notifier in the screen; new screen with states → new enum + `_StateGroup` in the switcher.
+- Switcher "Screens" group jumps to screens (`ScreenJump`). Per-screen state groups: Home user (`UserState`), Jobs (`JobsState`). App flow: Splash → Login → Home; bottom bar Home ↔ Jobs (`lib/app_routes.dart`).
 
 ## Figma
 - Mobile file key `EISqWoTWjoHId1yR1AstaD`. Use figma-design-to-code skill → get_design_context. Download assets into `assets/` (never Figma URLs). Skip the iOS status bar/home indicator in designs (device draws its own).

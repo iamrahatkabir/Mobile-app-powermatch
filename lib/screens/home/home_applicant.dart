@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../../app_routes.dart';
 import '../../components/pm_bottom_nav_bar.dart';
 import '../../components/pm_icon.dart';
 import '../../data/mock/home_mock.dart';
@@ -22,7 +23,7 @@ class HomeApplicant extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.grey50,
         bottomNavigationBar:
-            const PmBottomNavBar(tabs: PmNavTab.applicantTabs, active: PmNavTab.home),
+            PmBottomNavBar(tabs: PmNavTab.applicantTabs, active: PmNavTab.home, onTap: AppRoutes.openTab),
         body: SingleChildScrollView(
           child: Stack(
             children: [

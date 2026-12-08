@@ -63,7 +63,7 @@ class _StateSwitcherState extends State<StateSwitcher> {
 
   Offset _clamp(Offset p, Size area) => Offset(
         p.dx.clamp(0, (area.width - _panelWidth).clamp(0, double.infinity)),
-        p.dy.clamp(0, (area.height - 380).clamp(0, double.infinity)),
+        p.dy.clamp(0, (area.height - 680).clamp(0, double.infinity)),
       );
 }
 
@@ -123,30 +123,62 @@ class _Panel extends StatelessWidget {
               ),
             ),
           const SizedBox(height: AppSpacing.sm),
-          const _GroupLabel('Home user'),
-          ValueListenableBuilder(
-            valueListenable: currentUserState,
-            builder: (context, selected, _) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final state in UserState.values)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xs),
-                    child: state == selected
-                        ? ShadButton(
-                            size: ShadButtonSize.sm,
-                            onPressed: () {},
-                            child: Text(state.label, style: AppTextStyles.bodySmallMedium),
-                          )
-                        : ShadButton.outline(
-                            size: ShadButtonSize.sm,
-                            onPressed: () => currentUserState.value = state,
-                            child: Text(state.label, style: AppTextStyles.bodySmallMedium),
-                          ),
-                  ),
-              ],
-            ),
+          _StateGroup<UserState>(
+            title: 'Home user',
+            notifier: currentUserState,
+            values: UserState.values,
+            label: (s) => s.label,
           ),
+          const SizedBox(height: AppSpacing.sm),
+          _StateGroup<JobsState>(
+            title: 'Jobs',
+            notifier: currentJobsState,
+            values: JobsState.values,
+            label: (s) => s.label,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One group of state buttons; the selected one is filled.
+class _StateGroup<T> extends StatelessWidget {
+  const _StateGroup({
+    required this.title,
+    required this.notifier,
+    required this.values,
+    required this.label,
+  });
+
+  final String title;
+  final ValueNotifier<T> notifier;
+  final List<T> values;
+  final String Function(T) label;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<T>(
+      valueListenable: notifier,
+      builder: (context, selected, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _GroupLabel(title),
+          for (final value in values)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: value == selected
+                  ? ShadButton(
+                      size: ShadButtonSize.sm,
+                      onPressed: () {},
+                      child: Text(label(value), style: AppTextStyles.bodySmallMedium),
+                    )
+                  : ShadButton.outline(
+                      size: ShadButtonSize.sm,
+                      onPressed: () => notifier.value = value,
+                      child: Text(label(value), style: AppTextStyles.bodySmallMedium),
+                    ),
+            ),
         ],
       ),
     );

@@ -9,6 +9,7 @@ class AppColors {
   static const primary700 = Color(0xFFDACA60);
 
   // Grey
+  static const grey25 = Color(0xFFFCFCFD);
   static const grey50 = Color(0xFFF9FAFB);
   static const grey100 = Color(0xFFF2F4F7);
   static const grey200 = Color(0xFFEAECF0);
@@ -26,10 +27,28 @@ class AppColors {
   static const warning600 = Color(0xFFDC6803);
 
   // Success
+  static const success50 = Color(0xFFECFDF3);
+  static const success200 = Color(0xFFABEFC6);
   static const success500 = Color(0xFF17B26A);
+  static const success700 = Color(0xFF067647);
 
   // Error
+  static const error25 = Color(0xFFFFFBFA);
+  static const error50 = Color(0xFFFEF3F2);
+  static const error200 = Color(0xFFFECDCA);
   static const error500 = Color(0xFFF04438);
+  static const error600 = Color(0xFFD92D20);
+  static const error700 = Color(0xFFB42318);
+
+  // Orange
+  static const orange50 = Color(0xFFFEF6EE);
+  static const orange600 = Color(0xFFE04F16);
+
+  // Blue light
+  static const blueLight50 = Color(0xFFF0F9FF);
+  static const blueLight200 = Color(0xFFB9E6FE);
+  static const blueLight600 = Color(0xFF0086C9);
+  static const blueLight700 = Color(0xFF026AA2);
 
   // Additional
   static const blueDark = Color(0xFF1C69D5); // Additional/Blue Dark — links
@@ -44,6 +63,11 @@ class AppShadows {
   /// "Drop Shadow 24px"
   static const dropShadow24 = [
     BoxShadow(color: Color(0x1F101828), offset: Offset(0, 12), blurRadius: 24, spreadRadius: -4),
+  ];
+
+  /// Job details info card (Figma: drop-shadow 0 12 12 #101828 12%).
+  static const detailCard = [
+    BoxShadow(color: Color(0x1F101828), offset: Offset(0, 12), blurRadius: 12),
   ];
 
   /// Bottom navigation bar shadow (points upward).

@@ -72,33 +72,44 @@ class _CoinBadge extends StatelessWidget {
   }
 }
 
-/// Yellow round bell button with unread dot.
+/// Round bell button with unread dot. Yellow on Home; white with border when [outlined].
 class NotificationButton extends StatelessWidget {
-  const NotificationButton({super.key, required this.hasUnread});
+  const NotificationButton({super.key, required this.hasUnread, this.outlined = false});
 
   final bool hasUnread;
+  final bool outlined;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: 40,
       height: 40,
-      decoration: const BoxDecoration(color: AppColors.primary400, shape: BoxShape.circle),
+      decoration: outlined
+          ? BoxDecoration(
+              color: AppColors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.grey200),
+            )
+          : const BoxDecoration(color: AppColors.primary400, shape: BoxShape.circle),
       child: Stack(
         alignment: Alignment.center,
         children: [
           const PmIcon(PmIcons.notification, size: 20),
           if (hasUnread)
             Positioned(
-              top: 8,
-              right: 8,
+              // Outlined: 7px inside the 1px border = 8px from the edge, same as yellow.
+              top: outlined ? 7 : 8,
+              right: outlined ? 7 : 8,
               child: Container(
                 width: 6,
                 height: 6,
                 decoration: BoxDecoration(
                   color: AppColors.success500,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.primary500, width: 1.5),
+                  border: Border.all(
+                    color: outlined ? AppColors.white : AppColors.primary500,
+                    width: 1.5,
+                  ),
                 ),
               ),
             ),

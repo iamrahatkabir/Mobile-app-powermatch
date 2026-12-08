@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app_routes.dart';
 import '../../components/pm_bottom_nav_bar.dart';
 import '../../data/mock/home_mock.dart';
 import '../../prototype/prototype_states.dart';
@@ -40,7 +41,7 @@ class _HomeCandidateWithJob extends StatelessWidget {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.grey50,
-        bottomNavigationBar: const PmBottomNavBar(tabs: PmNavTab.candidateTabs, active: PmNavTab.home),
+        bottomNavigationBar: PmBottomNavBar(tabs: PmNavTab.candidateTabs, active: PmNavTab.home, onTap: AppRoutes.openTab),
         body: SingleChildScrollView(
           child: Stack(
             children: [

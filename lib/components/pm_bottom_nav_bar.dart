@@ -25,11 +25,20 @@ class PmBottomNavBar extends StatelessWidget {
   final ValueChanged<PmNavTab>? onTap;
 
   static const _icons = {
-    PmNavTab.home: PmIcons.menuBold,
+    PmNavTab.home: PmIcons.menu,
     PmNavTab.jobs: PmIcons.briefcase,
     PmNavTab.timesheet: PmIcons.clock,
     PmNavTab.settings: PmIcons.setting2,
   };
+
+  /// Active tab shows the bold icon (where Figma has one).
+  static const _activeIcons = {
+    PmNavTab.home: PmIcons.menuBold,
+    PmNavTab.jobs: PmIcons.briefcaseBold,
+  };
+
+  static String _iconFor(PmNavTab tab, bool active) =>
+      (active ? _activeIcons[tab] : null) ?? _icons[tab]!;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +55,7 @@ class PmBottomNavBar extends StatelessWidget {
             children: [
               for (final tab in tabs)
                 _NavItem(
-                  icon: _icons[tab]!,
+                  icon: _iconFor(tab, tab == active),
                   active: tab == active,
                   onTap: onTap == null ? null : () => onTap!(tab),
                 ),

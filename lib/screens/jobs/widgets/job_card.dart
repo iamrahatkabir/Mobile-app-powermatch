@@ -1,0 +1,210 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
+
+import '../../../app_routes.dart';
+import '../../../components/pm_badge.dart';
+import '../../../components/pm_icon.dart';
+import '../../../data/mock/jobs_mock.dart';
+import '../../../theme/app_colors.dart';
+import '../../../theme/app_text_styles.dart';
+import '../../../theme/app_theme.dart';
+
+/// Job match card (Figma: "Job Card"). Small grey labels use a 16px line box like Figma.
+/// Rejected jobs show the reason instead of the match score.
+class JobCard extends StatelessWidget {
+  const JobCard({super.key, required this.job});
+
+  final JobMatch job;
+
+  @override
+  Widget build(BuildContext context) {
+    // Only interview details are designed so far.
+    final opensDetails = job.status == JobStatus.interview;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: opensDetails
+          ? () => Navigator.of(context).pushNamed(AppRoutes.jobDetails)
+          : null,
+      child: _card(),
+    );
+  }
+
+  Widget _card() {
+    return Container(
+      padding: const EdgeInsets.all(15), // Figma 16 with 1px inside stroke
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        border: Border.all(color: AppColors.grey200),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Header(job: job),
+          const SizedBox(height: AppSpacing.md),
+          const Divider(height: 1, thickness: 1, color: AppColors.grey200),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _Data(label: 'City', value: job.city)),
+              const SizedBox(width: 12),
+              Expanded(child: _Data(label: 'Salary', value: job.salary)),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (job.status == JobStatus.rejected)
+            _RejectReason(reason: job.rejectReason ?? '')
+          else
+            _MatchScore(percent: job.matchPercent),
+        ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.job});
+
+  final JobMatch job;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = switch (job.status) {
+      JobStatus.offer => const PmBadge(label: 'Offer', tone: PmBadgeTone.success),
+      JobStatus.interview => const PmBadge(label: 'Interview', tone: PmBadgeTone.info),
+      JobStatus.rejected => const PmBadge(label: 'Rejected', tone: PmBadgeTone.error),
+      JobStatus.none => null,
+    };
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(job.title, style: AppTextStyles.bodyLargeMedium),
+              const SizedBox(height: 2),
+              Text(
+                job.skills,
+                style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500, height: 16 / 12),
+              ),
+            ],
+          ),
+        ),
+        if (job.isNew) ...[
+          const SizedBox(width: 10),
+          const PmBadge(label: 'New', tone: PmBadgeTone.brand),
+        ],
+        if (status != null) ...[
+          SizedBox(width: job.isNew ? AppSpacing.sm : 10),
+          status,
+        ],
+      ],
+    );
+  }
+}
+
+class _Data extends StatelessWidget {
+  const _Data({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500, height: 16 / 12)),
+        Text(value, style: AppTextStyles.bodyMediumMedium),
+      ],
+    );
+  }
+}
+
+/// Green "89% Match" strip with the stripe decoration.
+class _MatchScore extends StatelessWidget {
+  const _MatchScore({required this.percent});
+
+  final int percent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.success50,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Figma: 131×107 vector at right 19 / top -25 of the strip (SVG adds 12px bleed).
+          const Positioned(
+            right: 19 - 12 - 12,
+            top: -25 - 12 - 12,
+            child: StripesDecoration(asset: 'assets/images/jobs/stripes.svg'),
+          ),
+          Row(
+            children: [
+              const PmIcon(PmIcons.verify, size: 20),
+              const SizedBox(width: 4),
+              Text(
+                '$percent% Match',
+                style: AppTextStyles.bodyMediumMedium.copyWith(color: AppColors.black),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Red-edged "Reason" box for rejected jobs.
+class _RejectReason extends StatelessWidget {
+  const _RejectReason({required this.reason});
+
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 4, 12, 4), // Figma 12 incl. 2px left stroke
+        decoration: const BoxDecoration(
+          color: AppColors.error25,
+          border: Border(left: BorderSide(color: AppColors.error600, width: 2)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Reason',
+                style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500, height: 16 / 12)),
+            Text(
+              reason,
+              style: AppTextStyles.bodyMediumMedium,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Faint green swoosh used on match strips and the profile card.
+class StripesDecoration extends StatelessWidget {
+  const StripesDecoration({super.key, required this.asset});
+
+  final String asset;
+
+  @override
+  Widget build(BuildContext context) =>
+      SvgPicture.asset(asset, width: 154.994, height: 131.001);
+}
