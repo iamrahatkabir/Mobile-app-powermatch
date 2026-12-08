@@ -9,13 +9,15 @@ import '../app_routes.dart';
 import '../data/mock/jobs_mock.dart';
 import '../prototype/prototype_states.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/home/home_screen.dart';
 import '../screens/jobs/job_details_screen.dart';
 import '../screens/powershop/powershop_screen.dart';
 
 /// Guided tutorial for an applicant's first login (sample data only).
 /// Flow: Jobs → job details (Request Interview) → interview invitation
 /// (push → View Interview → Confirm → Approve Schedule) → interview completed →
-/// offer push → offer steps 1–4 → reward → PowerShop purchase → "You're all set".
+/// offer push → offer steps 1–4 → reward → PowerShop purchase → Home (Candidate) →
+/// Spin the wheel → "You're all set".
 enum WalkStep {
   welcome(null),
   openJob('This job is a 96% match for you. Tap to open it.'),
@@ -50,7 +52,11 @@ enum WalkStep {
   goToPowerShop('You earned 1,000 PowerPoints. Let’s spend them!'),
   openGiftCard('Pick a gift card.'),
   purchase('Buy it with your PowerPoints.'),
-  gotIt('Done! Your reward is on its way.');
+  gotIt('Done! Your reward is on its way.'),
+  scrollHome('Scroll down to explore your home page.'),
+  openSpin('You’re hired, so you get a free spin every week. Tap Spin now!'),
+  spinNow('Spin the wheel and win bonus PowerPoints!'),
+  spinWon('You won 50 PowerPoints! Tap Got it.');
 
   const WalkStep(this.hint, {this.note});
 
@@ -74,7 +80,7 @@ enum WalkStep {
   bool get hintAtTop => this == approveSchedule;
 
   /// The user scrolls the target (no tap): no dim, hint pinned to the bottom.
-  bool get isScroll => this == scrollDetails;
+  bool get isScroll => this == scrollDetails || this == scrollHome;
 }
 
 /// Tutorial state. Screens wrap the element to tap in a [WalkTarget].
@@ -149,8 +155,18 @@ class Walkthrough {
       );
     }
     if (done == WalkStep.gotIt) {
+      // After the purchase: hired, so Home shows the candidate design with the Spin banner.
+      step.value = WalkStep.scrollHome;
+      currentUserState.value = UserState.candidateWithJob;
+      // Let the sheet close first.
+      Future.delayed(const Duration(milliseconds: 350), () {
+        appNavigatorKey.currentState?.pushNamedAndRemoveUntil(AppRoutes.home, (_) => false);
+      });
+      return;
+    }
+    if (done == WalkStep.spinWon) {
       step.value = null;
-      // Let the sheet close first, then show the end screen.
+      // Let the spin sheet close first, then show the end screen.
       Future.delayed(const Duration(milliseconds: 350), () {
         appNavigatorKey.currentState?.pushNamedAndRemoveUntil(AppRoutes.allSet, (_) => false);
       });
@@ -193,6 +209,7 @@ class Walkthrough {
     final popupOpen = navObserver.hasPopup;
     final needsPopup = const {
       WalkStep.approveSchedule,
+      WalkStep.spinNow,
       WalkStep.goToPowerShop,
       WalkStep.purchase,
       WalkStep.gotIt,
@@ -214,10 +231,12 @@ class Walkthrough {
       if (last && args is JobDetailsArgs && snap.step == WalkStep.approveSchedule) {
         args = JobDetailsArgs(args.variant, jobTitle: args.jobTitle, showInviteSheet: true);
       }
-      if (last &&
-          settings[i].name == AppRoutes.powerShop &&
-          (snap.step == WalkStep.purchase || snap.step == WalkStep.gotIt)) {
-        args = PowerShopScreen.productArg;
+      if (last && settings[i].name == AppRoutes.powerShop) {
+        if (snap.step == WalkStep.purchase) args = PowerShopScreen.productArg;
+        if (snap.step == WalkStep.gotIt) args = PowerShopScreen.purchasedArg;
+      }
+      if (last && settings[i].name == AppRoutes.home && snap.step == WalkStep.spinNow) {
+        args = HomeScreen.spinArg;
       }
       final name = settings[i].name!;
       if (i == 0) {
@@ -248,6 +267,7 @@ class WalkTarget extends StatefulWidget {
     required this.child,
     this.enabled = true,
     this.completeOnTap = true,
+    this.scrollIntoView = false,
   });
 
   final WalkStep step;
@@ -259,6 +279,10 @@ class WalkTarget extends StatefulWidget {
   /// False for scroll areas: the screen calls [Walkthrough.complete] itself.
   final bool completeOnTap;
 
+  /// Scroll the page so the target is on screen when its step starts
+  /// (e.g. the Spin banner low on Home).
+  final bool scrollIntoView;
+
   @override
   State<WalkTarget> createState() => WalkTargetState();
 }
@@ -269,7 +293,22 @@ class WalkTargetState extends State<WalkTarget> {
   @override
   void initState() {
     super.initState();
+    Walkthrough.step.addListener(_reveal);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
     (Walkthrough._targets[widget.step] ??= []).add(this);
+  }
+
+  void _reveal() {
+    if (!widget.scrollIntoView || Walkthrough.step.value != widget.step || !mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   @override
@@ -284,6 +323,7 @@ class WalkTargetState extends State<WalkTarget> {
 
   @override
   void dispose() {
+    Walkthrough.step.removeListener(_reveal);
     Walkthrough._targets[widget.step]?.remove(this);
     super.dispose();
   }

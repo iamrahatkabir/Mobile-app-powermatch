@@ -11,6 +11,7 @@ import '../../../data/mock/spin_mock.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_text_styles.dart';
 import '../../../theme/app_theme.dart';
+import '../../../walkthrough/walkthrough.dart';
 
 enum _SpinPhase { ready, spinning, won }
 
@@ -168,9 +169,13 @@ class _SpinWheelSheetState extends State<SpinWheelSheet>
           ),
         ),
         const SizedBox(height: 20),
-        PmPillButton(
-          label: ready ? 'Spin now' : 'Spinning...',
-          onPressed: ready ? _startSpin : null,
+        WalkTarget(
+          step: WalkStep.spinNow,
+          enabled: ready,
+          child: PmPillButton(
+            label: ready ? 'Spin now' : 'Spinning...',
+            onPressed: ready ? _startSpin : null,
+          ),
         ),
       ],
     );
@@ -271,7 +276,13 @@ class _SpinWheelSheetState extends State<SpinWheelSheet>
           ),
         ),
         const SizedBox(height: 20),
-        PmPillButton(label: 'Got it', onPressed: Navigator.of(context).pop),
+        WalkTarget(
+          step: WalkStep.spinWon,
+          child: PmPillButton(
+            label: 'Got it',
+            onPressed: Navigator.of(context).pop,
+          ),
+        ),
       ],
     );
   }

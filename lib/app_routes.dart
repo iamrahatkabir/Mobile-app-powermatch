@@ -42,7 +42,7 @@ class AppRoutes {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final Widget page = switch (settings.name) {
       login => LoginScreen(prefilled: settings.arguments == LoginScreen.prefilledArg),
-      home => const HomeScreen(),
+      home => HomeScreen(openSpin: settings.arguments == HomeScreen.spinArg),
       jobs => const JobsScreen(),
       jobDetails =>
         settings.arguments is JobDetailsArgs

@@ -5,6 +5,7 @@ import '../../app_routes.dart';
 import '../../components/confetti_burst.dart';
 import '../../components/pm_icon.dart';
 import '../../components/pm_pill_button.dart';
+import '../../prototype/prototype_states.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 
@@ -59,9 +60,11 @@ class AllSetScreen extends StatelessWidget {
                     const Spacer(),
                     PmPillButton(
                       label: 'Continue',
-                      onPressed: () =>
-                          Navigator.of(context)
-                              .pushNamedAndRemoveUntil(AppRoutes.jobs, (_) => false),
+                      // Back to the real app: Home as an applicant with no job.
+                      onPressed: () {
+                        currentUserState.value = UserState.applicantNoJob;
+                        Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.home, (_) => false);
+                      },
                     ),
                   ],
                 ),
