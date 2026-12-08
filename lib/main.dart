@@ -3,7 +3,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import 'components/phone_frame.dart';
 import 'prototype/state_switcher.dart';
-import 'screens/home/home_screen.dart';
+import 'app_routes.dart';
 import 'theme/app_theme.dart';
 
 void main() => runApp(const PowerMatchApp());
@@ -18,7 +18,9 @@ class PowerMatchApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       themeMode: ThemeMode.light,
-      home: const HomeScreen(),
+      navigatorKey: appNavigatorKey,
+      initialRoute: AppRoutes.splash,
+      onGenerateRoute: AppRoutes.onGenerateRoute,
       builder: (context, child) => StateSwitcher(child: PhoneFrame(child: child!)),
     );
   }

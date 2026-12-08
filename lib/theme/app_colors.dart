@@ -15,6 +15,7 @@ class AppColors {
   static const grey300 = Color(0xFFD0D5DD);
   static const grey400 = Color(0xFF98A2B3);
   static const grey500 = Color(0xFF667085);
+  static const grey600 = Color(0xFF475467);
   static const grey700 = Color(0xFF344054);
   static const grey800 = Color(0xFF182230);
   static const grey900 = Color(0xFF101828);
@@ -29,6 +30,9 @@ class AppColors {
 
   // Error
   static const error500 = Color(0xFFF04438);
+
+  // Additional
+  static const blueDark = Color(0xFF1C69D5); // Additional/Blue Dark — links
 
   // Base
   static const white = Color(0xFFFFFFFF);

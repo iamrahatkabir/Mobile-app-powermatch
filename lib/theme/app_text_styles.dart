@@ -16,10 +16,18 @@ class AppTextStyles {
   /// Body Medium — 14
   static final bodyMediumRegular = _inter(14, FontWeight.w400, 1.4);
   static final bodyMediumMedium = _inter(14, FontWeight.w500, 1.4);
+  static final bodyMediumSemiBold = _inter(14, FontWeight.w600, 1.4);
 
   /// Body Large — 16
   static final bodyLargeMedium = _inter(16, FontWeight.w500, 1.5);
   static final bodyLargeSemiBold = _inter(16, FontWeight.w600, 1.5);
+
+  /// Heading H4 — 24
+  static final headingH4 = _inter(24, FontWeight.w500, 1.2).copyWith(color: AppColors.grey900);
+
+  /// Small link (Figma: Body Small/SemiBold, Manrope) — e.g. "Forgot password?"
+  static final linkSmall = GoogleFonts.manrope(
+      fontSize: 12, fontWeight: FontWeight.w600, height: 1.7, letterSpacing: 0.3, color: AppColors.blueDark);
 
   /// Body XLarge — 18
   static final bodyXLargeBold = _inter(18, FontWeight.w700, 1.4);

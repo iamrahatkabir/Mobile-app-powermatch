@@ -63,7 +63,7 @@ class _StateSwitcherState extends State<StateSwitcher> {
 
   Offset _clamp(Offset p, Size area) => Offset(
         p.dx.clamp(0, (area.width - _panelWidth).clamp(0, double.infinity)),
-        p.dy.clamp(0, (area.height - 120).clamp(0, double.infinity)),
+        p.dy.clamp(0, (area.height - 380).clamp(0, double.infinity)),
       );
 }
 
@@ -112,6 +112,18 @@ class _Panel extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
+          const _GroupLabel('Screens'),
+          for (final screen in ScreenJump.values)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: ShadButton.outline(
+                size: ShadButtonSize.sm,
+                onPressed: screen.go,
+                child: Text(screen.label, style: AppTextStyles.bodySmallMedium),
+              ),
+            ),
+          const SizedBox(height: AppSpacing.sm),
+          const _GroupLabel('Home user'),
           ValueListenableBuilder(
             valueListenable: currentUserState,
             builder: (context, selected, _) => Column(
@@ -139,6 +151,16 @@ class _Panel extends StatelessWidget {
       ),
     );
   }
+}
+
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(text, style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500));
 }
 
 /// Small tab on the right edge shown while the switcher is hidden.

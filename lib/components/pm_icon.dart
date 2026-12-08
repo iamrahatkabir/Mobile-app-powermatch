@@ -13,6 +13,14 @@ class PmIcons {
   static const arrowIcon = '$_base/arrow_icon.svg';
   static const arrowRight = '$_base/arrow_right.svg';
   static const arrowDown = '$_base/arrow_down.svg';
+  static const sms = '$_base/sms_twotone.svg'; // grey500 (empty field)
+  static const smsFilled = '$_base/sms_twotone_filled.svg'; // grey700 (filled field)
+  static const lock = '$_base/lock_twotone.svg';
+  static const lockFilled = '$_base/lock_twotone_filled.svg';
+  static const eye = '$_base/eye.svg';
+  static const eyeSlash = '$_base/eye_slash.svg';
+  static const google = '$_base/google.svg';
+  static const dividerLine = '$_base/divider_line.svg';
 }
 
 /// Renders a PowerMatch icon at its design size.
