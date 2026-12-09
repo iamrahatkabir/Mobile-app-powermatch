@@ -25,28 +25,28 @@ class ShopProduct {
   /// Featured card line under the name.
   final String? tagline;
 
-  /// Product details sheet content (only F.C. København exists in Figma).
+  /// Product details sheet content (only Elgiganten exists in Figma).
   final ShopProductDetails? details;
 }
 
 class ShopProductDetails {
   const ShopProductDetails({
     required this.title,
-    required this.subtitle,
+    required this.fromCost,
     required this.slides,
     required this.sheetLogo,
     required this.headline,
-    required this.bullets,
     required this.description,
     required this.howToRedeem,
   });
 
   final String title;
-  final String subtitle;
+
+  /// "From [fromCost]" under the title.
+  final int fromCost;
   final List<String> slides;
   final String sheetLogo;
   final String headline;
-  final List<String> bullets;
   final String description;
   final List<String> howToRedeem;
 }
@@ -59,87 +59,78 @@ class PowerShopMock {
 
   static const categories = ['All', 'Food & Restaurants', 'Tech & Entertainment', 'Transport'];
 
-  static const fck = ShopProduct(
-    name: 'F.C. København DK', // Figma card text; sheet title below is longer
-    cost: 670,
-    cover: '$_img/fck_cover.jpg',
-    logo: '$_img/fck_logo.png',
+  /// The gift card with a details sheet (Figma 24610:54084); first in "More like this".
+  static const elgiganten = ShopProduct(
+    name: 'Elgiganten',
+    cost: 200,
+    cover: '$_img/elgiganten_slide.jpg',
+    logo: '$_img/elgiganten_logo.png',
     details: ShopProductDetails(
-      title: 'F.C. København DK Gift Card',
-      subtitle: '1150 DKK · Celebration',
-      slides: ['$_img/fck_cover.jpg', '$_img/fck_slide_2.jpg', '$_img/fck_slide_3.jpg'],
-      sheetLogo: '$_img/fck_logo.png',
-      headline: 'A gift card for great experiences',
-      bullets: [
-        'The gift card can be redeemed at billet.fck.dk',
-        'The gift card is valid for 12 months',
-      ],
+      title: 'Elgiganten DK Gift Card',
+      fromCost: 200,
+      slides: ['$_img/elgiganten_slide.jpg'],
+      sheetLogo: '$_img/elgiganten_logo.png',
+      headline: 'Create joy with an Elgiganten gift card',
       description:
-          'Give a gift card for great experiences with F.C. Copenhagen!\n\n'
-          "The gift card can i.a. be used for tickets and season tickets for F.C. Copenhagen's "
-          'home matches in Telia Parken and at FCK Camp.',
+          "Elgiganten's stores abound with smart electronics for both men and women. That is "
+          'why everyone can benefit from the practical gift card. Discover quality products '
+          'from well-known brands for everyone among the impressive selection.',
+      // Figma copy as-is.
       howToRedeem: [
         'We generate your voucher code instantly.',
         'Log in or create an account at F.C. København Billet.',
         'Select the match, stand, and seats you want.',
-        'During checkout, locate the "Use discount code/gift card" field.',
-        'Enter your gift card code and apply it.',
       ],
     ),
   );
 
   /// Big featured card at the top (Figma "safety boots card").
   static const featured = ShopProduct(
-    name: 'Silvan DK Gift Card',
+    name: 'Amazon eGift Card | Celebration',
     cost: 870,
-    cover: '$_img/silvan_featured.jpg',
-    tagline: "Til den ivrige gør-det-selv'er",
+    cover: '$_img/amazon_featured.jpg',
+    logo: '$_img/amazon_logo.png',
+    tagline: 'Gift cards for every occasion from big wins to everyday treats.',
   );
 
-  /// "More like this" grid (Figma 24539:82376).
+  /// "More like this" grid (Figma 24610:54157), Elgiganten added first.
   static const products = [
-    fck,
+    elgiganten,
     ShopProduct(
-      name: 'Spies DK Gift Card',
-      cost: 270,
-      cover: '$_img/spies_cover.jpg',
-      logo: '$_img/spies_logo.png',
-    ),
-    ShopProduct(
-      name: 'Ticketmaster DK Gift Card',
+      name: 'Just Eat',
       cost: 670,
-      cover: '$_img/ticketmaster_card.jpg',
-      coverContain: true,
+      cover: '$_img/justeat_cover.jpg',
+      logo: '$_img/justeat_logo.png',
     ),
     ShopProduct(
-      name: 'Spies DK Gift Card',
+      name: 'Starbucks',
       cost: 270,
-      cover: '$_img/spies_card.jpg',
-      coverContain: true,
+      cover: '$_img/starbucks_cover.jpg',
+      logo: '$_img/starbucks_logo.png',
     ),
     ShopProduct(
-      name: 'Fleggaard DK Gift Card',
+      name: 'Apple / App Store',
       cost: 350,
-      cover: '$_img/fleggaard_card.png',
-      coverContain: true,
+      cover: '$_img/apple_cover.jpg',
+      logo: '$_img/apple_logo.png',
     ),
     ShopProduct(
-      name: 'Elgiganten DK Gift Card',
+      name: 'Google Play',
       cost: 400,
-      cover: '$_img/elgiganten_card.jpg',
-      coverContain: true,
+      cover: '$_img/googleplay_cover.jpg',
+      logo: '$_img/googleplay_logo.png',
     ),
     ShopProduct(
-      name: 'Wolt DK Gift Card',
+      name: 'Circle K / Q8',
       cost: 230,
-      cover: '$_img/wolt_card.png',
-      coverContain: true,
+      cover: '$_img/circlek_cover.jpg',
+      logo: '$_img/circlek_logo.jpg',
     ),
     ShopProduct(
-      name: 'Xbox Gift Card',
+      name: 'Xbox',
       cost: 290,
-      cover: '$_img/xbox_card.jpg',
-      coverContain: true,
+      cover: '$_img/xbox_cover.png',
+      logo: '$_img/xbox_logo.png',
     ),
   ];
 }

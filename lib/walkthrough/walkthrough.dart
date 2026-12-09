@@ -101,8 +101,9 @@ enum WalkStep {
     v2Hint: 'You’re hired! Your company, start date and first workday, all in one place.',
   ),
   goToPowerShop(
-    'You earned 1,000 PowerPoints. Let’s spend them!',
-    v2Hint: 'Getting hired earns you PowerPoints, which you can spend in the PowerShop.',
+    'You earned 1,000 PowerPoints. Let’s spend them on gift cards!',
+    v2Hint:
+        'Getting hired earns you PowerPoints, which you can spend on gift cards in the PowerShop.',
   ),
   openGiftCard(
     'Pick a gift card.',
@@ -110,7 +111,7 @@ enum WalkStep {
   ),
   purchase(
     'Buy it with your PowerPoints.',
-    v2Hint: 'Each gift card shows its cost and your balance after buying it.',
+    v2Hint: 'Each gift card shows its cost and how to redeem it.',
   ),
   gotIt('Done! Your reward is on its way.', v2Hint: 'Your gift card is on its way.'),
   openSpin(
@@ -141,7 +142,7 @@ enum WalkStep {
     // "Pick a gift card" (PowerShop) is merged in here.
     purchase =>
       'Swap your PowerPoints for gift cards in the PowerShop. Each one shows its cost '
-          'and your balance after buying it.',
+          'and how to redeem it.',
     // "Interview completed!" is merged in here.
     approveSchedule =>
       'The interview date, time and type. Approve it, and after the interview the '
@@ -192,9 +193,10 @@ enum WalkStep {
     signContract => 'This is your contract. You can sign it right here in the app.',
     startEarning =>
       'You’re hired, congrats! Your company, start date and first workday are all here.',
-    goToPowerShop => 'Getting hired earned you 1,000 PowerPoints. Let’s go spend them!',
+    goToPowerShop =>
+      'Getting hired earned you 1,000 PowerPoints. Let’s go spend them on gift cards!',
     openGiftCard => 'Welcome to the PowerShop! Swap your PowerPoints for gift cards.',
-    purchase => 'Each gift card shows what it costs and what you’ll have left.',
+    purchase => 'Each gift card shows what it costs and how to redeem it.',
     gotIt => 'Done! Your gift card is on its way.',
     openSpin => 'One more thing: hired workers get a free spin every week.',
     spinNow => 'Give it a spin! Bonus PowerPoints and prizes are waiting.',

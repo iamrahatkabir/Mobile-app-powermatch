@@ -10,7 +10,7 @@ import '../../../walkthrough/walkthrough.dart';
 import 'purchase_done_sheet.dart';
 import 'shop_widgets.dart';
 
-/// Gift card details bottom sheet (Figma 24539:76300; slider 24539:77097; scrolled 24539:77815).
+/// Gift card details bottom sheet (Figma 24610:54084; was 24539:76300).
 /// Content scrolls ("How to Redeem" below); "Purchase gift card" stays pinned.
 class ProductSheet extends StatelessWidget {
   const ProductSheet({super.key, required this.product});
@@ -62,6 +62,7 @@ class ProductSheet extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: _ImageSlider(slides: d.slides, logo: d.sheetLogo),
                   ),
+                  // Title + "From [coin] 200".
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -71,65 +72,52 @@ class ProductSheet extends StatelessWidget {
                           d.title,
                           style: AppTextStyles.bodyLargeSemiBold.copyWith(color: AppColors.grey800),
                         ),
-                        Text(
-                          d.subtitle,
-                          style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey500),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Text(
+                              'From',
+                              style: AppTextStyles.bodyLargeRegular.copyWith(
+                                color: AppColors.grey500,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const PmIcon(PmIcons.powercoin, size: 16),
+                            const SizedBox(width: 2),
+                            Text(
+                              formatPoints(d.fromCost),
+                              style: AppTextStyles.bodyLargeMedium.copyWith(
+                                color: AppColors.warning600,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
+                  // Headline + description.
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: _CostCard(cost: product.cost),
-                  ),
-                  // Headline + bullets.
-                  Padding(
-                    padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           d.headline,
-                          style: AppTextStyles.bodyMediumMedium.copyWith(color: AppColors.grey800),
+                          style: AppTextStyles.bodyLargeMedium.copyWith(color: AppColors.grey800),
                         ),
-                        const SizedBox(height: 4),
-                        for (final b in d.bullets)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SizedBox(
-                                width: 21,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 7),
-                                  child: Text('•', style: body),
-                                ),
-                              ),
-                              Expanded(child: Text(b, style: body)),
-                            ],
-                          ),
+                        const SizedBox(height: 8),
+                        Text(d.description, style: body),
                       ],
                     ),
                   ),
+                  // No notice content in Figma yet — static.
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
                       children: [
-                        Text(d.description, style: body),
-                        const SizedBox(height: 8),
-                        // No notice content in Figma yet — static.
-                        Row(
-                          children: [
-                            Text(
-                              'See notice',
-                              style: AppTextStyles.bodyMediumRegular.copyWith(
-                                color: AppColors.grey500,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const PmIcon(PmIcons.arrowDownDark, size: 20),
-                          ],
-                        ),
+                        Text('See notice', style: body),
+                        const SizedBox(width: 8),
+                        const PmIcon(PmIcons.arrowDownDark, size: 20),
                       ],
                     ),
                   ),
@@ -205,64 +193,30 @@ class _ImageSliderState extends State<_ImageSlider> {
                 child: Image.asset(widget.logo, width: 64, height: 64, fit: BoxFit.cover),
               ),
             ),
-            // Figma "image slide symbol": 6px dots, gap 4, active white.
-            Positioned(
-              right: 16,
-              bottom: 16,
-              child: Row(
-                children: [
-                  for (var i = 0; i < widget.slides.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 4),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i == _page ? AppColors.white : AppColors.grey400,
+            // Figma "image slide symbol": 6px dots, gap 4, active white (only with 2+ images).
+            if (widget.slides.length > 1)
+              Positioned(
+                right: 16,
+                bottom: 16,
+                child: Row(
+                  children: [
+                    for (var i = 0; i < widget.slides.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 4),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i == _page ? AppColors.white : AppColors.grey400,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Cost + balance after claim.
-class _CostCard extends StatelessWidget {
-  const _CostCard({required this.cost});
-
-  final int cost;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey600);
-    Widget row(String text, int points) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-      child: Row(
-        children: [
-          Expanded(child: Text(text, style: label)),
-          PointsAmount(points),
-        ],
-      ),
-    );
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.grey50,
-        border: Border.all(color: AppColors.grey100),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        children: [
-          row('Cost', cost),
-          const Divider(height: 1, thickness: 1, color: AppColors.grey200),
-          row('Balance after claim', PowerShopMock.balance - cost),
-        ],
       ),
     );
   }
@@ -282,7 +236,7 @@ class _HowToRedeem extends StatelessWidget {
       children: [
         Text(
           'How to Redeem',
-          style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey900),
+          style: AppTextStyles.bodyLargeMedium.copyWith(color: AppColors.grey900),
         ),
         for (final (i, s) in steps.indexed) ...[
           const SizedBox(height: 12),

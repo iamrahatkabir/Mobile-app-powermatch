@@ -184,8 +184,8 @@ class ProductCard extends StatelessWidget {
   }
 }
 
-/// Big featured gift card (Figma "safety boots card"): photo, dark gradient,
-/// cost badge, name and tagline.
+/// Big featured gift card (Figma 24610:54131): 400px photo, dark gradient, brand logo
+/// top-left, cost badge, name and tagline.
 class FeaturedProductCard extends StatelessWidget {
   const FeaturedProductCard({super.key, required this.product, this.onTap});
 
@@ -199,26 +199,28 @@ class FeaturedProductCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: SizedBox(
-          height: 300,
+          height: 400,
           child: Stack(
             fit: StackFit.expand,
             children: [
               Image.asset(product.cover, fit: BoxFit.cover),
-              // Figma: black 90% at 25% from the bottom → 27% at the middle.
+              // Figma: black 80% up to 36.7% from the bottom → 48% at 56.5%.
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
-                    colors: [Color(0xE6000000), Color(0xE6000000), Color(0x45000000)],
-                    stops: [0, 0.2524, 0.5],
+                    colors: [Color(0xCC000000), Color(0xCC000000), Color(0x7A000000)],
+                    stops: [0, 0.36725, 0.565],
                   ),
                 ),
               ),
+              if (product.logo != null)
+                Positioned(left: 16, top: 16, child: ShopLogo(product.logo!)),
               Positioned(
                 left: 16,
                 right: 16 + 12,
-                bottom: 16,
+                bottom: 32,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

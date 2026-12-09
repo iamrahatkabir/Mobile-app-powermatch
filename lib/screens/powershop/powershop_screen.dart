@@ -14,7 +14,8 @@ import 'widgets/shop_widgets.dart';
 
 /// PowerShop — gift cards to buy with PowerPoints (Figma 24539:75948).
 /// Figma v1 24539:82305: featured card + "More like this" grid.
-/// Tapping the F.C. København card opens its details sheet (only product with details in Figma).
+/// Figma 24610:54084: Amazon featured card, new "More like this" cards; Elgiganten (added
+/// first) opens its details sheet (only product with details in Figma).
 class PowerShopScreen extends StatefulWidget {
   const PowerShopScreen({super.key, this.openSheet});
 
@@ -49,7 +50,7 @@ class _PowerShopScreenState extends State<PowerShopScreen> {
         if (widget.openSheet == PowerShopScreen.purchasedArg) {
           PurchaseDoneSheet.show(context);
         } else {
-          _openProduct(PowerShopMock.fck);
+          _openProduct(PowerShopMock.elgiganten);
         }
       });
     }
@@ -126,7 +127,7 @@ class _PowerShopScreenState extends State<PowerShopScreen> {
                                     child: i < products.length
                                         ? WalkTarget(
                                             step: WalkStep.openGiftCard,
-                                            enabled: products[i] == PowerShopMock.fck,
+                                            enabled: products[i] == PowerShopMock.elgiganten,
                                             child: ProductCard(
                                               product: products[i],
                                               onTap: () => _openProduct(products[i]),
@@ -204,23 +205,23 @@ class _Title extends StatelessWidget {
   }
 }
 
-/// "Search gift card" input (Figma "Input field").
+/// "Search voucher" input (Figma "Search bar").
 class _SearchField extends StatelessWidget {
   const _SearchField();
 
   @override
   Widget build(BuildContext context) {
-    final border = ShadBorder.all(color: AppColors.grey200, radius: BorderRadius.circular(8));
+    final border = ShadBorder.all(color: AppColors.grey200, radius: BorderRadius.circular(12));
     return ShadInput(
-      placeholder: const Text('Search gift card'),
-      placeholderStyle: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey500),
-      style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey900),
+      placeholder: const Text('Search voucher'),
+      placeholderStyle: AppTextStyles.bodyLargeRegular.copyWith(color: AppColors.grey400),
+      style: AppTextStyles.bodyLargeRegular.copyWith(color: AppColors.grey900),
       leading: const Padding(
-        padding: EdgeInsets.only(right: 8),
-        child: PmIcon(PmIcons.searchNormal, size: 20),
+        padding: EdgeInsets.only(right: 12),
+        child: PmIcon(PmIcons.search, size: 24),
       ),
-      // Figma 12/10 with a 1px inside stroke → minus 1px.
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+      // Figma 12 with a 1px inside stroke → minus 1px.
+      padding: const EdgeInsets.all(11),
       decoration: ShadDecoration(
         color: AppColors.white,
         border: border,
