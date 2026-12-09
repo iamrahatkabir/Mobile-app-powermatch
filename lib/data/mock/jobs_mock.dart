@@ -39,12 +39,12 @@ class JobsMock {
       : ({...interviewRequested.value}..remove(title));
 
   /// Guided tutorial sample jobs (first login). The first one is the job to open;
-  /// it matches Job details (Carpenter, Copenhagen, 120 DKK).
+  /// it matches Job details (Carpenter, Copenhagen, 290 DKK).
   static const tutorialJob = JobMatch(
     title: 'Carpenter',
     skills: 'Renovering, Tilbygninger, +2',
     city: 'Copenhagen',
-    salary: 'DKK 120',
+    salary: 'DKK 290',
     matchPercent: 96,
     isNew: true,
   );
@@ -55,14 +55,14 @@ class JobsMock {
       title: 'Tagarbejde',
       skills: 'Gulvreparation og udskiftning',
       city: 'Copenhagen',
-      salary: 'DKK 190-200',
+      salary: 'DKK 290',
       matchPercent: 82,
     ),
     JobMatch(
       title: 'Gipsarbejde',
       skills: 'Beklædning, Gipsarbejde',
       city: 'Copenhagen',
-      salary: 'DKK 190-200',
+      salary: 'DKK 290',
       matchPercent: 74,
     ),
   ];
@@ -73,14 +73,14 @@ class JobsMock {
       title: 'Gipsarbejde',
       skills: 'Beklædning, Gipsarbejde',
       city: 'Copenhagen',
-      salary: 'DKK 190-200',
+      salary: 'DKK 290',
       matchPercent: 65,
     ),
     JobMatch(
       title: 'Spjæld og Service',
       skills: 'Gulvreparation og udskiftning, +2',
       city: 'Copenhagen',
-      salary: 'DKK 190-200',
+      salary: 'DKK 290',
       matchPercent: 89,
       isNew: true,
       status: JobStatus.offer,
@@ -89,7 +89,7 @@ class JobsMock {
       title: 'Tilbygninger',
       skills: 'Beklædning',
       city: 'Copenhagen',
-      salary: 'DKK 190-200',
+      salary: 'DKK 290',
       matchPercent: 80,
       isNew: true,
       status: JobStatus.interview,
@@ -98,7 +98,7 @@ class JobsMock {
       title: 'Renovering',
       skills: 'Beklædning, Gipsarbejde, +1',
       city: 'Copenhagen',
-      salary: 'DKK 190-200',
+      salary: 'DKK 290',
       matchPercent: 72,
       status: JobStatus.interview,
     ),
@@ -106,7 +106,7 @@ class JobsMock {
       title: 'Nybyg',
       skills: 'Gulvreparation og udskiftning, +2',
       city: 'Copenhagen',
-      salary: 'DKK 190-200',
+      salary: 'DKK 290',
       matchPercent: 68,
       status: JobStatus.offer,
     ),
@@ -114,7 +114,7 @@ class JobsMock {
       title: 'Tagarbejde',
       skills: 'Gulvreparation og udskiftning',
       city: 'Copenhagen',
-      salary: 'DKK 190-200',
+      salary: 'DKK 290',
       matchPercent: 60,
       status: JobStatus.rejected,
       rejectReason: 'In placerat quam laoreet adipiscing. Facilisi quam siteasea nullam tincidunt. Fringilla tellus ornare est at neque. ',

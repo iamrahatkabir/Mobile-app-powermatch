@@ -15,12 +15,14 @@ class PurchaseDoneSheet extends StatelessWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      // Guided tutorial: don't let a scroll drag the sheet closed.
+      enableDrag: !Walkthrough.isActive,
       backgroundColor: AppColors.white,
       barrierColor: AppColors.black.withValues(alpha: 0.2),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (_) => const PurchaseDoneSheet(),
+      builder: (_) => const WalkPopup(child: PurchaseDoneSheet()),
     );
   }
 

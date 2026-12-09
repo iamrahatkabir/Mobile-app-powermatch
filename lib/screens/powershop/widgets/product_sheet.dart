@@ -21,6 +21,8 @@ class ProductSheet extends StatelessWidget {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      // Guided tutorial: don't let a scroll drag the sheet closed.
+      enableDrag: !Walkthrough.isActive,
       useSafeArea: false,
       clipBehavior: Clip.antiAlias,
       backgroundColor: AppColors.white,

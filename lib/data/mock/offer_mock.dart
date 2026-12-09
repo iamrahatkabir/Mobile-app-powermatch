@@ -4,7 +4,7 @@ import 'job_details_mock.dart';
 /// Mock values for the job offer & contract flow (Figma section 15725:68362).
 class OfferMock {
   static const companyName = 'Reno Power APS';
-  static const hourlyRate = '200 DKK';
+  static const hourlyRate = '290 DKK';
   static const startingDate = '22 May 2025 at 10:00 AM';
   static const jobLocation = '4517 Purdy Crescent, Arthur, Denmark';
   static const commuteTime = '13 min by car';

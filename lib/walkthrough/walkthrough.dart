@@ -20,46 +20,114 @@ import '../screens/powershop/powershop_screen.dart';
 /// Spin the wheel → "You're all set".
 enum WalkStep {
   welcome(null),
-  openJob('This job is a 96% match for you. Tap to open it.'),
-  requestInterview('Like it? Request an interview.'),
+  openJob(
+    'This job is a 96% match for you. Tap to open it.',
+    v2Hint: 'Jobs that fit your skills. This one is a 96% match.',
+  ),
+  requestInterview(
+    'Like it? Request an interview.',
+    v2Hint: 'Requesting an interview tells the company you’re interested in the job.',
+  ),
   waiting(
     'Interview requested!',
+    v2Note:
+        'Companies can take a few days to reply. You get a notification when one invites '
+        'you to an interview or sends you an offer.',
     note:
         'In real life this can take a few days. We’ll notify you when a company '
         'invites you to an interview or sends you an offer.',
   ),
-  openInvite('The company invited you to an interview. Tap the notification.'),
-  viewInterview('You got an interview invitation! Open it.'),
+  openInvite(
+    'The company invited you to an interview. Tap the notification.',
+    v2Hint: 'When a company invites you to an interview, you get a notification.',
+  ),
+  viewInterview(
+    'You got an interview invitation! Open it.',
+    v2Hint: 'Interview invitations and job offers are collected in your notifications.',
+  ),
   confirmInterview(
     'They want a phone call. Interviews can also be in person or on Google Meet. '
     'Confirm it.',
+    v2Hint:
+        'Interviews can be a phone call, in person or on Google Meet. This one is a phone call.',
   ),
-  approveSchedule('Check the date and time, then approve.'),
+  approveSchedule(
+    'Check the date and time, then approve.',
+    v2Hint: 'The interview date, time and type. Approving confirms it with the company.',
+  ),
   interviewDone(
     'Interview completed!',
+    v2Note:
+        'After the interview the company decides. If they want to hire you, you get a '
+        'job offer.',
     note:
         'In real life the company decides after the interview. '
         'We’ll notify you if they send you an offer.',
   ),
-  openNotification('The company sent you an offer. Tap the notification.'),
-  viewOffer('You got a job offer! Open it.'),
-  viewDetails('See what the company is offering.'),
-  acceptOffer('Looks good. Accept the offer.'),
-  submitInfo('We filled in your info. Submit it.'),
-  signContract('Your contract is ready. Sign it.'),
-  startEarning('You’re hired! Tap Start Earning.'),
-  goToPowerShop('You earned 1,000 PowerPoints. Let’s spend them!'),
-  openGiftCard('Pick a gift card.'),
-  purchase('Buy it with your PowerPoints.'),
-  gotIt('Done! Your reward is on its way.'),
-  scrollHome('Scroll down to explore your home page.'),
-  openSpin('You’re hired, so you get a free spin every week. Tap Spin now!'),
-  spinNow('Spin the wheel and win bonus PowerPoints!'),
-  spinWon('You won 50 PowerPoints! Tap Got it.');
+  openNotification(
+    'The company sent you an offer. Tap the notification.',
+    v2Hint: 'When a company wants to hire you, you get a job offer notification.',
+  ),
+  viewOffer(
+    'You got a job offer! Open it.',
+    v2Hint: 'Your job offer is waiting in your notifications.',
+  ),
+  viewDetails(
+    'See what the company is offering.',
+    v2Hint: 'The offer shows what the company is offering you.',
+  ),
+  acceptOffer(
+    'Looks good. Accept the offer.',
+    v2Hint: 'The offer details: company, hourly rate, start date and job location.',
+  ),
+  submitInfo(
+    'We filled in your info. Submit it.',
+    v2Hint: 'Your info is needed before signing the contract. Here it’s filled in for you.',
+  ),
+  signContract(
+    'Your contract is ready. Sign it.',
+    v2Hint: 'Your employment contract, signed right in the app.',
+  ),
+  startEarning(
+    'You’re hired! Tap Start Earning.',
+    v2Hint: 'You’re hired! Your company, start date and first workday, all in one place.',
+  ),
+  goToPowerShop(
+    'You earned 1,000 PowerPoints. Let’s spend them!',
+    v2Hint: 'Getting hired earns you PowerPoints, which you can spend in the PowerShop.',
+  ),
+  openGiftCard(
+    'Pick a gift card.',
+    v2Hint: 'The PowerShop has gift cards you can get with your PowerPoints.',
+  ),
+  purchase(
+    'Buy it with your PowerPoints.',
+    v2Hint: 'Each gift card shows its cost and your balance after buying it.',
+  ),
+  gotIt('Done! Your reward is on its way.', v2Hint: 'Your gift card is on its way.'),
+  openSpin(
+    'You’re hired, so you get a free spin every week. Tap Spin now!',
+    v2Hint: 'Hired candidates get a free spin every week.',
+  ),
+  spinNow(
+    'Spin the wheel and win bonus PowerPoints!',
+    v2Hint: 'The wheel gives bonus PowerPoints or prizes, one spin per week.',
+  ),
+  spinWon(
+    'You won 50 PowerPoints! Tap Got it.',
+    v2Hint: 'Your prize is added to your PowerPoints balance.',
+  );
 
-  const WalkStep(this.hint, {this.note});
+  const WalkStep(this.hint, {this.note, this.v2Hint, this.v2Note});
 
   final String? hint;
+
+  /// v2 tooltip text: explains what the screen is about (no "tap this").
+  final String? v2Hint;
+  final String? v2Note;
+
+  String? get tipHint => v2Hint ?? hint;
+  String? get tipNote => v2Note ?? note;
 
   /// Extra line under the hint on "time passes" cards.
   final String? note;
@@ -78,11 +146,9 @@ enum WalkStep {
   /// e.g. the interview date/time on the invitation sheet.
   bool get hintAtTop => this == approveSchedule;
 
-  /// The user scrolls the target (no tap): no dim, hint pinned to the bottom.
-  bool get isScroll => this == scrollHome;
-
-  /// The user may scroll the page freely (taps still only on the target).
-  bool get freeScroll => this == requestInterview;
+  /// Tooltip/hint sits above the popup so all its details stay visible.
+  bool get tipAbovePopup =>
+      this == approveSchedule || this == gotIt || this == spinNow || this == spinWon;
 }
 
 /// Tutorial state. Screens wrap the element to tap in a [WalkTarget].
@@ -98,6 +164,9 @@ class Walkthrough {
   /// Version 2: no overlay; the user drives the tutorial from the tooltip
   /// (Next / Back / close to skip) instead of tapping the screen.
   static bool v2 = false;
+
+  /// Which tutorial link is running (1 = v1, 2 = v2), for the States switcher.
+  static final running = ValueNotifier<int?>(null);
 
   /// Tracks open pages so v2 "Back" can rebuild an earlier step's screens.
   static final navObserver = _PageObserver();
@@ -122,6 +191,7 @@ class Walkthrough {
     stop();
     armed = true;
     v2 = version2;
+    running.value = version2 ? 2 : 1;
     appNavigatorKey.currentState?.pushNamedAndRemoveUntil(
       AppRoutes.login,
       (_) => false,
@@ -129,14 +199,14 @@ class Walkthrough {
     );
   }
 
-  /// After Sign In: sample Jobs for You + welcome card.
+  /// After Sign In: sample Jobs for You, straight to the first step (no welcome card).
   static void start() {
     armed = false;
     JobsMock.interviewRequested.value = {};
     currentJobsState.value = JobsState.matches;
     currentOfferState.value = OfferState.canAccept;
     _history.clear();
-    step.value = WalkStep.welcome;
+    step.value = WalkStep.openJob;
   }
 
   /// Leaves tutorial mode (e.g. the States switcher jumped elsewhere).
@@ -145,6 +215,7 @@ class Walkthrough {
     armed = false;
     _history.clear();
     step.value = null;
+    running.value = null;
   }
 
   /// v2 X on the tooltip: quit the tutorial → Home as an applicant with no job.
@@ -165,7 +236,7 @@ class Walkthrough {
     }
     if (done == WalkStep.gotIt) {
       // After the purchase: hired, so Home shows the candidate design with the Spin banner.
-      step.value = WalkStep.scrollHome;
+      step.value = WalkStep.openSpin;
       currentUserState.value = UserState.candidateWithJob;
       // Let the sheet close first.
       Future.delayed(const Duration(milliseconds: 350), () {
@@ -271,6 +342,17 @@ class Walkthrough {
       );
       return;
     }
+  }
+
+  static final _popups = <WalkPopupState>[];
+
+  /// The open popup (bottom sheet) under the tutorial, in [overlay] coordinates.
+  static Rect? popupRect(RenderBox overlay) {
+    for (final p in _popups.reversed) {
+      final rect = p.rectIn(overlay);
+      if (rect != null) return rect;
+    }
+    return null;
   }
 
   static Rect? targetRect(RenderBox overlay) {
@@ -414,4 +496,40 @@ class _PageObserver extends NavigatorObserver {
       _routes.add(newRoute);
     }
   }
+}
+
+/// Marks a popup (bottom sheet) so the v2 tooltip can sit above it.
+class WalkPopup extends StatefulWidget {
+  const WalkPopup({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<WalkPopup> createState() => WalkPopupState();
+}
+
+class WalkPopupState extends State<WalkPopup> {
+  final _key = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    Walkthrough._popups.add(this);
+  }
+
+  @override
+  void dispose() {
+    Walkthrough._popups.remove(this);
+    super.dispose();
+  }
+
+  Rect? rectIn(RenderBox overlay) {
+    if (!mounted) return null;
+    final box = _key.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) return null;
+    return overlay.globalToLocal(box.localToGlobal(Offset.zero)) & box.size;
+  }
+
+  @override
+  Widget build(BuildContext context) => KeyedSubtree(key: _key, child: widget.child);
 }

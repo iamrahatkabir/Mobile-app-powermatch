@@ -302,11 +302,9 @@ class _TopBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Row(
             children: [
-              // Guided tutorial: page scrolls freely, so keep the user from leaving it.
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
-                  if (Walkthrough.step.value?.freeScroll ?? false) return;
                   final nav = Navigator.of(context);
                   if (nav.canPop()) {
                     nav.pop();

@@ -32,7 +32,7 @@ class DetailInfo {
 class JobDetailsMock {
   static const title = 'Carpenter';
   static const city = 'Copenhagen';
-  static const salary = '120 DKK';
+  static const salary = '290 DKK';
   static const matchPercent = 88;
 
   static const description =
@@ -58,7 +58,7 @@ class JobDetailsMock {
   ];
 
   static const jobPreference = [
-    DetailInfo(icon: PmIcons.moneyTime, label: 'Hourly Rate', value: '120 - 200 DKK'),
+    DetailInfo(icon: PmIcons.moneyTime, label: 'Hourly Rate', value: '290 DKK'),
     DetailInfo(icon: PmIcons.calendar2, label: 'Start Date ', value: '2 Weeks'),
     DetailInfo(icon: PmIcons.briefcaseTick, label: 'Min. Years of Expereince', value: '3 years '),
     DetailInfo(
@@ -117,7 +117,7 @@ class JobDetailsMock {
   // ── Offer / Offer Accepted versions (Figma 15683:27755, 15725:67132) ──
 
   static const offerJobPreference = [
-    DetailInfo(icon: PmIcons.moneyTime, label: 'Hourly Rate', value: '200 DKK'),
+    DetailInfo(icon: PmIcons.moneyTime, label: 'Hourly Rate', value: '290 DKK'),
     DetailInfo(icon: PmIcons.calendar2, label: 'Start Date ', value: '2 Weeks'),
     DetailInfo(icon: PmIcons.briefcaseTick, label: 'Min. Years of Expereince', value: '3 years '),
   ];

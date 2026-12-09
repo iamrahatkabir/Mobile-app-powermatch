@@ -76,7 +76,7 @@ class ContractMock {
       ),
     ]),
     ContractSection('3. SALARY AND TIME REGISTRATION', [
-      ContractClause('3.1 Hourly wage', 'The employee receives a fixed hourly wage of DKK 195.'),
+      ContractClause('3.1 Hourly wage', 'The employee receives a fixed hourly wage of DKK 290.'),
       ContractClause(
         '3.2 Time registration',
         "The employee is responsible for reporting working hours, including sick days, breaks and days off, no later than every Friday before 16:00 for the past week via the Company's time registration system, app.powermatch.dk.",

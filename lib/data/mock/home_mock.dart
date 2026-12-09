@@ -16,7 +16,7 @@ class HomeMock {
   // Week
   static const weekNumber = 34;
   static const hoursWorked = '30 hrs';
-  static const earnings = '3200 DKK';
+  static const earnings = '8700 DKK';
 
   // Logo placement inside the 38px circle = Figma crop of each logo.
   static const benefits = [

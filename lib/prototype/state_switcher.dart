@@ -131,25 +131,24 @@ class _Panel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // One link for the whole guided tutorial (first login → all set).
+                  // The running one is filled (v2: copy of v1 to design on).
                   const _GroupLabel('Walkthrough'),
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xs),
-                    child: ShadButton.outline(
-                      size: ShadButtonSize.sm,
-                      onPressed: Walkthrough.arm,
-                      child: Text('Applicant first login', style: AppTextStyles.bodySmallMedium),
-                    ),
-                  ),
-                  // Version 2: copy of v1 to design on.
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xs),
-                    child: ShadButton.outline(
-                      size: ShadButtonSize.sm,
-                      onPressed: () => Walkthrough.arm(version2: true),
-                      child: Text(
-                        'Applicant first login · v2',
-                        style: AppTextStyles.bodySmallMedium,
-                      ),
+                  ValueListenableBuilder<int?>(
+                    valueListenable: Walkthrough.running,
+                    builder: (context, running, _) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _SwitchButton(
+                          label: 'Applicant first login',
+                          selected: running == 1,
+                          onPressed: Walkthrough.arm,
+                        ),
+                        _SwitchButton(
+                          label: 'Applicant first login · v2',
+                          selected: running == 2,
+                          onPressed: () => Walkthrough.arm(version2: true),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -233,6 +232,26 @@ class _StateGroup<T> extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Switcher link: filled when [selected], outlined otherwise.
+class _SwitchButton extends StatelessWidget {
+  const _SwitchButton({required this.label, required this.selected, required this.onPressed});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(label, style: AppTextStyles.bodySmallMedium);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: selected
+          ? ShadButton(size: ShadButtonSize.sm, onPressed: onPressed, child: text)
+          : ShadButton.outline(size: ShadButtonSize.sm, onPressed: onPressed, child: text),
     );
   }
 }

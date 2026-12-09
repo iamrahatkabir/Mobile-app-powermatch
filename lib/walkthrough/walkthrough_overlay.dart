@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +25,7 @@ class WalkthroughOverlay extends StatefulWidget {
 
 class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProviderStateMixin {
   final _stackKey = GlobalKey();
+  final _contentKey = GlobalKey();
   late final Ticker _ticker = createTicker((_) => _track());
   late final _pulse = AnimationController(
     vsync: this,
@@ -70,18 +72,18 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
     final step = Walkthrough.step.value;
     final hole = _hole?.inflate(6);
     // v2: no overlay at all.
-    final dim =
-        !Walkthrough.v2 &&
-        (step == WalkStep.welcome || (hole != null && !step!.onPopup && !step.isScroll));
+    final dim = !Walkthrough.v2 && (step == WalkStep.welcome || (hole != null && !step!.onPopup));
     return Stack(
       key: _stackKey,
       children: [
-        widget.child,
+        KeyedSubtree(key: _contentKey, child: widget.child),
         if (step != null) ...[
           Positioned.fill(
             child: _TapBlocker(
-              // Only the indicated target can be used (v2: or Next on the tooltip).
+              // Only the indicated target can be tapped (v2: or Next on the tooltip);
+              // scrolling works everywhere.
               hole: hole,
+              content: _contentKey,
               child: AnimatedOpacity(
                 opacity: dim ? 1 : 0,
                 duration: const Duration(milliseconds: 200),
@@ -92,7 +94,7 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
             ),
           ),
           // No dim (popup steps, or v2): still ring the target so it's clear where.
-          if (hole != null && (step.onPopup || (Walkthrough.v2 && !step.isScroll)))
+          if (hole != null && (step.onPopup || Walkthrough.v2))
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
@@ -135,13 +137,6 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
           )
         else if (step.isWait)
           Positioned(left: 16, right: 16, bottom: 32, child: _WaitingCard(step: step))
-        else if (step.isScroll && hole != null)
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 16 + MediaQuery.paddingOf(context).bottom,
-            child: IgnorePointer(child: _ScrollCue(text: step.hint!)),
-          )
         else if (hole != null)
           _placeHint(step, hole, size),
       ],
@@ -159,7 +154,7 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
       ];
     }
     final bottom = 16 + MediaQuery.paddingOf(context).bottom;
-    if (step.isWait || step.isScroll) {
+    if (step.isWait) {
       return [
         Positioned(
           left: 16,
@@ -181,7 +176,22 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
         ),
       ];
     }
-    // v2: tooltip always next to its target (also on the invitation sheet).
+    // Popups with details to read: tooltip above the popup, not over it.
+    if (step.tipAbovePopup) {
+      final box = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+      final popup = box == null ? null : Walkthrough.popupRect(box);
+      if (popup != null) {
+        return [
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: size.height - popup.top + 12,
+            child: _TipCard(key: ValueKey(step), step: step, onNext: _next),
+          ),
+        ];
+      }
+    }
+    // Otherwise the tooltip sits next to its target with an arrow.
     final below = step.onPopup || hole.center.dy < size.height / 2;
     // Arrow under the target's centre, kept off the rounded corners.
     final arrowX = (hole.center.dx - 16).clamp(24.0, size.width - 32 - 24);
@@ -206,7 +216,7 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
   void _next() {
     final step = Walkthrough.step.value;
     if (step == null) return;
-    if (step == WalkStep.welcome || step.isWait || step.isScroll) {
+    if (step == WalkStep.welcome || step.isWait) {
       Walkthrough.complete(step);
       return;
     }
@@ -226,6 +236,12 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
     final below = step.onPopup || hole.center.dy < size.height / 2;
     final card = _HintCard(key: ValueKey(step), step: step);
     final topOfScreen = MediaQuery.paddingOf(context).top + 16;
+    // Popups with details to read: hint above the popup, not over it.
+    final box = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    final popup = step.tipAbovePopup && box != null ? Walkthrough.popupRect(box) : null;
+    if (popup != null) {
+      return Positioned(left: 16, right: 16, bottom: size.height - popup.top + 12, child: card);
+    }
     return Positioned(
       left: 16,
       right: 16,
@@ -246,14 +262,17 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
   }
 }
 
-/// Absorbs every tap except inside [hole] (those reach the app underneath).
+/// Lets the app underneath get every pointer (so pages scroll), but outside [hole]
+/// it swallows taps: on lift its own recognizer wins the gesture arena, so buttons
+/// never fire. A drag (scroll) wins earlier and is not affected.
 class _TapBlocker extends SingleChildRenderObjectWidget {
-  const _TapBlocker({required this.hole, super.child});
+  const _TapBlocker({required this.hole, required this.content, super.child});
 
   final Rect? hole;
+  final GlobalKey content;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderTapBlocker(hole);
+  RenderObject createRenderObject(BuildContext context) => _RenderTapBlocker(hole, content);
 
   @override
   void updateRenderObject(BuildContext context, _RenderTapBlocker renderObject) =>
@@ -261,20 +280,61 @@ class _TapBlocker extends SingleChildRenderObjectWidget {
 }
 
 class _RenderTapBlocker extends RenderProxyBox {
-  _RenderTapBlocker(this.hole);
+  _RenderTapBlocker(this.hole, this.content);
 
   Rect? hole;
+  final GlobalKey content;
+  final _eater = _TapEater();
 
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
     if (!size.contains(position)) return false;
     if (Walkthrough.simulatingTap) return false;
-    // Job details: let the user scroll the page; its only other button is hidden.
-    if (Walkthrough.step.value?.freeScroll ?? false) return false;
     if (hole?.contains(position) ?? false) return false;
+    // The app underneath first (scrollables, buttons), then us: our tap eater joins
+    // the gesture arena after them.
+    final app = content.currentContext?.findRenderObject() as RenderBox?;
+    if (app != null && app.attached) app.hitTest(result, position: position);
     result.add(BoxHitTestEntry(this, position));
     return true;
   }
+
+  @override
+  void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
+    if (event is PointerDownEvent) _eater.addPointer(event);
+  }
+
+  @override
+  void dispose() {
+    _eater.dispose();
+    super.dispose();
+  }
+}
+
+/// Claims any pointer that lifts without having become a drag, so taps are lost.
+class _TapEater extends OneSequenceGestureRecognizer {
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    startTrackingPointer(event.pointer, event.transform);
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    if (event is PointerUpEvent) {
+      resolve(GestureDisposition.accepted);
+      stopTrackingPointer(event.pointer);
+    } else if (event is PointerCancelEvent) {
+      resolve(GestureDisposition.rejected);
+      stopTrackingPointer(event.pointer);
+    }
+  }
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {}
+
+  @override
+  String get debugDescription => 'walkthrough tap eater';
 }
 
 /// Dark backdrop with a rounded hole and a soft pulsing yellow ring around it.
@@ -369,109 +429,56 @@ class _HintCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _Card(
-      child: Text(
-        step.hint!,
-        style: AppTextStyles.bodyLargeSemiBold.copyWith(color: AppColors.grey900),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // First hint only: make clear none of this is real.
+                if (step == WalkStep.openJob) ...[
+                  Text(
+                    'This is a guided tutorial with sample data, not real jobs.',
+                    style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey600),
+                  ),
+                  const SizedBox(height: 4),
+                ],
+                Text(
+                  step.tipHint!,
+                  style: AppTextStyles.bodyLargeSemiBold.copyWith(color: AppColors.grey900),
+                ),
+                if (step.tipNote != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    step.tipNote!,
+                    style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey600),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          const _SkipButton(),
+        ],
       ),
     );
   }
 }
 
-/// Eye-catching "scroll down" cue: pulsing yellow button with bouncing double
-/// chevrons over a dark pill with the hint.
-class _ScrollCue extends StatefulWidget {
-  const _ScrollCue({required this.text});
-
-  final String text;
-
-  @override
-  State<_ScrollCue> createState() => _ScrollCueState();
-}
-
-class _ScrollCueState extends State<_ScrollCue> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))
-    ..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
+/// Close (X) = skip the tutorial and explore on your own.
+class _SkipButton extends StatelessWidget {
+  const _SkipButton();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AnimatedBuilder(
-          animation: _c,
-          builder: (_, _) {
-            final t = _c.value;
-            // Bounce down and back once per cycle.
-            final bounce = Curves.easeInOut.transform(t < 0.5 ? t * 2 : (1 - t) * 2);
-            return SizedBox(
-              width: 88,
-              height: 88,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Pulsing ring.
-                  Container(
-                    width: 56 + 32 * t,
-                    height: 56 + 32 * t,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.primary600.withValues(alpha: 0.5 * (1 - t)),
-                    ),
-                  ),
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.primary600,
-                      boxShadow: AppShadows.dropShadow24,
-                    ),
-                    child: Transform.translate(
-                      offset: Offset(0, -6 + 8 * bounce),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Opacity(
-                            opacity: 0.45 + 0.55 * bounce,
-                            child: const PmIcon(PmIcons.arrowDownDark, size: 20),
-                          ),
-                          Transform.translate(
-                            offset: const Offset(0, -10),
-                            child: Opacity(
-                              opacity: 1 - 0.55 * bounce,
-                              child: const PmIcon(PmIcons.arrowDownDark, size: 20),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.grey900,
-            borderRadius: BorderRadius.circular(100),
-            boxShadow: AppShadows.dropShadow24,
-          ),
-          child: Text(
-            widget.text,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMediumSemiBold.copyWith(color: AppColors.white),
-          ),
-        ),
-      ],
+    return ShadIconButton.ghost(
+      width: 32,
+      height: 32,
+      padding: EdgeInsets.zero,
+      hoverBackgroundColor: AppColors.black.withValues(alpha: 0.06),
+      onPressed: Walkthrough.quit,
+      icon: const PmIcon(PmIcons.close, size: 20),
     );
   }
 }
@@ -535,18 +542,20 @@ class _WaitingCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  step.hint!,
+                  step.tipHint!,
                   style: AppTextStyles.bodyMediumSemiBold.copyWith(color: AppColors.grey900),
                 ),
                 const SizedBox(height: 2),
                 // Real replies take longer than in the tutorial.
                 Text(
-                  step.note!,
+                  step.tipNote!,
                   style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey600),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          const _SkipButton(),
         ],
       ),
     );
@@ -660,30 +669,35 @@ class _TipCard extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(
-                    step.hint!,
-                    style: AppTextStyles.bodyLargeSemiBold.copyWith(color: AppColors.grey900),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // First tooltip only: make clear none of this is real.
+                      if (step == WalkStep.openJob) ...[
+                        Text(
+                          'This is a guided tutorial with sample data, not real jobs.',
+                          style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey700),
+                        ),
+                        const SizedBox(height: 4),
+                      ],
+                      Text(
+                        step.tipHint!,
+                        style: AppTextStyles.bodyLargeSemiBold.copyWith(color: AppColors.grey900),
+                      ),
+                    ],
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              // Close = skip the tutorial and explore on your own.
-              ShadIconButton.ghost(
-                width: 32,
-                height: 32,
-                padding: EdgeInsets.zero,
-                hoverBackgroundColor: AppColors.black.withValues(alpha: 0.06),
-                onPressed: Walkthrough.quit,
-                icon: const PmIcon(PmIcons.close, size: 20),
-              ),
+              const _SkipButton(),
             ],
           ),
-          if (step.note != null) ...[
+          if (step.tipNote != null) ...[
             const SizedBox(height: 4),
             Padding(
               padding: const EdgeInsets.only(right: 40),
               child: Text(
-                step.note!,
+                step.tipNote!,
                 style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey800),
               ),
             ),

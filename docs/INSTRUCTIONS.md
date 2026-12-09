@@ -26,3 +26,9 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 19 | 2026-12-08 | Guided tutorial end: 'You're all set' Continue → Home **Applicant · No job** (not Jobs). |
 | 20 | 2026-12-08 | Guided tutorial **v2**: quitting with X on the tooltip → Home **Applicant · No job**. |
 | 21 | 2026-12-08 | Guided tutorial (v1 + v2): no 'scroll down' step on job details. The page opens and scrolls down by itself; user can scroll freely; the Request Interview tooltip stays visible. |
+| 22 | 2026-12-09 | Guided tutorial (v1 + v2): no welcome card. After Sign In the tutorial starts right away on Jobs ('tap to open' the 96% job). |
+| 23 | 2026-12-09 | Guided tutorial **v2** tooltips explain what the screen/feature is about — never 'tap this / do that'. The first v2 tooltip only says: 'This is a guided tutorial with sample data, not real jobs.' v1 texts unchanged. |
+| 24 | 2026-12-09 | Guided tutorial (v1 + v2): after the purchase, Home scrolls down to the Spin banner by itself (replaces rule 18). On every page/sheet the user can scroll to read details, but can only tap the button the tutorial points at (plus the v2 tooltip). |
+| 25 | 2026-12-09 | Hourly rate / salary is **290 DKK everywhere** (job cards, job details, offer, contract). Keep pay high in mock data to encourage applicants. |
+| 26 | 2026-12-09 | Guided tutorial (v1 + v2): on popups with details (Ready for your invitation, Purchase confirmed, Spin, You won) the tooltip sits **above the popup**, never over it. |
+| 27 | 2026-12-09 | Guided tutorial v1 uses the **same copy as v2** (describe the screen, not "tap this") and has the same **X to skip** (→ Home Applicant · No job). |

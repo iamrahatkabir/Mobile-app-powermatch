@@ -51,41 +51,9 @@ class _HomeCandidateWithJob extends StatefulWidget {
 }
 
 class _HomeCandidateWithJobState extends State<_HomeCandidateWithJob> {
-  /// Guided tutorial: the user scrolls Home down to the Spin banner themselves.
-  final _scroll = ScrollController();
-  bool _userScrolled = false;
-  bool _returningToTop = false;
-
-  /// Back to the scroll step (v2): return to the top and start over.
-  void _onWalkStep() {
-    if (Walkthrough.step.value != WalkStep.scrollHome) return;
-    _userScrolled = false;
-    if (_scroll.hasClients && _scroll.offset > 0) {
-      _returningToTop = true;
-      _scroll
-          .animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut)
-          .whenComplete(() => _returningToTop = false);
-    }
-  }
-
-  bool _onScroll(ScrollNotification n) {
-    if (_returningToTop || Walkthrough.step.value != WalkStep.scrollHome) return false;
-    if (n is UserScrollNotification || n.metrics.pixels > 0) _userScrolled = true;
-    if (_userScrolled && n.metrics.extentAfter < 24) Walkthrough.complete(WalkStep.scrollHome);
-    return false;
-  }
-
-  @override
-  void dispose() {
-    Walkthrough.step.removeListener(_onWalkStep);
-    _scroll.dispose();
-    super.dispose();
-  }
-
   @override
   void initState() {
     super.initState();
-    Walkthrough.step.addListener(_onWalkStep);
     if (widget.openSpin) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) SpinWheelSheet.show(context);
@@ -104,79 +72,71 @@ class _HomeCandidateWithJobState extends State<_HomeCandidateWithJob> {
           active: PmNavTab.home,
           onTap: AppRoutes.openTab,
         ),
-        body: WalkTarget(
-          step: WalkStep.scrollHome,
-          completeOnTap: false,
-          child: NotificationListener<ScrollNotification>(
-            onNotification: _onScroll,
-            child: SingleChildScrollView(
-              controller: _scroll,
-              child: Stack(
-                children: [
-                  const YellowBackground(
-                    asset: 'assets/images/home/bg_color.svg',
-                    colorHeight: 272,
-                    designHeaderTop: 44,
-                  ),
-                  SafeArea(
-                    bottom: false,
-                    child: Column(
-                      children: [
-                        const HomeHeader(
-                          name: HomeMock.userName,
-                          avatar: HomeMock.avatar,
-                          powercoins: HomeMock.powercoins,
-                          hasUnread: HomeMock.hasUnreadNotifications,
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.all(AppSpacing.md),
-                          child: TierCard(
-                            currentTier: HomeMock.currentTier,
-                            nextTier: HomeMock.nextTier,
-                            hoursToNext: HomeMock.hoursToNextTier,
-                            progress: HomeMock.tierProgress,
+        body: SingleChildScrollView(
+          child: Stack(
+            children: [
+              const YellowBackground(
+                asset: 'assets/images/home/bg_color.svg',
+                colorHeight: 272,
+                designHeaderTop: 44,
+              ),
+              SafeArea(
+                bottom: false,
+                child: Column(
+                  children: [
+                    const HomeHeader(
+                      name: HomeMock.userName,
+                      avatar: HomeMock.avatar,
+                      powercoins: HomeMock.powercoins,
+                      hasUnread: HomeMock.hasUnreadNotifications,
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.all(AppSpacing.md),
+                      child: TierCard(
+                        currentTier: HomeMock.currentTier,
+                        nextTier: HomeMock.nextTier,
+                        hoursToNext: HomeMock.hoursToNextTier,
+                        progress: HomeMock.tierProgress,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                            child: WeekCard(
+                              week: HomeMock.weekNumber,
+                              hours: HomeMock.hoursWorked,
+                              earnings: HomeMock.earnings,
+                              onSubmitMissingHours: () {},
+                            ),
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                          child: Column(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                                child: WeekCard(
-                                  week: HomeMock.weekNumber,
-                                  hours: HomeMock.hoursWorked,
-                                  earnings: HomeMock.earnings,
-                                  onSubmitMissingHours: () {},
-                                ),
+                          const SizedBox(height: 20),
+                          const BenefitsSection(
+                            tierName: HomeMock.nextTier,
+                            benefits: HomeMock.benefits,
+                          ),
+                          const SizedBox(height: 20),
+                          // Spin wheel, Refer a friend, PowerShop — left-right scroll.
+                          PromoBannerRow(
+                            banners: [
+                              WalkTarget(
+                                step: WalkStep.openSpin,
+                                scrollIntoView: true,
+                                child: SpinBanner(onTap: () => SpinWheelSheet.show(context)),
                               ),
-                              const SizedBox(height: 20),
-                              const BenefitsSection(
-                                tierName: HomeMock.nextTier,
-                                benefits: HomeMock.benefits,
-                              ),
-                              const SizedBox(height: 20),
-                              // Spin wheel, Refer a friend, PowerShop — left-right scroll.
-                              PromoBannerRow(
-                                banners: [
-                                  WalkTarget(
-                                    step: WalkStep.openSpin,
-                                    scrollIntoView: true,
-                                    child: SpinBanner(onTap: () => SpinWheelSheet.show(context)),
-                                  ),
-                                  const ReferBanner(),
-                                  PowershopBanner(onExplore: () {}),
-                                ],
-                              ),
+                              const ReferBanner(),
+                              PowershopBanner(onExplore: () {}),
                             ],
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
