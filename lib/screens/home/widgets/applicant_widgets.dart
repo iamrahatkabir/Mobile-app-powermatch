@@ -8,7 +8,7 @@ import '../../../theme/app_text_styles.dart';
 import '../../../theme/app_theme.dart';
 import 'promo_banners.dart';
 
-/// Parts of Home — Applicant, no job (Figma section 24561:82579).
+/// Parts of Home — Applicant, no job (Figma 24610:52765).
 
 /// 32px pill button used on the home cards (Figma "Button", small).
 class SmallPillButton extends StatelessWidget {
@@ -32,9 +32,7 @@ class SmallPillButton extends StatelessWidget {
           widthFactor: 1,
           child: Text(
             label,
-            style: AppTextStyles.bodySmallMedium.copyWith(
-              color: AppColors.grey800,
-            ),
+            style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey800),
           ),
         ),
       ),
@@ -42,7 +40,7 @@ class SmallPillButton extends StatelessWidget {
   }
 }
 
-/// "Your tier journey" card with the 3 grey tier icons (Figma 24561:82604).
+/// Tier card: Holdspiller + arrow, 3 tier steps, Holdspiller lit (Figma 24610:52789).
 class TierJourneyCard extends StatelessWidget {
   const TierJourneyCard({super.key, this.onSeeTiers});
 
@@ -86,18 +84,23 @@ class TierJourneyCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Your tier journey',
-                      style: AppTextStyles.bodyLargeSemiBold.copyWith(
-                        color: AppColors.grey800,
-                      ),
+                      'Holdspiller',
+                      style: AppTextStyles.bodyLargeSemiBold.copyWith(color: AppColors.grey800),
                     ),
                     Text(
-                      'Holdspiller starts at your first approved hour',
-                      style: AppTextStyles.bodySmallRegular.copyWith(
-                        color: AppColors.grey500,
-                      ),
+                      'Starts at your first approved hour',
+                      style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              GestureDetector(
+                onTap: onSeeTiers,
+                child: Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: const BoxDecoration(color: AppColors.grey100, shape: BoxShape.circle),
+                  child: const PmIcon(PmIcons.arrowIcon, size: 20),
                 ),
               ),
             ],
@@ -122,39 +125,11 @@ class TierJourneyCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    for (final (name, icon) in ApplicantHomeMock.tiers)
-                      _TierStep(name: name, icon: icon),
+                    for (final (i, (name, icon)) in ApplicantHomeMock.tiers.indexed)
+                      _TierStep(name: name, icon: icon, current: i == 0),
                   ],
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          GestureDetector(
-            onTap: onSeeTiers,
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: 6,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.orange50,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'See what you unlock at each tier',
-                      style: AppTextStyles.bodySmallMedium.copyWith(
-                        color: AppColors.orange600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  const PmIcon(PmIcons.arrowRightOrange, size: 20),
-                ],
-              ),
             ),
           ),
         ],
@@ -164,10 +139,13 @@ class TierJourneyCard extends StatelessWidget {
 }
 
 class _TierStep extends StatelessWidget {
-  const _TierStep({required this.name, required this.icon});
+  const _TierStep({required this.name, required this.icon, this.current = false});
 
   final String name;
   final String icon;
+
+  /// The applicant's tier: yellow icon (sprite crop) and dark label.
+  final bool current;
 
   @override
   Widget build(BuildContext context) {
@@ -175,8 +153,19 @@ class _TierStep extends StatelessWidget {
       width: 64,
       child: Column(
         children: [
-          // Figma stretches the image into a 36×40 box.
-          Image.asset(icon, width: 36, height: 40, fit: BoxFit.fill),
+          if (current)
+            const CroppedImage(
+              asset: 'assets/images/home/tier_icons_sprite.png',
+              width: 36,
+              height: 40,
+              left: -0.3558,
+              top: -0.7913,
+              scaleWidth: 4.3846,
+              scaleHeight: 2.6435,
+            )
+          else
+            // Figma stretches the image into a 36×40 box.
+            Image.asset(icon, width: 36, height: 40, fit: BoxFit.fill),
           const SizedBox(height: 2),
           Text(
             name,
@@ -185,7 +174,7 @@ class _TierStep extends StatelessWidget {
             overflow: TextOverflow.visible,
             textAlign: TextAlign.center,
             style: AppTextStyles.bodySmallRegular.copyWith(
-              color: AppColors.grey500,
+              color: current ? AppColors.grey800 : AppColors.grey500,
             ),
           ),
         ],
@@ -194,7 +183,7 @@ class _TierStep extends StatelessWidget {
   }
 }
 
-/// "Get Your First Job" card (Figma 24561:82629).
+/// "Get Your First Job" card (Figma 24610:58638).
 class FirstJobCard extends StatelessWidget {
   const FirstJobCard({super.key, this.onExploreJobs});
 
@@ -211,47 +200,50 @@ class FirstJobCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
+          // Worker photo, cropped like Figma, faded to white on the left.
           Positioned.fill(
-            child: Opacity(
-              opacity: 0.9,
-              child: Image.asset(
-                'assets/images/home/applicant/first_job_bg.png',
-                fit: BoxFit.cover,
+            child: LayoutBuilder(
+              builder: (_, box) => CroppedImage(
+                asset: 'assets/images/home/applicant/first_job_worker.jpg',
+                width: box.maxWidth,
+                height: box.maxHeight,
+                left: 0.1344,
+                top: -0.6886,
+                scaleWidth: 1,
+                scaleHeight: 1.9713,
               ),
             ),
           ),
-          const Positioned(
-            left: 207,
-            top: 19,
-            child: CroppedImage(
-              asset: 'assets/images/home/applicant/first_job_helmet.png',
-              width: 129,
-              height: 96,
-              left: -0.0864,
-              top: -0.1169,
-              scaleWidth: 1.1358,
-              scaleHeight: 1.5358,
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerRight,
+                  end: Alignment.centerLeft,
+                  colors: [Color(0x1AD9D9D9), AppColors.white],
+                  stops: [0, 0.708],
+                ),
+              ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.md - 1), // + 1px border = 16
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Get Your First Job',
-                  style: AppTextStyles.bodyLargeMedium.copyWith(
-                    color: AppColors.grey800,
-                  ),
+                  style: AppTextStyles.bodyLargeSemiBold.copyWith(color: AppColors.grey800),
                 ),
-                Text(
-                  'Unlock Points, Cards & Tier',
-                  style: AppTextStyles.textSmRegular.copyWith(
-                    color: AppColors.grey600,
+                SizedBox(
+                  width: 191,
+                  child: Text(
+                    'Find your best matches, get hired, and start earning!',
+                    style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey500),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                SmallPillButton(label: 'Explore jobs →', onTap: onExploreJobs),
+                SmallPillButton(label: 'Explore →', onTap: onExploreJobs),
               ],
             ),
           ),
@@ -261,9 +253,21 @@ class FirstJobCard extends StatelessWidget {
   }
 }
 
-/// "What you'll unlock" title + horizontally scrolling cards (Figma 24561:82636).
+/// Title + horizontally scrolling benefit cards: Home "Benefits for Stamspiller"
+/// (Figma 24610:52820), subscription page "More like this".
 class UnlockSection extends StatelessWidget {
-  const UnlockSection({super.key});
+  const UnlockSection({
+    super.key,
+    this.title = 'Benefits for Stamspiller',
+    this.items = ApplicantHomeMock.unlocks,
+    this.onTap,
+  });
+
+  final String title;
+  final List<UnlockItem> items;
+
+  /// Tap on a card (null = cards do nothing).
+  final void Function(UnlockItem item)? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -274,12 +278,7 @@ class UnlockSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Row(
             children: [
-              Text(
-                "What you'll unlock",
-                style: AppTextStyles.bodySmallMedium.copyWith(
-                  color: AppColors.grey500,
-                ),
-              ),
+              Text(title, style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey500)),
               const PmIcon(PmIcons.arrowRight14, size: 14),
             ],
           ),
@@ -293,10 +292,12 @@ class UnlockSection extends StatelessWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              itemCount: ApplicantHomeMock.unlocks.length,
+              itemCount: items.length,
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-              itemBuilder: (_, i) =>
-                  _UnlockCard(item: ApplicantHomeMock.unlocks[i]),
+              itemBuilder: (_, i) => GestureDetector(
+                onTap: onTap == null ? null : () => onTap!(items[i]),
+                child: _UnlockCard(item: items[i]),
+              ),
             ),
           ),
         ),
@@ -325,12 +326,7 @@ class _UnlockCard extends StatelessWidget {
           Image.asset(item.image, width: 150, height: 100, fit: BoxFit.cover),
           Padding(
             // Figma: image is 100px tall, the logo overlaps its last 24px.
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.sm,
-              76,
-              AppSpacing.sm,
-              AppSpacing.sm,
-            ),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.sm, 76, AppSpacing.sm, AppSpacing.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -339,15 +335,11 @@ class _UnlockCard extends StatelessWidget {
                   item.title,
                   maxLines: 1,
                   overflow: TextOverflow.clip,
-                  style: AppTextStyles.bodyMediumMedium.copyWith(
-                    color: AppColors.grey800,
-                  ),
+                  style: AppTextStyles.bodyMediumMedium.copyWith(color: AppColors.grey800),
                 ),
                 Text(
                   item.subtitle,
-                  style: AppTextStyles.bodySmallRegular.copyWith(
-                    color: AppColors.grey500,
-                  ),
+                  style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
                 ),
               ],
             ),

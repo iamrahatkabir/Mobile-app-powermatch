@@ -65,10 +65,7 @@ class ReferBanner extends StatelessWidget {
         Positioned.fill(
           child: Opacity(
             opacity: 0.2,
-            child: Image.asset(
-              'assets/images/home/applicant/refer_bg.png',
-              fit: BoxFit.cover,
-            ),
+            child: Image.asset('assets/images/home/applicant/refer_bg.png', fit: BoxFit.cover),
           ),
         ),
         const Positioned(
@@ -121,11 +118,7 @@ class SpinBanner extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 boxShadow: [
-                  BoxShadow(
-                    color: Color(0x1F101828),
-                    offset: Offset(0, 5.143),
-                    blurRadius: 5.143,
-                  ),
+                  BoxShadow(color: Color(0x1F101828), offset: Offset(0, 5.143), blurRadius: 5.143),
                 ],
               ),
               child: SpinWheel(),
@@ -135,12 +128,7 @@ class SpinBanner extends StatelessWidget {
             left: 245,
             top: 114,
             child: _flip(
-              Image.asset(
-                'assets/images/spin/coin.png',
-                width: 22,
-                height: 21,
-                fit: BoxFit.cover,
-              ),
+              Image.asset('assets/images/spin/coin.png', width: 22, height: 21, fit: BoxFit.cover),
             ),
           ),
           Positioned(
@@ -197,8 +185,7 @@ class SpinBanner extends StatelessWidget {
   }
 
   /// Figma: rotate(180°) + scaleY(−1) = mirrored left↔right.
-  static Widget _flip(Widget child) =>
-      Transform.flip(flipX: true, child: child);
+  static Widget _flip(Widget child) => Transform.flip(flipX: true, child: child);
 }
 
 class _BannerShell extends StatelessWidget {
@@ -224,11 +211,7 @@ class _BannerShell extends StatelessWidget {
 }
 
 class _BannerText extends StatelessWidget {
-  const _BannerText({
-    required this.title,
-    required this.titleWidth,
-    required this.button,
-  });
+  const _BannerText({required this.title, required this.titleWidth, required this.button});
 
   final String title;
   final double titleWidth;

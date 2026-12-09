@@ -69,21 +69,15 @@ class TierCard extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: '$hoursToNext hours ',
-                      style: AppTextStyles.bodySmallMedium.copyWith(
-                        color: AppColors.grey900,
-                      ),
+                      style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey900),
                     ),
                     TextSpan(
                       text: 'to ',
-                      style: AppTextStyles.bodySmallRegular.copyWith(
-                        color: AppColors.grey500,
-                      ),
+                      style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
                     ),
                     TextSpan(
                       text: nextTier,
-                      style: AppTextStyles.bodySmallMedium.copyWith(
-                        color: AppColors.warning500,
-                      ),
+                      style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.warning500),
                     ),
                   ],
                 ),
@@ -93,10 +87,7 @@ class TierCard extends StatelessWidget {
         ),
         Container(
           padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: const BoxDecoration(
-            color: AppColors.grey100,
-            shape: BoxShape.circle,
-          ),
+          decoration: const BoxDecoration(color: AppColors.grey100, shape: BoxShape.circle),
           child: const PmIcon(PmIcons.arrowIcon, size: 20),
         ),
       ],
@@ -144,19 +135,11 @@ class TierCard extends StatelessWidget {
                 scaleHeight: 2.6435,
               ),
             ),
-            const _TierStep(
-              label: 'Stamspiller',
-              icon: _StamspillerIcon(width: 36, height: 40),
-            ),
+            const _TierStep(label: 'Stamspiller', icon: _StamspillerIcon(width: 36, height: 40)),
             _TierStep(
               label: nextTier,
               muted: true,
-              icon: Image.asset(
-                _anforerIcon,
-                width: 36,
-                height: 40,
-                fit: BoxFit.fill,
-              ),
+              icon: Image.asset(_anforerIcon, width: 36, height: 40, fit: BoxFit.fill),
             ),
           ],
         ),
@@ -184,11 +167,7 @@ class _StamspillerIcon extends StatelessWidget {
 }
 
 class _TierStep extends StatelessWidget {
-  const _TierStep({
-    required this.label,
-    required this.icon,
-    this.muted = false,
-  });
+  const _TierStep({required this.label, required this.icon, this.muted = false});
 
   final String label;
   final Widget icon;

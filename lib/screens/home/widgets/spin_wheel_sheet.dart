@@ -40,16 +40,9 @@ class SpinWheelSheet extends StatefulWidget {
   State<SpinWheelSheet> createState() => _SpinWheelSheetState();
 }
 
-class _SpinWheelSheetState extends State<SpinWheelSheet>
-    with SingleTickerProviderStateMixin {
-  late final _spin = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 4500),
-  );
-  late final _curve = CurvedAnimation(
-    parent: _spin,
-    curve: Curves.easeOutCubic,
-  );
+class _SpinWheelSheetState extends State<SpinWheelSheet> with SingleTickerProviderStateMixin {
+  late final _spin = AnimationController(vsync: this, duration: const Duration(milliseconds: 4500));
+  late final _curve = CurvedAnimation(parent: _spin, curve: Curves.easeOutCubic);
   var _phase = _SpinPhase.ready;
   var _target = 0.0;
 
@@ -64,9 +57,7 @@ class _SpinWheelSheetState extends State<SpinWheelSheet>
     // 6 full turns, then stop with the "50 PP" segment under the pin
     // (a little off-centre so it feels natural).
     final jitter = (math.Random().nextDouble() - 0.5) * 24;
-    _target =
-        6 * 2 * math.pi -
-        (SpinWheel.fiftyPointsCenterDegrees + jitter) * math.pi / 180;
+    _target = 6 * 2 * math.pi - (SpinWheel.fiftyPointsCenterDegrees + jitter) * math.pi / 180;
     setState(() => _phase = _SpinPhase.spinning);
     await _spin.forward(from: 0);
     await Future<void>.delayed(const Duration(milliseconds: 600));
@@ -86,10 +77,7 @@ class _SpinWheelSheetState extends State<SpinWheelSheet>
           height: 380,
           child: Opacity(
             opacity: 0.3,
-            child: Image.asset(
-              'assets/images/spin/rays.png',
-              fit: BoxFit.cover,
-            ),
+            child: Image.asset('assets/images/spin/rays.png', fit: BoxFit.cover),
           ),
         ),
         AnimatedSize(
@@ -106,8 +94,7 @@ class _SpinWheelSheetState extends State<SpinWheelSheet>
           ),
         ),
         // "You won!": sparkles fall once from the top to the bottom of the popup.
-        if (won)
-          const Positioned.fill(child: IgnorePointer(child: ConfettiBurst())),
+        if (won) const Positioned.fill(child: IgnorePointer(child: ConfettiBurst())),
         Positioned(
           top: AppSpacing.md,
           right: AppSpacing.md,
@@ -115,10 +102,7 @@ class _SpinWheelSheetState extends State<SpinWheelSheet>
             onTap: Navigator.of(context).pop,
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: const BoxDecoration(
-                color: AppColors.grey100,
-                shape: BoxShape.circle,
-              ),
+              decoration: const BoxDecoration(color: AppColors.grey100, shape: BoxShape.circle),
               child: const PmIcon(PmIcons.xClose, size: 20),
             ),
           ),
@@ -135,13 +119,7 @@ class _SpinWheelSheetState extends State<SpinWheelSheet>
         DecoratedBox(
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x1F101828),
-                offset: Offset(0, 12),
-                blurRadius: 12,
-              ),
-            ],
+            boxShadow: [BoxShadow(color: Color(0x1F101828), offset: Offset(0, 12), blurRadius: 12)],
           ),
           child: AnimatedBuilder(
             animation: _curve,
@@ -165,9 +143,7 @@ class _SpinWheelSheetState extends State<SpinWheelSheet>
           child: Text(
             'Land a segment to win bonus PowerPoints. One free spin, every week.',
             textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMediumRegular.copyWith(
-              color: AppColors.grey600,
-            ),
+            style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey600),
           ),
         ),
         const SizedBox(height: 20),
@@ -202,24 +178,13 @@ class _SpinWheelSheetState extends State<SpinWheelSheet>
               stops: [0.227, 0.675],
             ),
             boxShadow: const [
-              BoxShadow(
-                color: Color(0x4DDC6803),
-                offset: Offset(0, 10),
-                blurRadius: 10,
-              ),
+              BoxShadow(color: Color(0x4DDC6803), offset: Offset(0, 10), blurRadius: 10),
             ],
           ),
-          child: SvgPicture.asset(
-            'assets/images/spin/powercoin_60.svg',
-            width: 60,
-            height: 60,
-          ),
+          child: SvgPicture.asset('assets/images/spin/powercoin_60.svg', width: 60, height: 60),
         ),
         const SizedBox(height: 20),
-        Text(
-          'You won!',
-          style: AppTextStyles.headingH4Bold.copyWith(color: AppColors.grey900),
-        ),
+        Text('You won!', style: AppTextStyles.headingH4Bold.copyWith(color: AppColors.grey900)),
         const SizedBox(height: AppSpacing.xs),
         Text.rich(
           TextSpan(
@@ -235,9 +200,7 @@ class _SpinWheelSheetState extends State<SpinWheelSheet>
               ),
               TextSpan(
                 text: ' PP',
-                style: AppTextStyles.headingH4.copyWith(
-                  color: AppColors.grey900,
-                ),
+                style: AppTextStyles.headingH4.copyWith(color: AppColors.grey900),
               ),
             ],
           ),
@@ -246,9 +209,7 @@ class _SpinWheelSheetState extends State<SpinWheelSheet>
         Text(
           'PowerPoints added to your reward',
           textAlign: TextAlign.center,
-          style: AppTextStyles.bodyMediumRegular.copyWith(
-            color: AppColors.grey600,
-          ),
+          style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey600),
         ),
         const SizedBox(height: 20),
         Container(
@@ -280,10 +241,7 @@ class _SpinWheelSheetState extends State<SpinWheelSheet>
         const SizedBox(height: 20),
         WalkTarget(
           step: WalkStep.spinWon,
-          child: PmPillButton(
-            label: 'Got it',
-            onPressed: Navigator.of(context).pop,
-          ),
+          child: PmPillButton(label: 'Got it', onPressed: Navigator.of(context).pop),
         ),
       ],
     );
@@ -309,10 +267,7 @@ class _BalanceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: 12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 12),
       decoration: divider
           ? const BoxDecoration(
               border: Border(top: BorderSide(color: AppColors.grey200)),
@@ -328,17 +283,11 @@ class _BalanceRow extends StatelessWidget {
               ),
             ),
           ),
-          if (total) ...[
-            const PmIcon(PmIcons.powercoin, size: 16),
-            const SizedBox(width: 2),
-          ],
+          if (total) ...[const PmIcon(PmIcons.powercoin, size: 16), const SizedBox(width: 2)],
           Text(
             value,
-            style:
-                (total
-                        ? AppTextStyles.bodyXLargeSemiBold
-                        : AppTextStyles.bodyMediumSemiBold)
-                    .copyWith(color: AppColors.warning600),
+            style: (total ? AppTextStyles.bodyXLargeSemiBold : AppTextStyles.bodyMediumSemiBold)
+                .copyWith(color: AppColors.warning600),
           ),
         ],
       ),

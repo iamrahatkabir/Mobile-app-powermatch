@@ -1,6 +1,6 @@
 import '../../components/pm_icon.dart';
 
-/// Mock data for Home — Applicant, no job (Figma section 24561:82579).
+/// Mock data for Home — Applicant, no job (Figma 24610:52765).
 class ApplicantHomeMock {
   static const powercoins = '0';
   static const _dir = 'assets/images/home/applicant';
@@ -11,14 +11,14 @@ class ApplicantHomeMock {
     ('Anfører', 'assets/images/home/anforer_icon.png'),
   ];
 
-  /// "What you'll unlock" cards.
+  /// "Benefits for Stamspiller" cards.
   static const unlocks = [
-    UnlockItem('Wolt+', 'Locked · Stamspiller', '$_dir/unlock_wolt.png', '$_dir/logo_wolt.png'),
-    UnlockItem('TV2 Play', 'Locked · Stamspiller', '$_dir/unlock_tv2.png', '$_dir/logo_tv2.png'),
+    UnlockItem('Wolt+', 'Subscription', '$_dir/unlock_wolt.png', '$_dir/logo_wolt.png'),
+    UnlockItem('TV2 Play', 'Subscription', '$_dir/unlock_tv2.png', '$_dir/logo_tv2.png'),
     UnlockItem(
       'Wash World',
-      'Locked · Anfører',
-      '$_dir/unlock_washworld.png',
+      'Subscription',
+      '$_dir/unlock_washworld.jpg',
       '$_dir/logo_washworld.png',
     ),
     UnlockItem(

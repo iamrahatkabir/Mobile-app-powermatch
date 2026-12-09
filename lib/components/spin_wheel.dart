@@ -8,7 +8,7 @@ import '../theme/app_colors.dart';
 import 'cropped_image.dart';
 
 /// Prize wheel from Figma ("Spin wheel").
-/// [locked] = grey wheel with lock + pin (Figma 24561:83101).
+/// [locked] = grey wheel with grey SPIN centre + pin (Figma 24610:55392).
 /// [prize] = big wheel in the spin popup: "SPIN" centre + orange pin (Figma 24572:2200).
 /// Otherwise the small banner wheel (24561:82701).
 /// Drawn at the Figma 120px size and scaled to [size].
@@ -214,49 +214,19 @@ class SpinWheel extends StatelessWidget {
   // Label centre offsets from the wheel centre + rotation (Figma).
   static final _labels = [
     const _WheelLabel(37.76, 14.76, 105, points: '150'),
-    _WheelLabel(
-      16.38,
-      37.42,
-      150,
-      image: _img('emoji_sad.png'),
-      text: 'Nothing',
-    ),
+    _WheelLabel(16.38, 37.42, 150, image: _img('emoji_sad.png'), text: 'Nothing'),
     const _WheelLabel(-14.76, 37.75, -150, points: '10'),
-    _WheelLabel(
-      -37.11,
-      16.25,
-      -120,
-      image: _img('emoji_games.png'),
-      text: 'Games',
-    ),
+    _WheelLabel(-37.11, 16.25, -120, image: _img('emoji_games.png'), text: 'Games'),
     const _WheelLabel(-37.85, -14.8, -75, points: '80'),
-    _WheelLabel(
-      -16.38,
-      -37.42,
-      -30,
-      image: _img('emoji_boots.png'),
-      text: 'Boots',
-    ),
+    _WheelLabel(-16.38, -37.42, -30, image: _img('emoji_boots.png'), text: 'Boots'),
     const _WheelLabel(14.77, -37.78, 15, points: '50'),
-    _WheelLabel(
-      36.39,
-      -14.84,
-      67,
-      image: _img('emoji_vacation.png'),
-      text: 'Vacation',
-    ),
+    _WheelLabel(36.39, -14.84, 67, image: _img('emoji_vacation.png'), text: 'Vacation'),
   ];
 
   /// Big popup wheel (Figma 24572:2200): PS 5 and Boot pictures in colour.
   static final _prizeLabels = [
     const _WheelLabel(37.76, 14.76, 105, points: '150'),
-    _WheelLabel(
-      16.38,
-      37.42,
-      150,
-      image: _img('emoji_sad_64.png'),
-      text: 'Nothing',
-    ),
+    _WheelLabel(16.38, 37.42, 150, image: _img('emoji_sad_64.png'), text: 'Nothing'),
     const _WheelLabel(-14.76, 37.75, -150, points: '10'),
     const _WheelLabel(
       -37.11,
@@ -290,13 +260,7 @@ class SpinWheel extends StatelessWidget {
       text: 'Boot',
     ),
     const _WheelLabel(14.77, -37.78, 15, points: '50'),
-    _WheelLabel(
-      36.39,
-      -14.84,
-      67,
-      image: _img('emoji_vacation_64.png'),
-      text: 'Vacation',
-    ),
+    _WheelLabel(36.39, -14.84, 67, image: _img('emoji_vacation_64.png'), text: 'Vacation'),
   ];
 
   static final _lockedLabels = [
@@ -336,25 +300,12 @@ class SpinWheel extends StatelessWidget {
       text: 'Boots',
     ),
     const _WheelLabel(14.77, -37.78, 15, points: '50'),
-    _WheelLabel(
-      36.39,
-      -14.84,
-      67,
-      image: _img('off_vacation.png'),
-      text: 'Vacation',
-    ),
+    _WheelLabel(36.39, -14.84, 67, image: _img('off_vacation.png'), text: 'Vacation'),
   ];
 }
 
 class _WheelLabel {
-  const _WheelLabel(
-    this.dx,
-    this.dy,
-    this.degrees, {
-    this.points,
-    this.image,
-    this.text,
-  });
+  const _WheelLabel(this.dx, this.dy, this.degrees, {this.points, this.image, this.text});
 
   final double dx;
   final double dy;
@@ -381,20 +332,10 @@ class _LogoCenter extends StatelessWidget {
           const [Color(0xFFDC6803), Color(0xFFFFD561)],
           const [0.227, 0.675],
         ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x4DDC6803),
-            offset: Offset(0, 3),
-            blurRadius: 3,
-          ),
-        ],
+        boxShadow: const [BoxShadow(color: Color(0x4DDC6803), offset: Offset(0, 3), blurRadius: 3)],
       ),
       alignment: Alignment.center,
-      child: SvgPicture.asset(
-        'assets/images/spin/logomark.svg',
-        width: 16,
-        height: 16,
-      ),
+      child: SvgPicture.asset('assets/images/spin/logomark.svg', width: 16, height: 16),
     );
   }
 }
@@ -422,11 +363,7 @@ class _SpinCenter extends StatelessWidget {
             const [0.227, 0.675],
           ),
           boxShadow: const [
-            BoxShadow(
-              color: Color(0x4DDC6803),
-              offset: Offset(0, 3),
-              blurRadius: 3,
-            ),
+            BoxShadow(color: Color(0x4DDC6803), offset: Offset(0, 3), blurRadius: 3),
           ],
         ),
         alignment: Alignment.center,
@@ -443,69 +380,40 @@ class _SpinCenter extends StatelessWidget {
   }
 }
 
-/// Grey "SPIN" button covered by a white lock circle (values ×1.2 from the 100px Figma wheel).
+/// Grey "SPIN" button (Figma 70px at 280 → 30px at 120).
 class _LockedCenter extends StatelessWidget {
   const _LockedCenter();
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    return Container(
+      width: 30,
+      height: 30,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.white, width: 2.143),
+        gradient: _cssGradient(
+          144.57,
+          const [Color(0xFF676461), Color(0xFFDAD8D3)],
+          const [0.21, 0.694],
+        ),
+        boxShadow: const [BoxShadow(color: Color(0x4D7C7875), offset: Offset(0, 3), blurRadius: 3)],
+      ),
       alignment: Alignment.center,
-      children: [
-        Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.white, width: 2.143),
-            gradient: _cssGradient(
-              144.57,
-              const [Color(0xFF676461), Color(0xFFDAD8D3)],
-              const [0.21, 0.694],
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x4D7C7875),
-                offset: Offset(0, 3),
-                blurRadius: 3,
-              ),
-            ],
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            'SPIN',
-            style: GoogleFonts.inter(
-              fontSize: 7.71,
-              fontWeight: FontWeight.w700,
-              color: AppColors.grey600,
-            ),
-          ),
+      child: Text(
+        'SPIN',
+        style: GoogleFonts.inter(
+          fontSize: 7.71,
+          fontWeight: FontWeight.w700,
+          color: AppColors.grey600,
         ),
-        Container(
-          width: 43.2,
-          height: 43.2,
-          decoration: const BoxDecoration(
-            color: AppColors.white,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: SvgPicture.asset(
-            'assets/images/spin/lock.svg',
-            width: 24,
-            height: 24,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
 /// CSS `linear-gradient(<deg>)` on a square box.
-LinearGradient _cssGradient(
-  double degrees,
-  List<Color> colors,
-  List<double> stops,
-) {
+LinearGradient _cssGradient(double degrees, List<Color> colors, List<double> stops) {
   final rad = degrees * math.pi / 180;
   final dir = Alignment(math.sin(rad), -math.cos(rad));
   return LinearGradient(begin: -dir, end: dir, colors: colors, stops: stops);

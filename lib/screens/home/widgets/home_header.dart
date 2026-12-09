@@ -31,14 +31,7 @@ class HomeHeader extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          ClipOval(
-            child: Image.asset(
-              avatar,
-              width: 40,
-              height: 40,
-              fit: BoxFit.cover,
-            ),
-          ),
+          ClipOval(child: Image.asset(avatar, width: 40, height: 40, fit: BoxFit.cover)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -78,16 +71,8 @@ class _CoinBadge extends StatelessWidget {
         children: [
           const PmIcon(PmIcons.powercoin, size: 17),
           const SizedBox(width: 2),
-          Text(
-            value,
-            style: AppTextStyles.bodySmallSemiBold.copyWith(
-              color: AppColors.warning600,
-            ),
-          ),
-          if (showArrow) ...[
-            const SizedBox(width: 2),
-            const PmIcon(PmIcons.arrowCoin, size: 12),
-          ],
+          Text(value, style: AppTextStyles.bodySmallSemiBold.copyWith(color: AppColors.warning600)),
+          if (showArrow) ...[const SizedBox(width: 2), const PmIcon(PmIcons.arrowCoin, size: 12)],
         ],
       ),
     );
@@ -96,11 +81,7 @@ class _CoinBadge extends StatelessWidget {
 
 /// Round bell button with unread dot; opens Notifications. Yellow on Home; white with border when [outlined].
 class NotificationButton extends StatelessWidget {
-  const NotificationButton({
-    super.key,
-    required this.hasUnread,
-    this.outlined = false,
-  });
+  const NotificationButton({super.key, required this.hasUnread, this.outlined = false});
 
   final bool hasUnread;
   final bool outlined;
@@ -123,10 +104,7 @@ class NotificationButton extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.grey200),
             )
-          : const BoxDecoration(
-              color: AppColors.primary400,
-              shape: BoxShape.circle,
-            ),
+          : const BoxDecoration(color: AppColors.primary400, shape: BoxShape.circle),
       child: Stack(
         alignment: Alignment.center,
         children: [

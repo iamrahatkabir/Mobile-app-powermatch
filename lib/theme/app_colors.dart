@@ -53,6 +53,7 @@ class AppColors {
   static const orange600 = Color(0xFFE04F16);
 
   // Blue
+  static const blue50 = Color(0xFFEFF8FF);
   static const blue400 = Color(0xFF53B1FD);
   static const fuchsia400 = Color(0xFFE478FA);
   static const blue700 = Color(0xFF175CD3);

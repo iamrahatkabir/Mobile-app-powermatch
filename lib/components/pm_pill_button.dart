@@ -18,6 +18,7 @@ class PmPillButton extends StatelessWidget {
     this.tone = PmPillTone.primary,
     this.trailingIcon,
     this.fullWidth = true,
+    this.large = false,
   });
 
   final String label;
@@ -27,6 +28,9 @@ class PmPillButton extends StatelessWidget {
 
   /// false → hugs its label (16px side padding), like Figma "Go to PowerShop".
   final bool fullWidth;
+
+  /// true → 56px tall with a 16px label (Figma "Button" large).
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
@@ -39,11 +43,17 @@ class PmPillButton extends StatelessWidget {
             PmPillTone.outline => (AppColors.white, AppColors.grey50, AppColors.grey600),
           };
     final radius = BorderRadius.circular(56);
-    final labelText = Text(label, style: AppTextStyles.bodyMediumMedium.copyWith(color: text));
+    final height = large ? 56.0 : 48.0;
+    final labelText = Text(
+      label,
+      style: (large ? AppTextStyles.bodyLargeMedium : AppTextStyles.bodyMediumMedium).copyWith(
+        color: text,
+      ),
+    );
     if (disabled) {
       // Plain box: ShadButton fades disabled buttons, Figma shows solid grey.
       return Container(
-        height: 48,
+        height: height,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: bg, borderRadius: radius),
         child: labelText,
@@ -52,7 +62,7 @@ class PmPillButton extends StatelessWidget {
     return ShadButton(
       width: fullWidth ? double.infinity : null,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      height: 48,
+      height: height,
       backgroundColor: bg,
       hoverBackgroundColor: pressed,
       pressedBackgroundColor: pressed,

@@ -8,6 +8,8 @@ class PmIcons {
   static const arrowRight14 = '$_base/arrow_right_14.svg'; // 14, grey500
   static const arrowCoin = '$_base/arrow_coin.svg'; // 12, warning600 (coin badge)
   static const xClose = '$_base/x_close.svg'; // 20, grey700
+  static const backWhite = '$_base/back_white.svg'; // 20, white (on photos)
+  static const tickBlue = '$_base/tick_blue.svg'; // 20, blue500
   // Tier benefits list (gold = Holdspiller, blue = Stamspiller, orange = Anfører)
   static const tierPointsGold = '$_base/tier_points_gold.svg';
   static const tierShopGold = '$_base/tier_shop_gold.svg';

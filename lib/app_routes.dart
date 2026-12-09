@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'components/pm_bottom_nav_bar.dart';
+import 'screens/subscription/subscription_screen.dart';
 import 'screens/tier_benefits/tier_benefits_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/splash_screen.dart';
@@ -38,6 +39,7 @@ class AppRoutes {
   // Guided tutorial end screen.
   static const allSet = '/walkthrough/all-set';
   static const tierBenefits = '/tier-benefits';
+  static const subscription = '/subscription';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final Widget page = switch (settings.name) {
@@ -60,6 +62,7 @@ class AppRoutes {
       powerShop => PowerShopScreen(openSheet: settings.arguments as String?),
       allSet => const AllSetScreen(),
       tierBenefits => const TierBenefitsScreen(),
+      subscription => const SubscriptionScreen(),
       _ => const SplashScreen(),
     };
     return PageRouteBuilder(

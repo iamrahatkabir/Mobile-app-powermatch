@@ -36,11 +36,7 @@ class YellowBackground extends StatelessWidget {
             Positioned(
               top: -76,
               right: -33,
-              child: SvgPicture.asset(
-                'assets/images/home/bg_ellipse.svg',
-                width: 161,
-                height: 161,
-              ),
+              child: SvgPicture.asset('assets/images/home/bg_ellipse.svg', width: 161, height: 161),
             ),
           ],
         ),

@@ -63,11 +63,7 @@ class WeekCard extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
-                      child: _Stat(
-                        value: earnings,
-                        label: 'Earnings',
-                        alignEnd: true,
-                      ),
+                      child: _Stat(value: earnings, label: 'Earnings', alignEnd: true),
                     ),
                   ],
                 ),
@@ -89,10 +85,7 @@ class WeekCard extends StatelessWidget {
                     border: ShadBorder.all(radius: BorderRadius.circular(56)),
                   ),
                   onPressed: onSubmitMissingHours,
-                  child: Text(
-                    'Submit Missing Hours →',
-                    style: AppTextStyles.bodyMediumMedium,
-                  ),
+                  child: Text('Submit Missing Hours →', style: AppTextStyles.bodyMediumMedium),
                 ),
               ],
             ),
@@ -104,11 +97,7 @@ class WeekCard extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({
-    required this.value,
-    required this.label,
-    this.alignEnd = false,
-  });
+  const _Stat({required this.value, required this.label, this.alignEnd = false});
 
   final String value;
   final String label;
@@ -118,17 +107,13 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) {
     final align = alignEnd ? TextAlign.right : TextAlign.left;
     return Column(
-      crossAxisAlignment: alignEnd
-          ? CrossAxisAlignment.end
-          : CrossAxisAlignment.start,
+      crossAxisAlignment: alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Text(value, textAlign: align, style: AppTextStyles.bodyXLargeBold),
         Text(
           label,
           textAlign: align,
-          style: AppTextStyles.bodySmallRegular.copyWith(
-            color: AppColors.grey500,
-          ),
+          style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
         ),
       ],
     );

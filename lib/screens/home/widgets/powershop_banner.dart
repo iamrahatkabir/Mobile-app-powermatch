@@ -27,31 +27,18 @@ class PowershopBanner extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: Opacity(
-              opacity: 0.6,
-              child: Image.asset(_bg, fit: BoxFit.cover),
-            ),
+            child: Opacity(opacity: 0.6, child: Image.asset(_bg, fit: BoxFit.cover)),
           ),
           // Phone screenshots (Figma positions inside the border).
           Positioned(
             left: 236,
             top: -44,
-            child: Image.asset(
-              _phone,
-              width: 90,
-              height: 188,
-              fit: BoxFit.cover,
-            ),
+            child: Image.asset(_phone, width: 90, height: 188, fit: BoxFit.cover),
           ),
           Positioned(
             left: 153,
             top: 16,
-            child: Image.asset(
-              _phone,
-              width: 140,
-              height: 292,
-              fit: BoxFit.cover,
-            ),
+            child: Image.asset(_phone, width: 140, height: 292, fit: BoxFit.cover),
           ),
           Padding(
             // 16 in Figma (border inside); Flutter adds the 1px border, so 15.
@@ -70,9 +57,7 @@ class PowershopBanner extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 ShadButton(
                   height: 32,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                   backgroundColor: AppColors.white,
                   hoverBackgroundColor: AppColors.grey50,
                   pressedBackgroundColor: AppColors.grey100,
@@ -80,10 +65,7 @@ class PowershopBanner extends StatelessWidget {
                     border: ShadBorder.all(radius: BorderRadius.circular(56)),
                   ),
                   onPressed: onExplore,
-                  child: Text(
-                    'Explore Shop',
-                    style: AppTextStyles.bodySmallMedium,
-                  ),
+                  child: Text('Explore Shop', style: AppTextStyles.bodySmallMedium),
                 ),
               ],
             ),

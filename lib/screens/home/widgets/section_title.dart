@@ -14,12 +14,7 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(
-          text,
-          style: AppTextStyles.bodySmallMedium.copyWith(
-            color: AppColors.grey500,
-          ),
-        ),
+        Text(text, style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey500)),
         const PmIcon(PmIcons.arrowRight, size: 14),
       ],
     );

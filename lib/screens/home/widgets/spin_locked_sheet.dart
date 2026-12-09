@@ -7,16 +7,13 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_text_styles.dart';
 import '../../../theme/app_theme.dart';
 
-/// "Spin unlocks when you're working" sheet — tap on the Spin banner (Figma 24561:83097).
+/// "Work, Spin & Win!" sheet — tap on the Spin banner, Home Applicant (Figma 24610:55390).
 class SpinLockedSheet extends StatelessWidget {
   const SpinLockedSheet({super.key, required this.onExploreJobs});
 
   final VoidCallback onExploreJobs;
 
-  static Future<void> show(
-    BuildContext context, {
-    required VoidCallback onExploreJobs,
-  }) {
+  static Future<void> show(BuildContext context, {required VoidCallback onExploreJobs}) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -42,10 +39,7 @@ class SpinLockedSheet extends StatelessWidget {
           height: 380,
           child: Opacity(
             opacity: 0.3,
-            child: Image.asset(
-              'assets/images/spin/rays.png',
-              fit: BoxFit.cover,
-            ),
+            child: Image.asset('assets/images/spin/rays.png', fit: BoxFit.cover),
           ),
         ),
         Padding(
@@ -62,36 +56,29 @@ class SpinLockedSheet extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   boxShadow: [
-                    BoxShadow(
-                      color: Color(0x1F101828),
-                      offset: Offset(0, 4.286),
-                      blurRadius: 4.286,
-                    ),
+                    BoxShadow(color: Color(0x1F101828), offset: Offset(0, 12), blurRadius: 12),
                   ],
                 ),
-                child: SpinWheel(size: 100, locked: true),
+                child: SpinWheel(size: 280, locked: true),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 36), // 20 gap + 16 card padding
               Text(
-                "Spin unlocks when you're working",
+                'Work, Spin & Win!',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.headingH4Bold.copyWith(
-                  color: AppColors.grey900,
-                ),
+                style: AppTextStyles.headingH4Bold.copyWith(color: AppColors.grey900),
               ),
-              const SizedBox(height: AppSpacing.xs),
-              SizedBox(
-                width: 300,
-                child: Text(
-                  'Land a job and start earning to spin the wheel and win rewards every week.',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.bodyMediumRegular.copyWith(
-                    color: AppColors.grey600,
-                  ),
-                ),
+              Text(
+                'Get hired, earn rewards, and spin for exciting prizes like a PS5, vacation, '
+                'boots, and more!',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey600),
               ),
               const SizedBox(height: 20),
-              PmPillButton(label: 'Explore jobs →', onPressed: onExploreJobs),
+              PmPillButton(
+                label: 'Explore your job matches',
+                large: true,
+                onPressed: onExploreJobs,
+              ),
             ],
           ),
         ),
@@ -102,10 +89,7 @@ class SpinLockedSheet extends StatelessWidget {
             onTap: Navigator.of(context).pop,
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: const BoxDecoration(
-                color: AppColors.grey100,
-                shape: BoxShape.circle,
-              ),
+              decoration: const BoxDecoration(color: AppColors.grey100, shape: BoxShape.circle),
               child: const PmIcon(PmIcons.xClose, size: 20),
             ),
           ),

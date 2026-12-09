@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -10,11 +9,13 @@ import '../../../components/pm_icon.dart';
 import '../../../components/pm_pill_button.dart';
 import '../../../data/mock/offer_mock.dart';
 import '../../../theme/app_colors.dart';
+import '../../../theme/app_text_styles.dart';
 import '../../powershop/powershop_screen.dart';
 import '../../../walkthrough/walkthrough.dart';
 
 /// "Reward earned" popup over Job details (Offer Accepted) after Start Earning.
-/// Figma 24538:75265: 40% black backdrop, sun rays, coin + card, "Go to PowerShop".
+/// Figma 24580:34401: 40% black backdrop, light rays, coin over a yellow/white card,
+/// "Go to PowerShop" inside the card, X below.
 class RewardPopup extends StatelessWidget {
   const RewardPopup({super.key});
 
@@ -47,19 +48,14 @@ class RewardPopup extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             const Positioned.fill(child: _LightRays()),
-            // Popup centre sits 38px above screen centre; button 24px below the popup.
-            Transform.translate(
-              offset: const Offset(0, -2),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const _RewardCard(),
-                  const SizedBox(height: 24),
-                  WalkTarget(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _RewardCard(
+                  button: WalkTarget(
                     step: WalkStep.goToPowerShop,
                     child: PmPillButton(
                       label: 'Go to PowerShop',
-                      trailingIcon: PmIcons.arrowRight20,
                       fullWidth: false,
                       // Tutorial v5: straight to the gift card (purchase sheet open).
                       onPressed: () => Navigator.of(context)
@@ -72,8 +68,22 @@ class RewardPopup extends StatelessWidget {
                         ),
                     ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 24),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      color: AppColors.grey100,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const PmIcon(PmIcons.xClose, size: 20),
+                  ),
+                ),
+              ],
             ),
             const Positioned.fill(child: IgnorePointer(child: ConfettiBurst())),
           ],
@@ -83,117 +93,86 @@ class RewardPopup extends StatelessWidget {
   }
 }
 
-/// Orange coin badge overlapping a white card.
+/// 200×241 card: yellow back + white front (arched tops), text, button, coin on top.
 class _RewardCard extends StatelessWidget {
-  const _RewardCard();
+  const _RewardCard({required this.button});
+
+  final Widget button;
+
+  static const _dir = 'assets/images/reward';
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      // Figma drop-shadow 0 12 10 rgba(16,24,40,0.06) on the whole popup.
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(16)),
-        boxShadow: [BoxShadow(color: Color(0x0F101828), offset: Offset(0, 12), blurRadius: 10)],
-      ),
-      child: SizedBox(
-        width: 200,
-        height: 88 - 48 + 149,
-        child: Stack(
-          alignment: Alignment.topCenter,
-          children: [
-            Positioned(
-              top: 40,
-              child: Container(
-                width: 200,
-                height: 149,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(16),
+    return SizedBox(
+      width: 200,
+      height: 241,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Figma: 225px frames at top 10 / 16, shape starts 12.55% down.
+          Positioned(
+            top: 10 + 225 * 0.1255,
+            left: 0,
+            child: SvgPicture.asset('$_dir/card_yellow.svg', width: 200, height: 196.767),
+          ),
+          Positioned(
+            top: 16 + 225 * 0.1255,
+            left: 0,
+            child: SvgPicture.asset('$_dir/card_white.svg', width: 200, height: 196.767),
+          ),
+          Positioned(
+            top: 96,
+            left: 0,
+            right: 0,
+            child: Column(
+              children: [
+                Text(
+                  'REWARD EARNED',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodyMediumMedium.copyWith(color: AppColors.grey800),
                 ),
-                child: Stack(
-                  children: [
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 16,
-                      child: Column(
-                        children: [
-                          Text(
-                            'REWARD EARNED',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.nunito(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              height: 1.4,
-                              color: AppColors.warning600,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '+ ${OfferMock.rewardPoints} PP',
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            style: GoogleFonts.nunito(
-                              fontSize: 32,
-                              fontWeight: FontWeight.w700,
-                              height: 1.4,
-                              color: AppColors.grey800,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                Text(
+                  '+${OfferMock.rewardPoints} PP',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.headingH3.copyWith(color: AppColors.warning600),
                 ),
+                const SizedBox(height: 16),
+                button,
+              ],
+            ),
+          ),
+          // Coin, mirrored like Figma.
+          Positioned(
+            top: 0,
+            left: 59,
+            child: Transform.flip(
+              flipX: true,
+              child: Image.asset(
+                'assets/images/spin/coin.png',
+                width: 82,
+                height: 80,
+                fit: BoxFit.cover,
               ),
             ),
-            const _CoinBadge(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Figma "tier-button": 88px circle, orange gradient, 4px white ring, 56px coin.
-class _CoinBadge extends StatelessWidget {
-  const _CoinBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 88,
-      height: 88,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.white, width: 4),
-        gradient: const LinearGradient(
-          // CSS 140.28° ≈ top-left → bottom-right.
-          begin: Alignment(-0.64, -0.77),
-          end: Alignment(0.64, 0.77),
-          colors: [AppColors.warning600, Color(0xFFFFD561)],
-          stops: [0.227, 0.675],
-        ),
-        boxShadow: const [
-          BoxShadow(color: Color(0x4DDC6803), offset: Offset(0, 8.8), blurRadius: 8.8),
+          ),
         ],
       ),
-      child: SvgPicture.asset('assets/images/reward/powercoin_56.svg', width: 56, height: 56),
     );
   }
 }
 
 // ─── Light rays ──────────────────────────────────────────────────────────────
 
-/// Soft brand-yellow sunburst drawn in code (no image): a glow plus two sets of
-/// blurred rays turning in opposite directions while gently breathing.
+/// Figma "sun shape" (24580:34285): 12 brand-yellow beams coming out from behind the
+/// popup, solid near the centre and fading out, at 20% opacity. Made shiny in code:
+/// the beams turn slowly and shimmer, with a soft glow behind the card.
 class _LightRays extends StatefulWidget {
   const _LightRays();
 
-  /// Time for the main rays to make one full turn.
-  static const cycle = Duration(seconds: 40);
+  /// Time for the beams to make one full turn.
+  static const cycle = Duration(seconds: 60);
 
   @override
   State<_LightRays> createState() => _LightRaysState();
@@ -221,81 +200,56 @@ class _RaysPainter extends CustomPainter {
 
   static const _rays = 12;
 
+  /// Figma beam: 241px long, 73.8px wide at the end (at a 375px wide screen).
+  static const _length = 241.0;
+  static const _halfAngle = 0.1520; // atan(36.9 / 241)
+
   @override
   void paint(Canvas canvas, Size size) {
-    // Same centre as the Figma rays (popup sits around screen centre).
-    final c = size.center(const Offset(0, -38));
-    final r = size.longestSide * 0.6;
+    final c = size.center(Offset.zero);
+    final scale = size.width / 375;
+    final r = _length * scale * 1.15;
     final turn = t.value * 2 * math.pi;
-    final breathe = 0.5 + 0.5 * math.sin(t.value * 2 * math.pi * 8); // 8 breaths per cycle
+    // Shimmer: 6 soft pulses per turn, from Figma's 20% up to 34%.
+    final shimmer = 0.5 + 0.5 * math.sin(turn * 6);
+    final alpha = 0.20 + 0.14 * shimmer;
 
-    // Warm glow behind the popup.
+    // Soft glow right behind the card.
+    final glowR = 170 * scale;
     canvas.drawCircle(
       c,
-      r * 0.55,
+      glowR,
       Paint()
         ..shader = RadialGradient(
           colors: [
-            AppColors.primary600.withValues(alpha: 0.45),
+            AppColors.primary400.withValues(alpha: 0.30 + 0.10 * shimmer),
             AppColors.primary600.withValues(alpha: 0),
           ],
-        ).createShader(Rect.fromCircle(center: c, radius: r * 0.55)),
+        ).createShader(Rect.fromCircle(center: c, radius: glowR)),
     );
 
-    // Wide main rays, clockwise.
-    _drawRays(
-      canvas,
-      c,
-      r,
-      rotation: turn,
-      halfWidth: 7 * math.pi / 180,
-      color: AppColors.primary600,
-      alpha: 0.30 + 0.10 * breathe,
-      blur: 8,
-    );
-    // Thin rays in between, counter-clockwise and slower.
-    _drawRays(
-      canvas,
-      c,
-      r * 0.85,
-      rotation: -turn * 0.6 + math.pi / _rays,
-      halfWidth: 3 * math.pi / 180,
-      color: AppColors.primary400,
-      alpha: 0.35 - 0.10 * breathe,
-      blur: 5,
-    );
-  }
-
-  void _drawRays(
-    Canvas canvas,
-    Offset c,
-    double r, {
-    required double rotation,
-    required double halfWidth,
-    required Color color,
-    required double alpha,
-    required double blur,
-  }) {
-    final paint = Paint()
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur)
+    // Beams: #F8E965 at 80% up to 58% of the length, then fading to #FCF6BD at 0.
+    final beams = Paint()
       ..shader = RadialGradient(
         colors: [
-          color.withValues(alpha: alpha),
-          color.withValues(alpha: alpha * 0.5),
-          color.withValues(alpha: 0),
+          const Color(0xFFF8E965).withValues(alpha: 0.8),
+          const Color(0xFFF8E965).withValues(alpha: 0.8),
+          const Color(0xFFFCF6BD).withValues(alpha: 0),
         ],
-        stops: const [0, 0.45, 1],
+        stops: const [0, 0.585, 1],
       ).createShader(Rect.fromCircle(center: c, radius: r));
     final path = Path();
     for (var i = 0; i < _rays; i++) {
-      final a = rotation + i * 2 * math.pi / _rays;
+      final a = turn + i * 2 * math.pi / _rays;
       path
         ..moveTo(c.dx, c.dy)
-        ..lineTo(c.dx + r * math.cos(a - halfWidth), c.dy + r * math.sin(a - halfWidth))
-        ..lineTo(c.dx + r * math.cos(a + halfWidth), c.dy + r * math.sin(a + halfWidth))
+        ..lineTo(c.dx + r * math.cos(a - _halfAngle), c.dy + r * math.sin(a - _halfAngle))
+        ..lineTo(c.dx + r * math.cos(a + _halfAngle), c.dy + r * math.sin(a + _halfAngle))
         ..close();
     }
-    canvas.drawPath(path, paint);
+    canvas.saveLayer(Offset.zero & size, Paint()..color = Color.fromRGBO(0, 0, 0, alpha));
+    canvas.drawPath(path, beams);
+    canvas.restore();
   }
 
   @override

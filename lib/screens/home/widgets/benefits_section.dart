@@ -8,11 +8,7 @@ import 'section_title.dart';
 
 /// "Benefits for Anfører" title + horizontal list of benefit cards.
 class BenefitsSection extends StatelessWidget {
-  const BenefitsSection({
-    super.key,
-    required this.tierName,
-    required this.benefits,
-  });
+  const BenefitsSection({super.key, required this.tierName, required this.benefits});
 
   final String tierName;
   final List<Benefit> benefits;
@@ -62,20 +58,10 @@ class _BenefitCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Image.asset(
-            benefit.image,
-            width: 150,
-            height: 100,
-            fit: BoxFit.cover,
-          ),
+          Image.asset(benefit.image, width: 150, height: 100, fit: BoxFit.cover),
           Padding(
             // Logo overlaps the image by 24px (Figma: image margin-bottom -24).
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.sm,
-              76,
-              AppSpacing.sm,
-              AppSpacing.sm,
-            ),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.sm, 76, AppSpacing.sm, AppSpacing.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -83,9 +69,7 @@ class _BenefitCard extends StatelessWidget {
                 Text(benefit.title, style: AppTextStyles.bodyMediumMedium),
                 Text(
                   benefit.subtitle,
-                  style: AppTextStyles.bodySmallRegular.copyWith(
-                    color: AppColors.grey500,
-                  ),
+                  style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
                 ),
               ],
             ),
