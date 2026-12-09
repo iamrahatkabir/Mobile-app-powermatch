@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -472,13 +474,22 @@ class _SkipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // v3 (glass): soft grey circle behind the X.
+    final circle = Walkthrough.v3;
     return ShadIconButton.ghost(
       width: 32,
       height: 32,
       padding: EdgeInsets.zero,
-      hoverBackgroundColor: AppColors.black.withValues(alpha: 0.06),
+      backgroundColor: circle ? AppColors.black.withValues(alpha: 0.08) : null,
+      hoverBackgroundColor: AppColors.black.withValues(alpha: circle ? 0.14 : 0.06),
+      decoration: circle
+          ? ShadDecoration(
+              border: ShadBorder.all(radius: BorderRadius.circular(56)),
+              disableSecondaryBorder: true,
+            )
+          : null,
       onPressed: Walkthrough.quit,
-      icon: const PmIcon(PmIcons.close, size: 20),
+      icon: PmIcon(PmIcons.close, size: circle ? 18 : 20),
     );
   }
 }
@@ -649,17 +660,20 @@ class _TipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final glass = Walkthrough.v3;
     final card = Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.primary400, AppColors.primary600],
-        ),
-        boxShadow: AppShadows.dropShadow24,
-      ),
+      decoration: glass
+          ? null
+          : BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [AppColors.primary400, AppColors.primary600],
+              ),
+              boxShadow: AppShadows.dropShadow24,
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -668,7 +682,7 @@ class _TipCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.only(top: 2, left: 4),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -715,7 +729,9 @@ class _TipCard extends StatelessWidget {
       ),
     );
     final x = arrowX;
-    final content = x == null
+    final content = glass
+        ? _GlassBubble(arrowX: x, arrowUp: arrowUp, child: card)
+        : x == null
         ? card
         : Column(
             mainAxisSize: MainAxisSize.min,
@@ -745,6 +761,168 @@ class _TipCard extends StatelessWidget {
       painter: _ArrowPainter(up: up, color: up ? AppColors.primary400 : AppColors.primary600),
     ),
   );
+}
+
+/// v3 tooltip: frosted glass bubble (blurred, see-through white) with its arrow
+/// as part of the same shape.
+class _GlassBubble extends StatelessWidget {
+  const _GlassBubble({required this.arrowX, required this.arrowUp, required this.child});
+
+  final double? arrowX;
+  final bool arrowUp;
+  final Widget child;
+
+  static const arrow = Size(24, 12);
+
+  /// Backdrop: strong blur plus a bit more color, like real frosted glass.
+  static final _backdrop = ImageFilter.compose(
+    outer: const ColorFilter.matrix(<double>[
+      // Saturation ×1.6 (Rec. 709 weights).
+      1.4724, -0.4291, -0.0433, 0, 0, //
+      -0.1276, 1.1709, -0.0433, 0, 0, //
+      -0.1276, -0.4291, 1.6567, 0, 0, //
+      0, 0, 0, 1, 0, //
+    ]),
+    inner: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = _BubbleShape(arrowX: arrowX, arrowUp: arrowUp);
+    final pad = arrowX == null ? 0.0 : arrow.height;
+    return DecoratedBox(
+      // Soft drop shadow only (the glass edge is painted on top, below).
+      decoration: ShapeDecoration(
+        shape: _BubbleShape(arrowX: arrowX, arrowUp: arrowUp, edge: false),
+        shadows: [
+          BoxShadow(
+            color: AppColors.black.withValues(alpha: 0.12),
+            blurRadius: 40,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(shape: shape),
+        child: BackdropFilter(
+          filter: _backdrop,
+          child: DecoratedBox(
+            // Milky see-through body: lighter at the top-left, a touch greyer below.
+            decoration: ShapeDecoration(
+              shape: shape,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.white.withValues(alpha: 0.72),
+                  AppColors.grey100.withValues(alpha: 0.5),
+                ],
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.only(
+                top: (arrowUp ? pad : 0) + 4,
+                bottom: (arrowUp ? 0 : pad) + 4,
+                left: 4,
+                right: 4,
+              ),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Rounded card plus arrow. [edge]: glass rim (inner glow + light-catching stroke).
+class _BubbleShape extends ShapeBorder {
+  const _BubbleShape({required this.arrowX, required this.arrowUp, this.edge = true});
+
+  final double? arrowX;
+  final bool arrowUp;
+  final bool edge;
+
+  static const _radius = 32.0;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => getOuterPath(rect);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    final a = _GlassBubble.arrow;
+    final x = arrowX;
+    final body = x == null
+        ? rect
+        : arrowUp
+        ? Rect.fromLTRB(rect.left, rect.top + a.height, rect.right, rect.bottom)
+        : Rect.fromLTRB(rect.left, rect.top, rect.right, rect.bottom - a.height);
+    final path = Path()..addRRect(RRect.fromRectAndRadius(body, const Radius.circular(_radius)));
+    if (x == null) return path;
+    final left = rect.left + x - 2;
+    final tri = Path();
+    if (arrowUp) {
+      tri
+        ..moveTo(left, body.top + 1)
+        ..lineTo(left + a.width / 2, rect.top)
+        ..lineTo(left + a.width, body.top + 1);
+    } else {
+      tri
+        ..moveTo(left, body.bottom - 1)
+        ..lineTo(left + a.width / 2, rect.bottom)
+        ..lineTo(left + a.width, body.bottom - 1);
+    }
+    return Path.combine(PathOperation.union, path, tri..close());
+  }
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (!edge) return;
+    final path = getOuterPath(rect);
+    // Faint dark outline so the glass still reads on white screens.
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = AppColors.black.withValues(alpha: 0.06),
+    );
+    // Inner glow along the rim, like light inside thick glass.
+    canvas
+      ..save()
+      ..clipPath(path)
+      ..drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 12
+          ..color = AppColors.white.withValues(alpha: 0.7)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+      )
+      ..restore();
+    // Bright rim catching the light top-left, fading to the bottom-right.
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.white,
+            AppColors.white.withValues(alpha: 0.25),
+            AppColors.white.withValues(alpha: 0.8),
+          ],
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  ShapeBorder scale(double t) => this;
 }
 
 class _ArrowPainter extends CustomPainter {

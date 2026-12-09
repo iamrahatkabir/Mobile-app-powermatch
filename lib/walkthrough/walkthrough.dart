@@ -163,7 +163,13 @@ class Walkthrough {
 
   /// Version 2: no overlay; the user drives the tutorial from the tooltip
   /// (Next / Back / close to skip) instead of tapping the screen.
-  static bool v2 = false;
+  static bool get v2 => version >= 2;
+
+  /// Version 3: starts as a copy of v2 (same behaviour) to design on.
+  static bool get v3 => version == 3;
+
+  /// Which tutorial runs: 1, 2 or 3.
+  static int version = 1;
 
   /// Which tutorial link is running (1 = v1, 2 = v2), for the States switcher.
   static final running = ValueNotifier<int?>(null);
@@ -186,12 +192,12 @@ class Walkthrough {
   static final _player = AudioPlayer();
   static Timer? _timer;
 
-  /// Opens Login; signing in starts the tutorial ([version2]: the v2 copy).
-  static void arm({bool version2 = false}) {
+  /// Opens Login; signing in starts tutorial [version] (1, 2 or 3).
+  static void arm({int version = 1}) {
     stop();
     armed = true;
-    v2 = version2;
-    running.value = version2 ? 2 : 1;
+    Walkthrough.version = version;
+    running.value = version;
     appNavigatorKey.currentState?.pushNamedAndRemoveUntil(
       AppRoutes.login,
       (_) => false,
@@ -202,7 +208,7 @@ class Walkthrough {
   /// App launch: Splash → Login, and Sign In starts the v2 tutorial.
   static void armOnLaunch() {
     armed = true;
-    v2 = true;
+    version = 2;
     running.value = 2;
   }
 

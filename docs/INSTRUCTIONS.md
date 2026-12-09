@@ -34,3 +34,5 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 27 | 2026-12-09 | Guided tutorial v1 uses the **same copy as v2** (describe the screen, not "tap this") and has the same **X to skip** (→ Home Applicant · No job). |
 | 28 | 2026-12-09 | States switcher groups are collapsible; only **Walkthrough** is open by default. |
 | 29 | 2026-12-09 | Opening the app (and the public link) lands on the **v2 guided tutorial** by default: Splash → Login → Sign In starts v2. |
+| 30 | 2026-12-09 | Tutorial **v3** = copy of v2 for new design work. v3-only changes go behind `Walkthrough.v3`; v1/v2 stay as they are. |
+| 31 | 2026-12-09 | No sound at the end of the guided tutorial (no applause / celebration sounds). |

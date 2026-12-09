@@ -78,3 +78,10 @@ Format: `YYYY-MM-DD — what changed — files`
 - 2026-12-09 — States switcher: the running tutorial link (v1 or v2) is filled yellow; clears when the tutorial stops/quits or another screen is picked (Walkthrough.running) — lib/prototype/state_switcher.dart, lib/walkthrough/walkthrough.dart
 - 2026-12-09 — States switcher: groups (Walkthrough, Screens, Home user, Jobs, Offer details) are collapsible with a chevron; only Walkthrough open by default (_Section) — lib/prototype/state_switcher.dart
 - 2026-12-09 — App launch lands on the v2 tutorial: Splash → Login, Sign In starts v2 (Walkthrough.armOnLaunch in main) — lib/main.dart, lib/walkthrough/walkthrough.dart
+- 2026-12-09 — Tutorial v3 added as a copy of v2 (same behaviour; new States link 'Applicant first login · v3'; Walkthrough.version 1/2/3, v2 getter = version ≥ 2, v3 getter for v3-only design) — lib/walkthrough/walkthrough.dart, lib/prototype/state_switcher.dart
+- 2026-12-09 — Tutorial v3: frosted-glass tooltip (blurred see-through grey, 24 radius, white edge, soft shadow, arrow part of the bubble) + X in a grey circle; v1/v2 unchanged (_GlassBubble, _BubbleShape) — lib/walkthrough/walkthrough_overlay.dart
+- 2026-12-09 — Localhost preview now runs in release mode (debug web-server hung on Flutter loading) — CLAUDE.md
+- 2026-12-09 — Tutorial v3 glass tooltip lighter: white 55%→30% gradient, stronger blur (24) instead of solid grey tint — lib/walkthrough/walkthrough_overlay.dart
+- 2026-12-09 — Tutorial v3 glass reworked to match the reference: blur 30 + saturation boost behind, milky white→grey100 body, 32 radius, bright light-catching rim + inner glow + faint outline, softer shadow — lib/walkthrough/walkthrough_overlay.dart
+- 2026-12-09 — Tutorial end (all versions): applause sound plays when 'You're all set' opens (synthesized assets/sounds/applause.wav, 2.6s) — lib/walkthrough/walkthrough.dart, assets/sounds/applause.wav
+- 2026-12-09 — Removed the synthesized applause (user disliked it); end-of-tutorial sound muted until the user picks one — lib/walkthrough/walkthrough.dart

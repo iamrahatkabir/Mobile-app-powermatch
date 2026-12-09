@@ -48,7 +48,7 @@
 
 ## Preview
 - Live: `flutter run` on Android emulator or USB phone → hot reload with `r`, hot restart `R`.
-- Localhost: `flutter run -d web-server --web-port 3000` → open http://localhost:3000 in normal Chrome; press `r` in terminal then refresh to see edits (don't use `-d chrome`: closing its window stops the app) (approximate, not exact Android).
+- Localhost: `flutter run -d web-server --web-port 3000 --release` → open http://localhost:3000 in normal Chrome; restart it (stop + rerun) then refresh to see edits. Debug mode can hang on Flutter's loading screen (don't use `-d chrome`: closing its window stops the app) (approximate, not exact Android).
 
 ## Stakeholder prototype (web)
 - Public link: https://powermatch-prototype-mu.vercel.app (Vercel project `powermatch-prototype`).
