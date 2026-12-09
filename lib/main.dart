@@ -8,7 +8,11 @@ import 'theme/app_theme.dart';
 import 'walkthrough/walkthrough.dart';
 import 'walkthrough/walkthrough_overlay.dart';
 
-void main() => runApp(const PowerMatchApp());
+void main() {
+  // Everyone who opens the prototype lands on the v2 guided tutorial.
+  Walkthrough.armOnLaunch();
+  runApp(const PowerMatchApp());
+}
 
 class PowerMatchApp extends StatelessWidget {
   const PowerMatchApp({super.key});

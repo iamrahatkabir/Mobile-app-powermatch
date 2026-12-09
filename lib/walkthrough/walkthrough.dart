@@ -199,6 +199,13 @@ class Walkthrough {
     );
   }
 
+  /// App launch: Splash → Login, and Sign In starts the v2 tutorial.
+  static void armOnLaunch() {
+    armed = true;
+    v2 = true;
+    running.value = 2;
+  }
+
   /// After Sign In: sample Jobs for You, straight to the first step (no welcome card).
   static void start() {
     armed = false;

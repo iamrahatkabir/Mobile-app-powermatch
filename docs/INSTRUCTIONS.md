@@ -32,3 +32,5 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 25 | 2026-12-09 | Hourly rate / salary is **290 DKK everywhere** (job cards, job details, offer, contract). Keep pay high in mock data to encourage applicants. |
 | 26 | 2026-12-09 | Guided tutorial (v1 + v2): on popups with details (Ready for your invitation, Purchase confirmed, Spin, You won) the tooltip sits **above the popup**, never over it. |
 | 27 | 2026-12-09 | Guided tutorial v1 uses the **same copy as v2** (describe the screen, not "tap this") and has the same **X to skip** (→ Home Applicant · No job). |
+| 28 | 2026-12-09 | States switcher groups are collapsible; only **Walkthrough** is open by default. |
+| 29 | 2026-12-09 | Opening the app (and the public link) lands on the **v2 guided tutorial** by default: Splash → Login → Sign In starts v2. |

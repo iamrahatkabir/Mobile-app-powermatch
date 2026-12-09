@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../components/pm_icon.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
@@ -132,36 +133,38 @@ class _Panel extends StatelessWidget {
                 children: [
                   // One link for the whole guided tutorial (first login → all set).
                   // The running one is filled (v2: copy of v1 to design on).
-                  const _GroupLabel('Walkthrough'),
-                  ValueListenableBuilder<int?>(
-                    valueListenable: Walkthrough.running,
-                    builder: (context, running, _) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _SwitchButton(
-                          label: 'Applicant first login',
-                          selected: running == 1,
-                          onPressed: Walkthrough.arm,
-                        ),
-                        _SwitchButton(
-                          label: 'Applicant first login · v2',
-                          selected: running == 2,
-                          onPressed: () => Walkthrough.arm(version2: true),
-                        ),
-                      ],
+                  _Section(
+                    title: 'Walkthrough',
+                    child: ValueListenableBuilder<int?>(
+                      valueListenable: Walkthrough.running,
+                      builder: (context, running, _) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _SwitchButton(
+                            label: 'Applicant first login',
+                            selected: running == 1,
+                            onPressed: Walkthrough.arm,
+                          ),
+                          _SwitchButton(
+                            label: 'Applicant first login · v2',
+                            selected: running == 2,
+                            onPressed: () => Walkthrough.arm(version2: true),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  const _GroupLabel('Screens'),
-                  for (final screen in ScreenJump.values)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xs),
-                      child: ShadButton.outline(
-                        size: ShadButtonSize.sm,
-                        onPressed: screen.go,
-                        child: Text(screen.label, style: AppTextStyles.bodySmallMedium),
-                      ),
+                  _Section(
+                    title: 'Screens',
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final screen in ScreenJump.values)
+                          _SwitchButton(label: screen.label, selected: false, onPressed: screen.go),
+                      ],
                     ),
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   _StateGroup<UserState>(
                     title: 'Home user',
@@ -211,26 +214,28 @@ class _StateGroup<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<T>(
       valueListenable: notifier,
-      builder: (context, selected, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _GroupLabel(title),
-          for (final value in values)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: value == selected
-                  ? ShadButton(
-                      size: ShadButtonSize.sm,
-                      onPressed: () {},
-                      child: Text(label(value), style: AppTextStyles.bodySmallMedium),
-                    )
-                  : ShadButton.outline(
-                      size: ShadButtonSize.sm,
-                      onPressed: () => notifier.value = value,
-                      child: Text(label(value), style: AppTextStyles.bodySmallMedium),
-                    ),
-            ),
-        ],
+      builder: (context, selected, _) => _Section(
+        title: title,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final value in values)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: value == selected
+                    ? ShadButton(
+                        size: ShadButtonSize.sm,
+                        onPressed: () {},
+                        child: Text(label(value), style: AppTextStyles.bodySmallMedium),
+                      )
+                    : ShadButton.outline(
+                        size: ShadButtonSize.sm,
+                        onPressed: () => notifier.value = value,
+                        child: Text(label(value), style: AppTextStyles.bodySmallMedium),
+                      ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -252,6 +257,58 @@ class _SwitchButton extends StatelessWidget {
       child: selected
           ? ShadButton(size: ShadButtonSize.sm, onPressed: onPressed, child: text)
           : ShadButton.outline(size: ShadButtonSize.sm, onPressed: onPressed, child: text),
+    );
+  }
+}
+
+/// Collapsible group in the switcher. Only Walkthrough starts open; the open
+/// state is kept while the panel is hidden and shown again.
+class _Section extends StatefulWidget {
+  const _Section({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  static final _open = <String>{'Walkthrough'};
+
+  @override
+  State<_Section> createState() => _SectionState();
+}
+
+class _SectionState extends State<_Section> {
+  bool get _open => _Section._open.contains(widget.title);
+
+  void _toggle() => setState(() {
+    if (!_Section._open.remove(widget.title)) _Section._open.add(widget.title);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _toggle,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  Expanded(child: _GroupLabel(widget.title)),
+                  AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 150),
+                    child: const PmIcon(PmIcons.arrowDownSmall, size: 16),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (_open) widget.child,
+      ],
     );
   }
 }
