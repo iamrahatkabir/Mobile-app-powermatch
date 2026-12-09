@@ -142,6 +142,57 @@ enum WalkStep {
   /// no extra dim, hint goes below.
   bool get onPopup => this == goToPowerShop;
 
+  /// v4: what Patrick, the guide, says at this step (his own words, not the
+  /// tooltip copy).
+  String get patrickSays => switch (this) {
+    welcome || openJob =>
+      'Hi, I’m Patrick! I’ll show you around. These jobs match your skills, '
+          'and this one is a 96% match.',
+    requestInterview =>
+      'Like what you see? Requesting an interview tells the company you’re interested.',
+    waiting =>
+      'Nice! Now the company takes a look. In real life this can take a few days, '
+          'and I’ll let you know when they reply.',
+    openInvite => 'Look at that, the company wants to talk to you!',
+    viewInterview => 'Your interview invitations and job offers all land in your notifications.',
+    confirmInterview =>
+      'Interviews can be a phone call, in person or on Google Meet. This one is a phone call.',
+    approveSchedule =>
+      'Here’s the date, time and type. Approving it lets the company know you’ll be there.',
+    interviewDone =>
+      'Interview done, well played! Now the company decides. If they like you, '
+          'an offer is on its way.',
+    openNotification => 'A new notification. I have a feeling it’s good news!',
+    viewOffer => 'They want to hire you! Your job offer is right here.',
+    viewDetails => 'Let’s see what the company is offering you.',
+    acceptOffer => 'Company, hourly rate, start date and location, all in one place.',
+    submitInfo => 'The company needs a few details before the contract. I filled them in for you.',
+    signContract => 'This is your contract. You can sign it right here in the app.',
+    startEarning =>
+      'You’re hired, congrats! Your company, start date and first workday are all here.',
+    goToPowerShop => 'Getting hired earned you 1,000 PowerPoints. Let’s go spend them!',
+    openGiftCard => 'Welcome to the PowerShop! Swap your PowerPoints for gift cards.',
+    purchase => 'Each gift card shows what it costs and what you’ll have left.',
+    gotIt => 'Done! Your gift card is on its way.',
+    openSpin => 'One more thing: hired workers get a free spin every week.',
+    spinNow => 'Give it a spin! Bonus PowerPoints and prizes are waiting.',
+    spinWon => 'You won! Your prize goes straight to your PowerPoints.',
+  };
+
+  /// v4: Patrick's pose for this step.
+  String get characterPose => switch (this) {
+    welcome || openJob || spinNow => 'welcome',
+    requestInterview || approveSchedule || viewDetails || gotIt => 'like',
+    waiting || interviewDone => 'waiting',
+    openInvite || openNotification => 'notification',
+    viewInterview || viewOffer || acceptOffer || purchase => 'explain',
+    confirmInterview => 'phone-call',
+    submitInfo || signContract => 'contract',
+    startEarning => 'hired',
+    goToPowerShop || spinWon => 'rewards',
+    openGiftCard || openSpin => 'shop',
+  };
+
   /// Hint at the top of the screen (no arrow) so it doesn't cover what to read,
   /// e.g. the interview date/time on the invitation sheet.
   bool get hintAtTop => this == approveSchedule;
@@ -165,10 +216,13 @@ class Walkthrough {
   /// (Next / Back / close to skip) instead of tapping the screen.
   static bool get v2 => version >= 2;
 
-  /// Version 3: starts as a copy of v2 (same behaviour) to design on.
-  static bool get v3 => version == 3;
+  /// Version 3: glass tooltip (v4 keeps it too).
+  static bool get v3 => version >= 3;
 
-  /// Which tutorial runs: 1, 2 or 3.
+  /// Version 4: copy of v3 plus a guide character in the tooltip.
+  static bool get v4 => version == 4;
+
+  /// Which tutorial runs: 1, 2, 3 or 4.
   static int version = 1;
 
   /// Which tutorial link is running (1 = v1, 2 = v2), for the States switcher.
@@ -192,7 +246,7 @@ class Walkthrough {
   static final _player = AudioPlayer();
   static Timer? _timer;
 
-  /// Opens Login; signing in starts tutorial [version] (1, 2 or 3).
+  /// Opens Login; signing in starts tutorial [version] (1–4).
   static void arm({int version = 1}) {
     stop();
     armed = true;

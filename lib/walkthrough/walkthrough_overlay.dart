@@ -42,6 +42,15 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // v4: load the guide character's poses up front so they don't flicker in.
+    for (final pose in _GuideCharacter.poses) {
+      precacheImage(AssetImage(_GuideCharacter.asset(pose)), context);
+    }
+  }
+
+  @override
   void dispose() {
     Walkthrough.step.removeListener(_onStep);
     _ticker.dispose();
@@ -156,6 +165,7 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
       ];
     }
     final bottom = 16 + MediaQuery.paddingOf(context).bottom;
+    if (Walkthrough.v4) return [_patrick(step, hole, size, bottom)];
     if (step.isWait) {
       return [
         Positioned(
@@ -212,6 +222,48 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
         ),
       ),
     ];
+  }
+
+  /// v4: Patrick peeks in from the left with his speech bubble. It sits at the
+  /// bottom when the target is high, above the target when it's low, and above
+  /// popups with details, so he never covers what he talks about.
+  Widget _patrick(WalkStep step, Rect? hole, Size size, double screenBottom) {
+    var bottom = screenBottom;
+    var bust = _PatrickGuide.fullBust;
+    final visible = hole != null && (Offset.zero & size).overlaps(hole);
+    if (!step.isWait && visible) {
+      final box = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+      final popup = step.tipAbovePopup && box != null ? Walkthrough.popupRect(box) : null;
+      if (popup != null) {
+        bottom = size.height - popup.top + 8;
+      } else if (step.onPopup) {
+        // Popup content sits above the button: stay below it, showing less of
+        // Patrick when space is short so he never covers the button.
+        final room = size.height - hole.bottom - 8 - screenBottom;
+        bust = (room - _PatrickGuide.bubbleEstimate).clamp(110.0, _PatrickGuide.fullBust);
+      } else if (hole.center.dy >= size.height / 2) {
+        bottom = size.height - hole.top + 8;
+      }
+    }
+    // No target yet (a screen still loading, the wheel still spinning):
+    // Patrick waits out of sight and comes back with the next step.
+    final hidden = !step.isWait && hole == null;
+    return AnimatedPositioned(
+      key: const ValueKey('patrick'),
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOutCubic,
+      left: 0,
+      right: 0,
+      bottom: bottom,
+      child: IgnorePointer(
+        ignoring: hidden,
+        child: AnimatedOpacity(
+          opacity: hidden ? 0 : 1,
+          duration: const Duration(milliseconds: 200),
+          child: _PatrickGuide(step: step, bust: bust, onNext: _next),
+        ),
+      ),
+    );
   }
 
   /// v2 Next: steps without a button move on; others tap the target for the user.
@@ -674,56 +726,67 @@ class _TipCard extends StatelessWidget {
               ),
               boxShadow: AppShadows.dropShadow24,
             ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 2, left: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // First tooltip only: make clear none of this is real.
-                      if (step == WalkStep.openJob) ...[
-                        Text(
-                          'This is a guided tutorial with sample data, not real jobs.',
-                          style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey700),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 2, left: 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // First tooltip only: make clear none of this is real.
+                            if (step == WalkStep.openJob) ...[
+                              Text(
+                                'This is a guided tutorial with sample data, not real jobs.',
+                                style: AppTextStyles.bodySmallMedium.copyWith(
+                                  color: AppColors.grey700,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                            ],
+                            Text(
+                              step.tipHint!,
+                              style: AppTextStyles.bodyLargeSemiBold.copyWith(
+                                color: AppColors.grey900,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                      ],
-                      Text(
-                        step.tipHint!,
-                        style: AppTextStyles.bodyLargeSemiBold.copyWith(color: AppColors.grey900),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    const _SkipButton(),
+                  ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              const _SkipButton(),
-            ],
-          ),
-          if (step.tipNote != null) ...[
-            const SizedBox(height: 4),
-            Padding(
-              padding: const EdgeInsets.only(right: 40),
-              child: Text(
-                step.tipNote!,
-                style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey800),
-              ),
+                if (step.tipNote != null) ...[
+                  const SizedBox(height: 4),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 40),
+                    child: Text(
+                      step.tipNote!,
+                      style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey800),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    if (Walkthrough.canGoBack)
+                      _TipButton(label: 'Back', dark: false, onPressed: Walkthrough.back),
+                    const Spacer(),
+                    _TipButton(label: 'Next', dark: true, onPressed: onNext),
+                  ],
+                ),
+              ],
             ),
-          ],
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              if (Walkthrough.canGoBack)
-                _TipButton(label: 'Back', dark: false, onPressed: Walkthrough.back),
-              const Spacer(),
-              _TipButton(label: 'Next', dark: true, onPressed: onNext),
-            ],
           ),
         ],
       ),
@@ -761,6 +824,223 @@ class _TipCard extends StatelessWidget {
       painter: _ArrowPainter(up: up, color: up ? AppColors.primary400 : AppColors.primary600),
     ),
   );
+}
+
+/// v4: Patrick (upper body, peeking in from the left) and his glass speech bubble
+/// with his own lines, Back / Next and X. Slides in once, then stays and changes
+/// pose and words with each step.
+class _PatrickGuide extends StatefulWidget {
+  const _PatrickGuide({required this.step, required this.bust, required this.onNext});
+
+  final WalkStep step;
+  final VoidCallback onNext;
+
+  /// How much of Patrick shows above the bubble (less where space is short).
+  final double bust;
+  static const fullBust = 190.0;
+
+  /// Rough bubble height, to work out how much of Patrick fits.
+  static const bubbleEstimate = 150.0;
+
+  @override
+  State<_PatrickGuide> createState() => _PatrickGuideState();
+}
+
+class _PatrickGuideState extends State<_PatrickGuide> with SingleTickerProviderStateMixin {
+  late final _enter = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))
+    ..forward();
+
+  @override
+  void dispose() {
+    _enter.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final step = widget.step;
+    return AnimatedBuilder(
+      animation: _enter,
+      builder: (_, child) {
+        final t = Curves.easeOutBack.transform(_enter.value);
+        return Transform.translate(
+          offset: Offset(-320 * (1 - t), 0),
+          child: Opacity(opacity: _enter.value.clamp(0, 1), child: child),
+        );
+      },
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Patrick stands behind the bubble; only his upper body shows.
+          Positioned(
+            left: 0,
+            top: 0,
+            child: IgnorePointer(
+              child: _GuideCharacter(pose: step.characterPose, bust: widget.bust),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, widget.bust - 22, 16, 0),
+            child: _GlassBubble(
+              arrowX: 70,
+              arrowUp: true,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 12, 16),
+                child: AnimatedSize(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOut,
+                  alignment: Alignment.topCenter,
+                  child: _PatrickSays(step: step, onNext: widget.onNext),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Patrick's name, his line for this step, and the Back / Next / X controls.
+class _PatrickSays extends StatelessWidget {
+  const _PatrickSays({required this.step, required this.onNext});
+
+  final WalkStep step;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Patrick's line, with X (skip) on the right.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  layoutBuilder: (current, previous) =>
+                      Stack(alignment: Alignment.topLeft, children: [...previous, ?current]),
+                  child: Column(
+                    key: ValueKey(step),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // First step only: make clear none of this is real.
+                      if (step == WalkStep.openJob) ...[
+                        Text(
+                          'This is a guided tutorial with sample data, not real jobs.',
+                          style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey700),
+                        ),
+                        const SizedBox(height: 4),
+                      ],
+                      Text(
+                        step.patrickSays,
+                        style: AppTextStyles.bodyLargeSemiBold.copyWith(color: AppColors.grey900),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            const _SkipButton(),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            if (Walkthrough.canGoBack)
+              _TipButton(label: 'Back', dark: false, onPressed: Walkthrough.back),
+            const Spacer(),
+            _TipButton(label: 'Next', dark: true, onPressed: onNext),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Patrick's upper body: pops into each new pose, then floats gently.
+class _GuideCharacter extends StatefulWidget {
+  const _GuideCharacter({required this.pose, required this.bust});
+
+  final String pose;
+  final double bust;
+
+  static const poses = [
+    'welcome',
+    'like',
+    'waiting',
+    'notification',
+    'explain',
+    'phone-call',
+    'contract',
+    'hired',
+    'rewards',
+    'shop',
+  ];
+  static String asset(String pose) => 'assets/images/character/app/$pose.png';
+
+  /// Full image height; the bottom is cut off so only the upper body shows.
+  static const _imageHeight = 320.0;
+
+  @override
+  State<_GuideCharacter> createState() => _GuideCharacterState();
+}
+
+class _GuideCharacterState extends State<_GuideCharacter> with TickerProviderStateMixin {
+  late final _float = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))
+    ..repeat(reverse: true);
+  late final _pop = AnimationController(vsync: this, duration: const Duration(milliseconds: 550))
+    ..forward();
+
+  @override
+  void didUpdateWidget(_GuideCharacter old) {
+    super.didUpdateWidget(old);
+    if (old.pose != widget.pose) _pop.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _float.dispose();
+    _pop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final image = ClipRect(
+      child: Align(
+        alignment: Alignment.topCenter,
+        heightFactor: widget.bust / _GuideCharacter._imageHeight,
+        child: Image.asset(
+          _GuideCharacter.asset(widget.pose),
+          height: _GuideCharacter._imageHeight,
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+        ),
+      ),
+    );
+    return AnimatedBuilder(
+      animation: Listenable.merge([_float, _pop]),
+      builder: (_, child) {
+        final pop = Curves.elasticOut.transform(_pop.value);
+        final bob = Curves.easeInOut.transform(_float.value) * -5;
+        return Transform.translate(
+          offset: Offset(0, bob + (1 - pop) * 24),
+          child: Transform.scale(
+            scale: 0.85 + 0.15 * pop,
+            alignment: Alignment.bottomCenter,
+            child: child,
+          ),
+        );
+      },
+      child: image,
+    );
+  }
 }
 
 /// v3 tooltip: frosted glass bubble (blurred, see-through white) with its arrow
