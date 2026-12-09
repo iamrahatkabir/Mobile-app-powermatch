@@ -29,10 +29,6 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
   final _stackKey = GlobalKey();
   final _contentKey = GlobalKey();
   late final Ticker _ticker = createTicker((_) => _track());
-  late final _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
   Rect? _hole;
 
   @override
@@ -54,7 +50,6 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
   void dispose() {
     Walkthrough.step.removeListener(_onStep);
     _ticker.dispose();
-    _pulse.dispose();
     super.dispose();
   }
 
@@ -62,10 +57,8 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
     final active = Walkthrough.isActive;
     if (active && !_ticker.isActive) {
       _ticker.start();
-      _pulse.repeat();
     } else if (!active && _ticker.isActive) {
       _ticker.stop();
-      _pulse.stop();
     }
     setState(() => _hole = null);
   }
@@ -100,9 +93,7 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
               child: AnimatedOpacity(
                 opacity: dim ? 1 : 0,
                 duration: const Duration(milliseconds: 200),
-                child: CustomPaint(
-                  painter: _SpotlightPainter(hole: hole, pulse: _pulse),
-                ),
+                child: CustomPaint(painter: _SpotlightPainter(hole: hole)),
               ),
             ),
           ),
@@ -110,9 +101,7 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
           if (hole != null && (step.onPopup || (Walkthrough.v2 && !Walkthrough.v5)))
             Positioned.fill(
               child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _SpotlightPainter(hole: hole, pulse: _pulse, dim: false),
-                ),
+                child: CustomPaint(painter: _SpotlightPainter(hole: hole, dim: false)),
               ),
             ),
           Positioned.fill(
@@ -137,9 +126,11 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
           left: 8,
           right: 8,
           top: step.isPush ? top + 8 : -140,
-          child: WalkTarget(
-            step: step.isPush ? step : WalkStep.openNotification,
-            child: _PushNotification(invite: step == WalkStep.openInvite),
+          child: _OnlySimulatedTaps(
+            child: WalkTarget(
+              step: step.isPush ? step : WalkStep.openNotification,
+              child: _PushNotification(invite: step == WalkStep.openInvite),
+            ),
           ),
         ),
         if (Walkthrough.v2)
@@ -320,8 +311,8 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
   }
 }
 
-/// Lets the app underneath get every pointer (so pages scroll), but outside [hole]
-/// it swallows taps: on lift its own recognizer wins the gesture arena, so buttons
+/// Lets the app underneath get every pointer (so pages scroll), but it swallows taps
+/// (v1: except inside [hole]): on lift its own recognizer wins the gesture arena, so buttons
 /// never fire. A drag (scroll) wins earlier and is not affected.
 class _TapBlocker extends SingleChildRenderObjectWidget {
   const _TapBlocker({required this.hole, required this.content, super.child});
@@ -348,7 +339,8 @@ class _RenderTapBlocker extends RenderProxyBox {
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
     if (!size.contains(position)) return false;
     if (Walkthrough.simulatingTap) return false;
-    if (hole?.contains(position) ?? false) return false;
+    // v1 (no Next): the target is the way on. v2+: only Next / Back / X work.
+    if (!Walkthrough.v2 && (hole?.contains(position) ?? false)) return false;
     // The app underneath first (scrollables, buttons), then us: our tap eater joins
     // the gesture arena after them.
     final app = content.currentContext?.findRenderObject() as RenderBox?;
@@ -366,6 +358,22 @@ class _RenderTapBlocker extends RenderProxyBox {
   void dispose() {
     _eater.dispose();
     super.dispose();
+  }
+}
+
+/// v2+: the child only gets the pretend tap from Next, never the user's own taps.
+class _OnlySimulatedTaps extends SingleChildRenderObjectWidget {
+  const _OnlySimulatedTaps({super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderOnlySimulatedTaps();
+}
+
+class _RenderOnlySimulatedTaps extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (Walkthrough.v2 && !Walkthrough.simulatingTap) return false;
+    return super.hitTest(result, position: position);
   }
 }
 
@@ -395,15 +403,13 @@ class _TapEater extends OneSequenceGestureRecognizer {
   String get debugDescription => 'walkthrough tap eater';
 }
 
-/// Dark backdrop with a rounded hole and a soft pulsing yellow ring around it.
+/// Dark backdrop with a rounded hole and a yellow ring around it (no blinking).
 class _SpotlightPainter extends CustomPainter {
-  _SpotlightPainter({required this.hole, required this.pulse, this.dim = true})
-    : super(repaint: pulse);
+  _SpotlightPainter({required this.hole, this.dim = true});
 
   final Rect? hole;
-  final Animation<double> pulse;
 
-  /// False: only the pulsing ring around the hole, no dark backdrop.
+  /// False: only the ring around the hole, no dark backdrop.
   final bool dim;
 
   @override
@@ -425,14 +431,6 @@ class _SpotlightPainter extends CustomPainter {
         Paint()..color = AppColors.black.withValues(alpha: 0.4),
       );
     }
-    final t = pulse.value;
-    canvas.drawRRect(
-      rrect.inflate(2 + 8 * t),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = AppColors.primary600.withValues(alpha: 1 - t),
-    );
     canvas.drawRRect(
       rrect,
       Paint()

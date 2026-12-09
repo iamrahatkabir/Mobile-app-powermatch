@@ -562,6 +562,8 @@ class WalkTargetState extends State<WalkTarget> {
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerUp: (_) {
+        // v2+: only Next's pretend tap counts; the user can't tap the target.
+        if (Walkthrough.v2 && !Walkthrough.simulatingTap) return;
         if (widget.enabled && widget.completeOnTap) {
           Walkthrough.complete(widget.step);
         }

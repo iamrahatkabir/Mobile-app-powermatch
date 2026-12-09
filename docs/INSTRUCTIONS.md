@@ -37,3 +37,4 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 30 | 2026-12-09 | Tutorial **v3** = copy of v2 for new design work. v3-only changes go behind `Walkthrough.v3`; v1/v2 stay as they are. |
 | 31 | 2026-12-09 | No sound at the end of the guided tutorial (no applause / celebration sounds). |
 | 32 | 2026-12-09 | Tutorial **v4** = guide character **Patrick** (construction worker) outside the tooltip: big upper body peeking in from the left above his glass speech bubble, with his own first-person lines (`WalkStep.patrickSays`, not the v2/v3 copy); pose changes per step (`WalkStep.characterPose`). Character art: originals in `assets/images/character/`, app copies (480px) in `assets/images/character/app/`. |
+| 33 | 2026-12-09 | Guided tutorial (v2–v5): only **Next, Back and X** are clickable; the highlighted target is not tappable. No blinking/pulsing highlight on targets. |
