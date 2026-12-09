@@ -162,6 +162,12 @@ class _Panel extends StatelessWidget {
                             selected: running == 4,
                             onPressed: () => Walkthrough.arm(version: 4),
                           ),
+                          // v5: copy of v3 to design on.
+                          _SwitchButton(
+                            label: 'Applicant first login · v5',
+                            selected: running == 5,
+                            onPressed: () => Walkthrough.arm(version: 5),
+                          ),
                         ],
                       ),
                     ),

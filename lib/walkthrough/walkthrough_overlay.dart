@@ -82,8 +82,10 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
   Widget build(BuildContext context) {
     final step = Walkthrough.step.value;
     final hole = _hole?.inflate(6);
-    // v2: no overlay at all.
-    final dim = !Walkthrough.v2 && (step == WalkStep.welcome || (hole != null && !step!.onPopup));
+    // v2–v4: no overlay at all (v1 and v5 dim).
+    final dim =
+        (!Walkthrough.v2 || Walkthrough.v5) &&
+        (step == WalkStep.welcome || (hole != null && !step!.onPopup));
     return Stack(
       key: _stackKey,
       children: [
@@ -105,7 +107,7 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
             ),
           ),
           // No dim (popup steps, or v2): still ring the target so it's clear where.
-          if (hole != null && (step.onPopup || Walkthrough.v2))
+          if (hole != null && (step.onPopup || (Walkthrough.v2 && !Walkthrough.v5)))
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
@@ -203,8 +205,10 @@ class _WalkthroughOverlayState extends State<WalkthroughOverlay> with TickerProv
         ];
       }
     }
-    // Otherwise the tooltip sits next to its target with an arrow.
-    final below = step.onPopup || hole.center.dy < size.height / 2;
+    // Otherwise the tooltip sits next to its target with an arrow (chat invite:
+    // below the card, so the company's message stays readable).
+    final below =
+        step.onPopup || step == WalkStep.openChatInvite || hole.center.dy < size.height / 2;
     // Arrow under the target's centre, kept off the rounded corners.
     final arrowX = (hole.center.dx - 16).clamp(24.0, size.width - 32 - 24);
     return [
@@ -491,7 +495,7 @@ class _HintCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // First hint only: make clear none of this is real.
-                if (step == WalkStep.openJob) ...[
+                if (step == WalkStep.openJob && !Walkthrough.v5) ...[
                   Text(
                     'This is a guided tutorial with sample data, not real jobs.',
                     style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey600),
@@ -743,7 +747,7 @@ class _TipCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             // First tooltip only: make clear none of this is real.
-                            if (step == WalkStep.openJob) ...[
+                            if (step == WalkStep.openJob && !Walkthrough.v5) ...[
                               Text(
                                 'This is a guided tutorial with sample data, not real jobs.',
                                 style: AppTextStyles.bodySmallMedium.copyWith(
@@ -929,7 +933,7 @@ class _PatrickSays extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // First step only: make clear none of this is real.
-                      if (step == WalkStep.openJob) ...[
+                      if (step == WalkStep.openJob && !Walkthrough.v5) ...[
                         Text(
                           'This is a guided tutorial with sample data, not real jobs.',
                           style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey700),

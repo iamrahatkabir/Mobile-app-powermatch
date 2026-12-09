@@ -34,6 +34,12 @@ class NotificationsScreen extends StatelessWidget {
                       notification: n,
                       onAction: n.actionRoute == null
                           ? null
+                          // Tutorial v5: View Offer goes straight to Offer Details
+                          // (skips Job details · Offer).
+                          : Walkthrough.isActive &&
+                                Walkthrough.v5 &&
+                                n.walkStep == WalkStep.viewOffer
+                          ? () => Navigator.of(context).pushNamed(AppRoutes.offerDetails)
                           : () =>
                                 Navigator.of(context)
                                     .pushNamed(n.actionRoute!, arguments: n.actionArgument),

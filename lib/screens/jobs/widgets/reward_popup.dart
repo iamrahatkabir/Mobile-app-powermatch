@@ -10,6 +10,7 @@ import '../../../components/pm_icon.dart';
 import '../../../components/pm_pill_button.dart';
 import '../../../data/mock/offer_mock.dart';
 import '../../../theme/app_colors.dart';
+import '../../powershop/powershop_screen.dart';
 import '../../../walkthrough/walkthrough.dart';
 
 /// "Reward earned" popup over Job details (Offer Accepted) after Start Earning.
@@ -60,9 +61,15 @@ class RewardPopup extends StatelessWidget {
                       label: 'Go to PowerShop',
                       trailingIcon: PmIcons.arrowRight20,
                       fullWidth: false,
+                      // Tutorial v5: straight to the gift card (purchase sheet open).
                       onPressed: () => Navigator.of(context)
                         ..pop()
-                        ..pushNamed(AppRoutes.powerShop),
+                        ..pushNamed(
+                          AppRoutes.powerShop,
+                          arguments: Walkthrough.isActive && Walkthrough.v5
+                              ? PowerShopScreen.productArg
+                              : null,
+                        ),
                     ),
                   ),
                 ],

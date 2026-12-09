@@ -35,7 +35,13 @@ class OfferDetailsScreen extends StatelessWidget {
                       child: PmPillButton(
                         label: 'Accept Offer',
                         trailingIcon: PmIcons.arrowRight20,
-                        onPressed: () => Navigator.of(context).pushNamed(AppRoutes.submitInfo),
+                        // Tutorial v5: no Submit Info page, straight to the contract
+                        // (it shows its loading skeleton first).
+                        onPressed: () => Navigator.of(context).pushNamed(
+                          Walkthrough.isActive && Walkthrough.v5
+                              ? AppRoutes.signContract
+                              : AppRoutes.submitInfo,
+                        ),
                       ),
                     ),
             ),

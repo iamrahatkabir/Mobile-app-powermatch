@@ -18,6 +18,7 @@ import '../../walkthrough/walkthrough.dart';
 import '../offer/widgets/offer_widgets.dart';
 import 'widgets/job_card.dart';
 import 'widgets/job_details_widgets.dart';
+import 'widgets/interview_chat_sheet.dart';
 import 'widgets/interview_invite_sheet.dart';
 import 'widgets/reward_popup.dart';
 import 'widgets/view_schedule_sheet.dart';
@@ -46,6 +47,7 @@ class JobDetailsArgs {
     this.showToast = false,
     this.showReward = false,
     this.showInviteSheet = false,
+    this.showChatSheet = false,
     this.jobTitle,
   });
 
@@ -60,6 +62,9 @@ class JobDetailsArgs {
   /// Interview only: open the "Ready for Your Invitation?" sheet on arrival
   /// (guided tutorial Back).
   final bool showInviteSheet;
+
+  /// Request interview only: open the interview chat on arrival (tutorial v5 Back).
+  final bool showChatSheet;
 
   /// Request interview only: which job list card to update (null from the States switcher).
   final String? jobTitle;
@@ -91,7 +96,12 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
       _requested = value;
       _toast = value;
     });
+    // Tutorial v5: the request is sent as a chat message.
+    if (value && Walkthrough.step.value == WalkStep.openChatInvite) _showChat();
   }
+
+  void _showChat() =>
+      InterviewChatSheet.show(context, jobTitle: widget.args.jobTitle ?? 'Carpenter');
 
   JobDetailsVariant get _variant => widget.args.variant;
 
@@ -125,6 +135,11 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
     if (widget.args.showInviteSheet) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) InterviewInviteSheet.show(context);
+      });
+    }
+    if (widget.args.showChatSheet) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showChat();
       });
     }
     if (widget.args.showReward) {

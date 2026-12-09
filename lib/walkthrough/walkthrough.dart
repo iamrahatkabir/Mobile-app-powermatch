@@ -28,6 +28,14 @@ enum WalkStep {
     'Like it? Request an interview.',
     v2Hint: 'Requesting an interview tells the company you’re interested in the job.',
   ),
+  // v5 only: the request opens a chat; the company replies with an invitation
+  // card there (instead of waiting + push + Notifications).
+  openChatInvite(
+    'The company invited you to an interview. Tap the invitation.',
+    v2Hint:
+        'When a company invites you, the invitation shows up in your chat. '
+        'You also get a notification on your phone.',
+  ),
   waiting(
     'Interview requested!',
     v2Note:
@@ -126,7 +134,20 @@ enum WalkStep {
   final String? v2Hint;
   final String? v2Note;
 
-  String? get tipHint => v2Hint ?? hint;
+  String? get tipHint => (Walkthrough.v5 ? _v5Hint : null) ?? v2Hint ?? hint;
+
+  /// v5 tooltip text where it differs (steps merged in v5).
+  String? get _v5Hint => switch (this) {
+    // "Pick a gift card" (PowerShop) is merged in here.
+    purchase =>
+      'Swap your PowerPoints for gift cards in the PowerShop. Each one shows its cost '
+          'and your balance after buying it.',
+    // "Interview completed!" is merged in here.
+    approveSchedule =>
+      'The interview date, time and type. Approve it, and after the interview the '
+          'company decides. If they want to hire you, you get a job offer.',
+    _ => null,
+  };
   String? get tipNote => v2Note ?? note;
 
   /// Extra line under the hint on "time passes" cards.
@@ -150,6 +171,7 @@ enum WalkStep {
           'and this one is a 96% match.',
     requestInterview =>
       'Like what you see? Requesting an interview tells the company you’re interested.',
+    openChatInvite => 'The company replied in the chat with an interview invitation!',
     waiting =>
       'Nice! Now the company takes a look. In real life this can take a few days, '
           'and I’ll let you know when they reply.',
@@ -182,7 +204,7 @@ enum WalkStep {
   /// v4: Patrick's pose for this step.
   String get characterPose => switch (this) {
     welcome || openJob || spinNow => 'welcome',
-    requestInterview || approveSchedule || viewDetails || gotIt => 'like',
+    requestInterview || openChatInvite || approveSchedule || viewDetails || gotIt => 'like',
     waiting || interviewDone => 'waiting',
     openInvite || openNotification => 'notification',
     viewInterview || viewOffer || acceptOffer || purchase => 'explain',
@@ -216,13 +238,16 @@ class Walkthrough {
   /// (Next / Back / close to skip) instead of tapping the screen.
   static bool get v2 => version >= 2;
 
-  /// Version 3: glass tooltip (v4 keeps it too).
+  /// Version 3: glass tooltip (v4 and v5 keep it too).
   static bool get v3 => version >= 3;
 
   /// Version 4: copy of v3 plus a guide character in the tooltip.
   static bool get v4 => version == 4;
 
-  /// Which tutorial runs: 1, 2, 3 or 4.
+  /// Version 5: copy of v3 (glass tooltip, no character) to design on.
+  static bool get v5 => version == 5;
+
+  /// Which tutorial runs: 1–5.
   static int version = 1;
 
   /// Which tutorial link is running (1 = v1, 2 = v2), for the States switcher.
@@ -319,7 +344,20 @@ class Walkthrough {
       });
       return;
     }
-    final next = WalkStep.values[done.index + 1];
+    var next = WalkStep.values[done.index + 1];
+    // v5: the invitation arrives in the chat; its card opens the schedule sheet
+    // directly (no waiting, push, Notifications or Confirm Interview). Other
+    // versions skip the chat.
+    if (next == WalkStep.openChatInvite && !v5) next = WalkStep.waiting;
+    if (done == WalkStep.openChatInvite) next = WalkStep.approveSchedule;
+    // v5: "Interview completed!" is merged into the schedule tooltip.
+    if (next == WalkStep.interviewDone && v5) next = WalkStep.openNotification;
+    // v5: View Offer opens Offer Details directly (no View Details step).
+    if (done == WalkStep.viewOffer && v5) next = WalkStep.acceptOffer;
+    // v5: Accept Offer goes straight to the contract (no Submit Info).
+    if (done == WalkStep.acceptOffer && v5) next = WalkStep.signContract;
+    // v5: Go to PowerShop opens the gift card directly (no "pick a gift card").
+    if (done == WalkStep.goToPowerShop && v5) next = WalkStep.purchase;
     step.value = next;
     if (next.isPush) {
       _player.play(AssetSource('sounds/notification.wav'));
@@ -356,6 +394,7 @@ class Walkthrough {
     final popupOpen = navObserver.hasPopup;
     final needsPopup = const {
       WalkStep.approveSchedule,
+      WalkStep.openChatInvite,
       WalkStep.spinNow,
       WalkStep.goToPowerShop,
       WalkStep.purchase,
@@ -370,13 +409,18 @@ class Walkthrough {
     for (var i = 0; i < settings.length; i++) {
       final last = i == settings.length - 1;
       var args = settings[i].arguments;
-      // Only the top page may open its popup again.
-      if (!last && args is JobDetailsArgs && args.showReward) {
-        args = JobDetailsArgs(args.variant, jobTitle: args.jobTitle);
-      }
-      // Interview invitation sheet open at this step: reopen it.
-      if (last && args is JobDetailsArgs && snap.step == WalkStep.approveSchedule) {
-        args = JobDetailsArgs(args.variant, jobTitle: args.jobTitle, showInviteSheet: true);
+      // A page's popups (invitation sheet, chat, reward) open again only on the
+      // top page and only when this step shows them. Page args remember the
+      // flags they were opened with (also from an earlier Back), so reset them.
+      if (args is JobDetailsArgs) {
+        args = JobDetailsArgs(
+          args.variant,
+          jobTitle: args.jobTitle,
+          showToast: args.showToast,
+          showReward: last && args.showReward,
+          showInviteSheet: last && snap.step == WalkStep.approveSchedule,
+          showChatSheet: last && snap.step == WalkStep.openChatInvite,
+        );
       }
       if (last && settings[i].name == AppRoutes.powerShop) {
         if (snap.step == WalkStep.purchase) args = PowerShopScreen.productArg;

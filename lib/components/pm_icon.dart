@@ -93,6 +93,11 @@ class PmIcons {
   static const tickCircleWhite = '$_base/tick_circle_white.svg';
   static const closeWhite = '$_base/close_white.svg';
   static const close = '$_base/close.svg'; // grey800
+
+  // Interview chat (iconsax send-2, paperclip-2).
+  static const send2 = '$_base/send_2.svg'; // 24, grey500
+  static const paperclip2 = '$_base/paperclip_2.svg'; // 24, grey400
+  static const building03 = '$_base/building_03.svg'; // 20, grey700 (DS building)
   static const searchNormal = '$_base/search_normal.svg'; // 20, grey500
   static const arrowLeft = '$_base/arrow_left.svg'; // 20, grey800
   static const check30 = '$_base/check_30.svg'; // 30, white

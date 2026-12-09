@@ -11,9 +11,9 @@ import 'walkthrough/walkthrough_overlay.dart';
 
 void main() {
   // Opening the prototype starts the guided tutorial: v2 by default, or the
-  // version in the link, e.g. ?v=4 (v1–v4).
+  // version in the link, e.g. ?v=4 (v1–v5).
   final v = int.tryParse(Uri.base.queryParameters['v'] ?? '');
-  Walkthrough.armOnLaunch(version: v != null && v >= 1 && v <= 4 ? v : 2);
+  Walkthrough.armOnLaunch(version: v != null && v >= 1 && v <= 5 ? v : 2);
   // Prototype only: the address bar shows the running version (?v=1…4).
   setVersionInUrl(Walkthrough.version);
   Walkthrough.running.addListener(() {
