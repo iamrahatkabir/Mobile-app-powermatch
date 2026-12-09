@@ -48,10 +48,11 @@
 
 ## Preview
 - Live: `flutter run` on Android emulator or USB phone → hot reload with `r`, hot restart `R`.
-- Localhost: `flutter run -d web-server --web-port 3000 --release` → open http://localhost:3000 in normal Chrome; restart it (stop + rerun) then refresh to see edits. Debug mode can hang on Flutter's loading screen (don't use `-d chrome`: closing its window stops the app) (approximate, not exact Android).
+- Localhost: `flutter run -d web-server --web-port 3001 --release` → open http://localhost:3001 (3000 is used by the Design Lab) in normal Chrome; restart it (stop + rerun) then refresh to see edits. Debug mode can hang on Flutter's loading screen (don't use `-d chrome`: closing its window stops the app) (approximate, not exact Android).
 
 ## Stakeholder prototype (web)
 - Public link: https://powermatch-prototype-mu.vercel.app (Vercel project `powermatch-prototype`).
+- Tutorial version links: add `?v=1`…`?v=4` (no param = v2), e.g. https://powermatch-prototype-mu.vercel.app/?v=4; the address bar updates when switching versions in the States panel (`lib/prototype/version_url/`)
 - **Auto-deploy: push to `main` → Vercel builds Flutter itself (`vercel.json` + `scripts/vercel-install.sh`, Flutter 3.50.2 pinned) → same link updates in ~3–5 min.** Only `main` branch is used.
 - If Flutter version changes locally, update `FLUTTER_VERSION` in `scripts/vercel-install.sh` too.
 - Backup manual deploy: `./scripts/deploy.sh`.

@@ -260,10 +260,10 @@ class Walkthrough {
   }
 
   /// App launch: Splash → Login, and Sign In starts the v2 tutorial.
-  static void armOnLaunch() {
+  static void armOnLaunch({int version = 2}) {
     armed = true;
-    version = 2;
-    running.value = 2;
+    Walkthrough.version = version;
+    running.value = version;
   }
 
   /// After Sign In: sample Jobs for You, straight to the first step (no welcome card).
