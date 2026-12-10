@@ -96,8 +96,11 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
       _requested = value;
       _toast = value;
     });
-    // Tutorial v5: the request is sent as a chat message.
-    if (value && Walkthrough.step.value == WalkStep.openChatInvite) _showChat();
+    // The request is sent as a chat message (app + tutorial v5; v2–v4 tutorials use
+    // the notification flow instead).
+    if (value && (!Walkthrough.isActive || Walkthrough.step.value == WalkStep.openChatInvite)) {
+      _showChat();
+    }
   }
 
   void _showChat() =>

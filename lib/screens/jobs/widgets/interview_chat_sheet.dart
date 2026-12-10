@@ -16,7 +16,8 @@ import '../job_details_screen.dart';
 /// applicant's request message, sent automatically (slides up, chat sound). The company then types and sends an interview
 /// invitation card; tapping it opens Job details (Interview) with the
 /// "Ready for Your Invitation?" sheet already open. Reply field is for
-/// show only.
+/// show only. Outside the tutorial the company doesn't reply: after the request a
+/// divider says the applicant will be notified once the company invites them.
 class InterviewChatSheet extends StatefulWidget {
   const InterviewChatSheet({super.key, required this.jobTitle});
 
@@ -61,6 +62,30 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
   /// The message has been sent (bubble in the chat).
   var _sent = false;
 
+  /// "You'll be notified…" divider shown under the request.
+  var _notice = false;
+
+  /// Only the guided tutorial gets an instant company reply.
+  final _companyReplies = Walkthrough.isActive;
+
+  /// Tutorial: the chat scrolls up when the invitation arrives, so its tooltip
+  /// fits below the card without covering anything.
+  final _scroll = ScrollController();
+
+  /// Room under the invitation card for its tooltip (tutorial only).
+  static const _tipRoom = 200.0;
+
+  void _scrollToEnd() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -71,10 +96,18 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
     // sound) → the company types → invitation arrives.
     _timers
       ..add(Timer(const Duration(milliseconds: 650), _send))
+      ..add(
+        Timer(const Duration(milliseconds: 1400), () {
+          if (mounted) setState(() => _notice = true);
+        }),
+      );
+    if (!_companyReplies) return;
+    _timers
       ..add(Timer(const Duration(milliseconds: 1800), () => _set(_Reply.typing)))
       ..add(
         Timer(const Duration(milliseconds: 3600), () {
           _set(_Reply.sent);
+          _scrollToEnd();
           // Interview invitation received.
           if (mounted) _player.play(AssetSource('sounds/live_chat.mp3'));
         }),
@@ -97,6 +130,7 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
       t.cancel();
     }
     _player.dispose();
+    _scroll.dispose();
     Walkthrough.step.removeListener(_onWalkStep);
     super.dispose();
   }
@@ -129,7 +163,8 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
           const Divider(height: 1, thickness: 1, color: AppColors.grey200),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+              controller: _scroll,
+              padding: EdgeInsets.fromLTRB(16, 20, 16, _reply == _Reply.sent ? _tipRoom : 16),
               children: [
                 const _EventDivider(label: 'Interview requested', time: 'Today 9:42 AM'),
                 const SizedBox(height: 16),
@@ -139,6 +174,14 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
                   _SlideUp(
                     child: _MyMessage(text: _message, time: 'Just now'),
                   ),
+                if (_notice) ...[
+                  const SizedBox(height: 20),
+                  const _SlideUp(
+                    child: _NoticeDivider(
+                      text: 'You’ll be notified once the company invites you to an interview',
+                    ),
+                  ),
+                ],
                 if (_reply == _Reply.typing) ...[
                   const SizedBox(height: 16),
                   const _SlideUp(child: _CompanyRow(child: _TypingBubble())),
@@ -257,6 +300,35 @@ class _EventDivider extends StatelessWidget {
               ],
             ),
             style: style,
+          ),
+        ),
+        line,
+      ],
+    );
+  }
+}
+
+/// ——— You'll be notified once … ——— (text wraps, centred between the lines).
+class _NoticeDivider extends StatelessWidget {
+  const _NoticeDivider({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    const line = Expanded(child: Divider(height: 1, thickness: 1, color: AppColors.grey200));
+    return Row(
+      children: [
+        line,
+        Flexible(
+          flex: 4,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey600),
+            ),
           ),
         ),
         line,
