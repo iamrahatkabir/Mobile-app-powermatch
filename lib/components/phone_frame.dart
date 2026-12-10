@@ -23,26 +23,31 @@ class PhoneFrame extends StatelessWidget {
 
     return ColoredBox(
       color: theme.colorScheme.muted,
+      // Short windows (laptops): shrink the whole phone. FittedBox lays it out at full
+      // size first, so the app is never squeezed or cropped (looked "zoomed in").
       child: Center(
-        child: Transform.scale(
-          scale: scale,
-          child: Container(
-            width: _phoneSize.width + _bezel * 2,
-            height: _phoneSize.height + _bezel * 2,
-            padding: const EdgeInsets.all(_bezel),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.foreground,
-              borderRadius: BorderRadius.circular(48),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(38),
-              child: MediaQuery(
-                data: media.copyWith(
-                  size: _phoneSize,
-                  padding: const EdgeInsets.only(top: 24),
-                  viewPadding: const EdgeInsets.only(top: 24),
+        child: SizedBox(
+          width: (_phoneSize.width + _bezel * 2) * scale,
+          height: (_phoneSize.height + _bezel * 2) * scale,
+          child: FittedBox(
+            child: Container(
+              width: _phoneSize.width + _bezel * 2,
+              height: _phoneSize.height + _bezel * 2,
+              padding: const EdgeInsets.all(_bezel),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.foreground,
+                borderRadius: BorderRadius.circular(48),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(38),
+                child: MediaQuery(
+                  data: media.copyWith(
+                    size: _phoneSize,
+                    padding: const EdgeInsets.only(top: 24),
+                    viewPadding: const EdgeInsets.only(top: 24),
+                  ),
+                  child: child,
                 ),
-                child: child,
               ),
             ),
           ),
