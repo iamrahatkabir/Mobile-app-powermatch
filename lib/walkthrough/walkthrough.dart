@@ -139,6 +139,8 @@ enum WalkStep {
 
   /// v5 tooltip text where it differs (steps merged in v5).
   String? get _v5Hint => switch (this) {
+    // Sample-data note merged into the first tooltip.
+    openJob => 'This guided tutorial uses sample jobs. This one fits your skills: a 96% match.',
     // "Pick a gift card" (PowerShop) is merged in here.
     purchase =>
       'Swap your PowerPoints for gift cards in the PowerShop. Each one shows its cost '

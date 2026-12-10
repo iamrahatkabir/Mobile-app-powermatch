@@ -493,7 +493,7 @@ class _HintCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // First hint only: make clear none of this is real.
-                if (step == WalkStep.openJob && !Walkthrough.v5) ...[
+                if (step == WalkStep.openJob) ...[
                   Text(
                     'This is a guided tutorial with sample data, not real jobs.',
                     style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey600),
@@ -931,7 +931,7 @@ class _PatrickSays extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // First step only: make clear none of this is real.
-                      if (step == WalkStep.openJob && !Walkthrough.v5) ...[
+                      if (step == WalkStep.openJob) ...[
                         Text(
                           'This is a guided tutorial with sample data, not real jobs.',
                           style: AppTextStyles.bodySmallMedium.copyWith(color: AppColors.grey700),
