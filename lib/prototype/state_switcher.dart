@@ -131,6 +131,20 @@ class _Panel extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // The approved guided tutorial (v5): default on launch.
+                  _Section(
+                    title: 'Final version',
+                    child: ValueListenableBuilder<int?>(
+                      valueListenable: Walkthrough.running,
+                      builder: (context, running, _) => _SwitchButton(
+                        label: 'Applicant first login · v5',
+                        selected: running == 5,
+                        onPressed: () => Walkthrough.arm(version: 5),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  // Earlier tutorial versions (v1–v4), kept for reference.
                   // One link for the whole guided tutorial (first login → all set).
                   // The running one is filled (v2: copy of v1 to design on).
                   _Section(
@@ -161,12 +175,6 @@ class _Panel extends StatelessWidget {
                             label: 'Applicant first login · v4',
                             selected: running == 4,
                             onPressed: () => Walkthrough.arm(version: 4),
-                          ),
-                          // v5: copy of v3 to design on.
-                          _SwitchButton(
-                            label: 'Applicant first login · v5',
-                            selected: running == 5,
-                            onPressed: () => Walkthrough.arm(version: 5),
                           ),
                         ],
                       ),
@@ -279,7 +287,7 @@ class _SwitchButton extends StatelessWidget {
   }
 }
 
-/// Collapsible group in the switcher. Only Walkthrough starts open; the open
+/// Collapsible group in the switcher. Only Final version starts open; the open
 /// state is kept while the panel is hidden and shown again.
 class _Section extends StatefulWidget {
   const _Section({required this.title, required this.child});
@@ -287,7 +295,7 @@ class _Section extends StatefulWidget {
   final String title;
   final Widget child;
 
-  static final _open = <String>{'Walkthrough'};
+  static final _open = <String>{'Final version'};
 
   @override
   State<_Section> createState() => _SectionState();

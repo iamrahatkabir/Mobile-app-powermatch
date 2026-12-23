@@ -288,8 +288,8 @@ class Walkthrough {
     );
   }
 
-  /// App launch: Splash → Login, and Sign In starts the v2 tutorial.
-  static void armOnLaunch({int version = 2}) {
+  /// App launch: Splash → Login, and Sign In starts the tutorial (v5 = final version).
+  static void armOnLaunch({int version = 5}) {
     armed = true;
     Walkthrough.version = version;
     running.value = version;

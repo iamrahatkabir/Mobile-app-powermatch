@@ -32,9 +32,10 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 25 | 2026-12-09 | Hourly rate / salary is **290 DKK everywhere** (job cards, job details, offer, contract). Keep pay high in mock data to encourage applicants. |
 | 26 | 2026-12-09 | Guided tutorial (v1 + v2): on popups with details (Ready for your invitation, Purchase confirmed, Spin, You won) the tooltip sits **above the popup**, never over it. |
 | 27 | 2026-12-09 | Guided tutorial v1 uses the **same copy as v2** (describe the screen, not "tap this") and has the same **X to skip** (→ Home Applicant · No job). |
-| 28 | 2026-12-09 | States switcher groups are collapsible; only **Walkthrough** is open by default. |
-| 29 | 2026-12-09 | Opening the app (and the public link) lands on the **v2 guided tutorial** by default: Splash → Login → Sign In starts v2. |
+| 28 | 2026-12-09 | States switcher groups are collapsible; only **Final version** is open by default (was Walkthrough; changed by #34). |
+| 29 | 2026-12-09 | Opening the app (and the public link) lands on the **v5 guided tutorial** by default: Splash → Login → Sign In starts v5 (was v2; changed by #34). |
 | 30 | 2026-12-09 | Tutorial **v3** = copy of v2 for new design work. v3-only changes go behind `Walkthrough.v3`; v1/v2 stay as they are. |
 | 31 | 2026-12-09 | No sound at the end of the guided tutorial (no applause / celebration sounds). |
 | 32 | 2026-12-09 | Tutorial **v4** = guide character **Patrick** (construction worker) outside the tooltip: big upper body peeking in from the left above his glass speech bubble, with his own first-person lines (`WalkStep.patrickSays`, not the v2/v3 copy); pose changes per step (`WalkStep.characterPose`). Character art: originals in `assets/images/character/`, app copies (480px) in `assets/images/character/app/`. |
 | 33 | 2026-12-09 | Guided tutorial (v2–v5): only **Next, Back and X** are clickable; the highlighted target is not tappable. No blinking/pulsing highlight on targets. |
+| 34 | 2026-12-23 | Tutorial **v5 is the final version**: own States category "Final version" (open) and the default on launch. v1–v4 stay in "Walkthrough" (collapsed); don't delete them. |

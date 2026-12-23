@@ -13,8 +13,8 @@ void main() {
   // Opening the prototype starts the guided tutorial: v2 by default, or the
   // version in the link, e.g. ?v=4 (v1–v5).
   final v = int.tryParse(Uri.base.queryParameters['v'] ?? '');
-  Walkthrough.armOnLaunch(version: v != null && v >= 1 && v <= 5 ? v : 2);
-  // Prototype only: the address bar shows the running version (?v=1…4).
+  Walkthrough.armOnLaunch(version: v != null && v >= 1 && v <= 5 ? v : 5);
+  // Prototype only: the address bar shows the running version (?v=1…5).
   setVersionInUrl(Walkthrough.version);
   Walkthrough.running.addListener(() {
     final running = Walkthrough.running.value;

@@ -24,7 +24,7 @@
 ## Prototype states
 - `lib/prototype/` = prototype-only tools (States switcher). Not part of the real app; devs remove the `StateSwitcher` wrapper in `main.dart`.
 - New design state: add a value to that screen's state enum in `prototype_states.dart` (e.g. `UserState`, `JobsState`), then `switch` on its notifier in the screen; new screen with states → new enum + `_StateGroup` in the switcher.
-- Switcher "Walkthrough" group: one link runs the guided tutorial (`lib/walkthrough/`; screens wrap the button to tap in `WalkTarget(step: WalkStep.x)`; new tutorial step → add to `WalkStep`). Jumping via "Screens" stops the tutorial.
+- Switcher "Final version" group = tutorial v5 (default, open); "Walkthrough" group = v1–v4 (collapsed). One link runs the guided tutorial (`lib/walkthrough/`; screens wrap the button to tap in `WalkTarget(step: WalkStep.x)`; new tutorial step → add to `WalkStep`). Jumping via "Screens" stops the tutorial.
 - Switcher "Screens" group jumps to screens (`ScreenJump`). Per-screen state groups: Home user (`UserState`), Jobs (`JobsState`), Offer details (`OfferState`). App flow: Splash → Login → Home; bottom bar Home ↔ Jobs; Jobs no-badge card → Job details (Request interview) → Request Interview / Undo Interview Request → badge on card; Notifications View Offer → Job details (Offer) → Offer steps 1–4 → Job details (Offer Accepted) + reward popup → PowerShop (`lib/app_routes.dart`).
 
 ## Figma
@@ -52,7 +52,7 @@
 
 ## Stakeholder prototype (web)
 - Public link: https://powermatch-prototype-mu.vercel.app (Vercel project `powermatch-prototype`).
-- Tutorial version links: add `?v=1`…`?v=5` (no param = v2), e.g. https://powermatch-prototype-mu.vercel.app/?v=4; the address bar updates when switching versions in the States panel (`lib/prototype/version_url/`)
+- Tutorial version links: add `?v=1`…`?v=5` (no param = v5, the final version), e.g. https://powermatch-prototype-mu.vercel.app/?v=4; the address bar updates when switching versions in the States panel (`lib/prototype/version_url/`)
 - **Auto-deploy: push to `main` → Vercel builds Flutter itself (`vercel.json` + `scripts/vercel-install.sh`, Flutter 3.50.2 pinned) → same link updates in ~3–5 min.** Only `main` branch is used.
 - If Flutter version changes locally, update `FLUTTER_VERSION` in `scripts/vercel-install.sh` too.
 - Backup manual deploy: `./scripts/deploy.sh`.
