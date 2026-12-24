@@ -9,7 +9,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../walkthrough/walkthrough.dart';
 import 'home_applicant.dart';
-import 'widgets/benefits_section.dart';
+import 'widgets/applicant_widgets.dart';
 import 'widgets/home_header.dart';
 import 'widgets/powershop_banner.dart';
 import 'widgets/promo_banners.dart';
@@ -113,10 +113,8 @@ class _HomeCandidateWithJobState extends State<_HomeCandidateWithJob> {
                             ),
                           ),
                           const SizedBox(height: 20),
-                          const BenefitsSection(
-                            tierName: HomeMock.nextTier,
-                            benefits: HomeMock.benefits,
-                          ),
+                          // Same benefits as Home — Applicant (cards do nothing here yet).
+                          const UnlockSection(),
                           const SizedBox(height: 20),
                           // Spin wheel, Refer a friend, PowerShop — left-right scroll.
                           PromoBannerRow(
