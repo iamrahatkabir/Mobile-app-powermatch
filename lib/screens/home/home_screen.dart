@@ -35,6 +35,7 @@ class HomeScreen extends StatelessWidget {
       builder: (context, state, _) => switch (state) {
         UserState.candidateWithJob => _HomeCandidateWithJob(openSpin: openSpin),
         UserState.applicantNoJob => const HomeApplicant(),
+        UserState.applicantAfterTutorial => const HomeApplicant(afterTutorial: true),
       },
     );
   }

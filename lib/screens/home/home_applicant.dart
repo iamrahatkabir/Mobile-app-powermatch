@@ -9,6 +9,7 @@ import '../../data/mock/subscription_mock.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import 'widgets/applicant_widgets.dart';
+import 'widgets/finish_profile_card.dart';
 import 'widgets/home_header.dart';
 import 'widgets/powershop_banner.dart';
 import 'widgets/promo_banners.dart';
@@ -16,9 +17,12 @@ import 'widgets/spin_locked_sheet.dart';
 import 'widgets/yellow_background.dart';
 
 /// Home — Applicant, no job (Figma "Home screen - Applicant" 24610:52765).
+/// After the guided tutorial: 1000 coins + "Finish your profile" card (Figma 24858:20804).
 /// Tap on the Spin banner opens the "Spin unlocks" sheet (24561:82924).
 class HomeApplicant extends StatelessWidget {
-  const HomeApplicant({super.key});
+  const HomeApplicant({super.key, this.afterTutorial = false});
+
+  final bool afterTutorial;
 
   static void _exploreJobs() => AppRoutes.openTab(PmNavTab.jobs);
 
@@ -55,10 +59,12 @@ class HomeApplicant extends StatelessWidget {
                 bottom: false,
                 child: Column(
                   children: [
-                    const HomeHeader(
+                    HomeHeader(
                       name: HomeMock.userName,
                       avatar: HomeMock.avatar,
-                      powercoins: ApplicantHomeMock.powercoins,
+                      powercoins: afterTutorial
+                          ? ApplicantHomeMock.powercoinsAfterTutorial
+                          : ApplicantHomeMock.powercoins,
                       hasUnread: HomeMock.hasUnreadNotifications,
                       showCoinArrow: true,
                     ),
@@ -69,6 +75,13 @@ class HomeApplicant extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
+                    if (afterTutorial) ...[
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                        child: FinishProfileCard(),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
                       child: FirstJobCard(onExploreJobs: _exploreJobs),

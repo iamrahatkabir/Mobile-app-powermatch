@@ -12,7 +12,8 @@ import '../walkthrough/walkthrough.dart';
 /// Add a new value here when a new design state arrives from Figma.
 enum UserState {
   candidateWithJob('Candidate · Has job'),
-  applicantNoJob('Applicant · No job');
+  applicantNoJob('Applicant · No job'),
+  applicantAfterTutorial('Applicant · Tutorial done');
 
   const UserState(this.label);
 

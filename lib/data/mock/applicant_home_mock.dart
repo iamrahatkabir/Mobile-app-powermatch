@@ -3,6 +3,9 @@ import '../../components/pm_icon.dart';
 /// Mock data for Home — Applicant, no job (Figma 24610:52765).
 class ApplicantHomeMock {
   static const powercoins = '0';
+
+  /// Earned in the guided tutorial (Figma 24858:20804).
+  static const powercoinsAfterTutorial = '1000';
   static const _dir = 'assets/images/home/applicant';
 
   static const tiers = [

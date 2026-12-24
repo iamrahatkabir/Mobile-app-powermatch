@@ -60,9 +60,9 @@ class AllSetScreen extends StatelessWidget {
                     const Spacer(),
                     PmPillButton(
                       label: 'Continue',
-                      // Back to the real app: Home as an applicant with no job.
+                      // Back to the real app: Home as an applicant who finished the tutorial.
                       onPressed: () {
-                        currentUserState.value = UserState.applicantNoJob;
+                        currentUserState.value = UserState.applicantAfterTutorial;
                         Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.home, (_) => false);
                       },
                     ),
