@@ -49,6 +49,7 @@ Design catalog: removed 2026-12-08. Shared Home parts: `widgets/yellow_backgroun
 | SpinWheelSheet | lib/screens/home/widgets/spin_wheel_sheet.dart | weekly spin popup (Figma 24572:1865): ready → spinning → You won! +50 PP + balance table, sparkles fall top→bottom (`ConfettiBurst`). Mock: `lib/data/mock/spin_mock.dart` |
 | PromoBannerRow / SpinBanner / ReferBanner | lib/screens/home/widgets/promo_banners.dart | 280×130 home banners in a left-right scroll row; `DragScrollBehavior` lets mouse drag scroll on desktop web. Used by both Home states |
 | PhoneFrame | lib/components/phone_frame.dart | web desktop only, 390x844 |
+| DesignLanding (prototype only, web) | lib/prototype/design_landing.dart | landing page: PowerMatch logo + categories with design cards (2 columns, 1 on phones); list in `lib/prototype/design_categories.dart`; skipped when the link has `?v=1…5`; ← in the States panel returns here |
 | StateSwitcher (prototype only) | lib/prototype/state_switcher.dart | floating, drag by title, Hide → edge tab. Groups: Final version (tutorial v5, open, default) + Walkthrough (v1–v4, collapsed) + Screens (jumps incl. Notifications + every Offer step) + Home user + Jobs + Offer details (step 1). Panel scrolls. Lists: `lib/prototype/prototype_states.dart` |
 
 ## Theme / tokens

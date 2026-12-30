@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -6,6 +7,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import '../walkthrough/walkthrough.dart';
+import 'design_categories.dart';
+import 'design_landing.dart';
 import 'prototype_states.dart';
 
 /// PROTOTYPE ONLY — floating panel to switch design states.
@@ -104,6 +107,19 @@ class _Panel extends StatelessWidget {
         children: [
           Row(
             children: [
+              // Back to the landing page (all designs).
+              if (kIsWeb)
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: DesignLanding.show,
+                    child: const Padding(
+                      padding: EdgeInsets.fromLTRB(0, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm),
+                      child: PmIcon(PmIcons.back, size: 16),
+                    ),
+                  ),
+                ),
               Expanded(
                 child: MouseRegion(
                   cursor: SystemMouseCursors.move,
@@ -137,7 +153,7 @@ class _Panel extends StatelessWidget {
                     child: ValueListenableBuilder<int?>(
                       valueListenable: Walkthrough.running,
                       builder: (context, running, _) => _SwitchButton(
-                        label: 'Applicant first login · v5',
+                        label: tutorialLabel(5),
                         selected: running == 5,
                         onPressed: () => Walkthrough.arm(version: 5),
                       ),
@@ -155,24 +171,24 @@ class _Panel extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _SwitchButton(
-                            label: 'Applicant first login',
+                            label: tutorialLabel(1),
                             selected: running == 1,
                             onPressed: Walkthrough.arm,
                           ),
                           _SwitchButton(
-                            label: 'Applicant first login · v2',
+                            label: tutorialLabel(2),
                             selected: running == 2,
                             onPressed: () => Walkthrough.arm(version: 2),
                           ),
                           // v3: copy of v2 to design on.
                           _SwitchButton(
-                            label: 'Applicant first login · v3',
+                            label: tutorialLabel(3),
                             selected: running == 3,
                             onPressed: () => Walkthrough.arm(version: 3),
                           ),
                           // v4: v3 plus a guide character.
                           _SwitchButton(
-                            label: 'Applicant first login · v4',
+                            label: tutorialLabel(4),
                             selected: running == 4,
                             onPressed: () => Walkthrough.arm(version: 4),
                           ),
