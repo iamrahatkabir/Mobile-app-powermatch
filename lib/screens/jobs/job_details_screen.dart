@@ -66,7 +66,7 @@ class JobDetailsArgs {
   /// Request interview only: open the interview chat on arrival (tutorial v5 Back).
   final bool showChatSheet;
 
-  /// Request interview only: which job list card to update (null from the States switcher).
+  /// Request interview only: which job list card to update (null from the landing page).
   final String? jobTitle;
 }
 

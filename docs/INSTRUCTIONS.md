@@ -40,3 +40,4 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 33 | 2026-12-09 | Guided tutorial (v2–v5): only **Next, Back and X** are clickable; the highlighted target is not tappable. No blinking/pulsing highlight on targets. |
 | 34 | 2026-12-23 | Tutorial **v5 is the final version**: own States category "Final version" (open) and the default on launch. v1–v4 stay in "Walkthrough" (collapsed); don't delete them. |
 | 35 | 2026-12-30 | localhost:3001 opens on a **landing page with all designs by category** (like the web Design Lab): Final version, Walkthrough, Screens, Home user, Jobs, Offer details; click a card to open the design. |
+| 36 | 2026-12-30 | **No states shown anywhere.** Only categories → designs; a design with several versions shows Version A, Version B… to switch between, a design with one shows no switcher. Replaces the States panel (#12, #28, #34 panel parts). |

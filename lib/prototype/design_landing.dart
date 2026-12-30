@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
+import '../app_routes.dart';
 import '../components/pm_icon.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import 'design_categories.dart';
-import 'prototype_states.dart';
 import 'version_url/version_url.dart';
 
-/// PROTOTYPE ONLY — landing page of the web prototype: all designs by category
+/// PROTOTYPE ONLY — landing page of the prototype: all designs by category
 /// (same look as the web Design Lab). A card opens its design; the back arrow in
-/// the States panel returns here.
+/// the version panel returns here.
 /// Developers: remove this wrapper in main.dart for the real app.
 class DesignLanding extends StatelessWidget {
   const DesignLanding({super.key, required this.child});
@@ -23,7 +23,8 @@ class DesignLanding extends StatelessWidget {
 
   /// Back to the landing page. Also ends the tutorial and closes open sheets.
   static void show() {
-    ScreenJump.loginEmpty.go();
+    openRoute(AppRoutes.login);
+    currentDesign.value = null;
     clearVersionInUrl();
     visible.value = true;
   }
@@ -145,7 +146,7 @@ class _CategorySection extends StatelessWidget {
 class _DesignCard extends StatefulWidget {
   const _DesignCard({required this.design});
 
-  final DesignLink design;
+  final Design design;
 
   @override
   State<_DesignCard> createState() => _DesignCardState();
@@ -155,7 +156,7 @@ class _DesignCardState extends State<_DesignCard> {
   var _hovered = false;
 
   void _open() {
-    widget.design.open();
+    widget.design.openVersion(0);
     DesignLanding.visible.value = false;
   }
 
@@ -180,7 +181,7 @@ class _DesignCardState extends State<_DesignCard> {
               children: [
                 Expanded(
                   child: Text(
-                    widget.design.label,
+                    widget.design.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.textMdSemibold.copyWith(color: AppColors.grey900),

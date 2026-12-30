@@ -22,11 +22,11 @@
 - Screens: follow user's Figma screenshots exactly; DS only fills gaps (icons/assets/tokens).
 
 ## Prototype states
-- `lib/prototype/` = prototype-only tools (States switcher). Not part of the real app; devs remove the `StateSwitcher` wrapper in `main.dart`.
-- New design state: add a value to that screen's state enum in `prototype_states.dart` (e.g. `UserState`, `JobsState`), then `switch` on its notifier in the screen; new screen with states → new enum + `_StateGroup` in the switcher.
-- **Landing page** (web, `lib/prototype/design_landing.dart`): opens first; all designs by category (Final version, Walkthrough, Screens, Home user, Jobs, Offer details), same look as the web Design Lab. Card → opens the design; ← in the States panel → back. List: `design_categories.dart` (new screens/states appear by themselves). Devs also remove the `DesignLanding` wrapper in `main.dart`.
-- Switcher "Final version" group = tutorial v5 (default, open); "Walkthrough" group = v1–v4 (collapsed). One link runs the guided tutorial (`lib/walkthrough/`; screens wrap the button to tap in `WalkTarget(step: WalkStep.x)`; new tutorial step → add to `WalkStep`). Jumping via "Screens" stops the tutorial.
-- Switcher "Screens" group jumps to screens (`ScreenJump`). Per-screen state groups: Home user (`UserState`), Jobs (`JobsState`), Offer details (`OfferState`). App flow: Splash → Login → Home; bottom bar Home ↔ Jobs; Jobs no-badge card → Job details (Request interview) → Request Interview / Undo Interview Request → badge on card; Notifications View Offer → Job details (Offer) → Offer steps 1–4 → Job details (Offer Accepted) + reward popup → PowerShop (`lib/app_routes.dart`).
+- `lib/prototype/` = prototype-only tools (landing page + version panel). Not part of the real app; devs remove the `DesignLanding` and `VersionPanel` wrappers in `main.dart`.
+- **No "states" in the UI, only versions (Version A, B, C…).** Structure: category → design → versions, all in `design_categories.dart`. New screen → add a `Design`; new version of a screen → add a `DesignVersion` (for Home/Jobs/Offer step 1: add an enum value in `prototype_states.dart` and `switch` on its notifier in the screen; it is lettered by itself).
+- **Landing page** (`design_landing.dart`): opens first; designs by category (Final version, Walkthrough, Screens, Home user, Jobs, Offer details), same look as the web Design Lab. Card → opens version A. Inside, the floating version panel (`version_panel.dart`) shows ← (all designs), the name, and the versions only when there are several.
+- Final version = tutorial v5. Walkthrough = v1–v4 as Versions A–D. Guided tutorial code: `lib/walkthrough/`; screens wrap the button to tap in `WalkTarget(step: WalkStep.x)`; new tutorial step → add to `WalkStep`. Opening another design stops the tutorial.
+- App flow: Splash → Login → Home; bottom bar Home ↔ Jobs; Jobs no-badge card → Job details (Request interview) → Request Interview / Undo Interview Request → badge on card; Notifications View Offer → Job details (Offer) → Offer steps 1–4 → Job details (Offer Accepted) + reward popup → PowerShop (`lib/app_routes.dart`).
 
 ## Figma
 - Mobile file key `EISqWoTWjoHId1yR1AstaD`. Use figma-design-to-code skill → get_design_context. Download assets into `assets/` (never Figma URLs). Skip the iOS status bar/home indicator in designs (device draws its own).
@@ -53,7 +53,7 @@
 
 ## Stakeholder prototype (web)
 - Public link: https://powermatch-prototype-mu.vercel.app (Vercel project `powermatch-prototype`).
-- Tutorial version links: add `?v=1`…`?v=5` (no param = landing page with all designs), e.g. https://powermatch-prototype-mu.vercel.app/?v=4; the address bar updates when switching versions in the States panel (`lib/prototype/version_url/`)
+- Tutorial version links: add `?v=1`…`?v=5` (no param = landing page with all designs), e.g. https://powermatch-prototype-mu.vercel.app/?v=4; the address bar updates when opening a tutorial version (`lib/prototype/version_url/`)
 - **Auto-deploy: push to `main` → Vercel builds Flutter itself (`vercel.json` + `scripts/vercel-install.sh`, Flutter 3.50.2 pinned) → same link updates in ~3–5 min.** Only `main` branch is used.
 - If Flutter version changes locally, update `FLUTTER_VERSION` in `scripts/vercel-install.sh` too.
 - Backup manual deploy: `./scripts/deploy.sh`.

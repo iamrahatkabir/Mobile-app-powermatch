@@ -254,7 +254,7 @@ class Walkthrough {
   /// Which tutorial runs: 1–5.
   static int version = 1;
 
-  /// Which tutorial link is running (1 = v1, 2 = v2), for the States switcher.
+  /// Which tutorial link is running (1 = v1, 2 = v2), for the link (?v=).
   static final running = ValueNotifier<int?>(null);
 
   /// Tracks open pages so v2 "Back" can rebuild an earlier step's screens.
@@ -305,7 +305,7 @@ class Walkthrough {
     step.value = WalkStep.openJob;
   }
 
-  /// Leaves tutorial mode (e.g. the States switcher jumped elsewhere).
+  /// Leaves tutorial mode (e.g. another design was opened).
   static void stop() {
     _timer?.cancel();
     armed = false;

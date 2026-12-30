@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import 'components/phone_frame.dart';
+import 'prototype/design_categories.dart';
 import 'prototype/design_landing.dart';
-import 'prototype/state_switcher.dart';
+import 'prototype/version_panel.dart';
 import 'prototype/version_url/version_url.dart';
 import 'app_routes.dart';
 import 'theme/app_theme.dart';
@@ -12,14 +12,14 @@ import 'walkthrough/walkthrough.dart';
 import 'walkthrough/walkthrough_overlay.dart';
 
 void main() {
-  // Prototype only. Web opens on the landing page (all designs by category); a link
+  // Prototype only. Opens on the landing page (all designs by category); a link
   // with a version, e.g. ?v=4 (v1–v5), goes straight to that guided tutorial.
   final v = int.tryParse(Uri.base.queryParameters['v'] ?? '');
-  final linked = v != null && v >= 1 && v <= 5;
-  if (kIsWeb && !linked) {
-    DesignLanding.visible.value = true;
+  if (v != null && v >= 1 && v <= 5) {
+    currentDesign.value = v == 5 ? (finalTutorial, 0) : (earlierTutorials, v - 1);
+    Walkthrough.armOnLaunch(version: v);
   } else {
-    Walkthrough.armOnLaunch(version: linked ? v : 5);
+    DesignLanding.visible.value = true;
   }
   // The address bar shows the running version (?v=1…5).
   Walkthrough.running.addListener(() {
@@ -44,7 +44,7 @@ class PowerMatchApp extends StatelessWidget {
       initialRoute: AppRoutes.splash,
       onGenerateRoute: AppRoutes.onGenerateRoute,
       builder: (context, child) => DesignLanding(
-        child: StateSwitcher(
+        child: VersionPanel(
           child: PhoneFrame(child: WalkthroughOverlay(child: child!)),
         ),
       ),
