@@ -11,6 +11,7 @@ import '../../components/pm_pill_button.dart';
 import '../../data/mock/job_details_mock.dart';
 import '../../data/mock/jobs_mock.dart';
 import '../../data/mock/offer_mock.dart';
+import '../../prototype/prototype_states.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
@@ -20,6 +21,7 @@ import 'widgets/job_card.dart';
 import 'widgets/job_details_widgets.dart';
 import 'widgets/interview_chat_sheet.dart';
 import 'widgets/interview_invite_sheet.dart';
+import 'widgets/request_interview_widgets.dart';
 import 'widgets/reward_popup.dart';
 import 'widgets/view_schedule_sheet.dart';
 
@@ -49,6 +51,7 @@ class JobDetailsArgs {
     this.showInviteSheet = false,
     this.showChatSheet = false,
     this.jobTitle,
+    this.job,
   });
 
   final JobDetailsVariant variant;
@@ -68,6 +71,9 @@ class JobDetailsArgs {
 
   /// Request interview only: which job list card to update (null from the landing page).
   final String? jobTitle;
+
+  /// The tapped job: its title and match show at the top (null → sample job).
+  final JobMatch? job;
 }
 
 /// Job details. Opens from a job card (Interview) or the job-offer notification (Offer).
@@ -196,6 +202,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _Hero(
+                          job: widget.args.job,
                           badge: switch (_variant) {
                             JobDetailsVariant.interview => const PmBadge(
                               label: 'Interview',
@@ -348,7 +355,10 @@ class _TopBar extends StatelessWidget {
 
 /// Yellow curved background, job title, City/Salary card and match score.
 class _Hero extends StatelessWidget {
-  const _Hero({required this.badge});
+  const _Hero({required this.badge, this.job});
+
+  /// Null → sample job.
+  final JobMatch? job;
 
   /// Null → no badge (job not marked yet).
   final Widget? badge;
@@ -398,7 +408,7 @@ class _Hero extends StatelessWidget {
                         radius: 16,
                       ),
                       const SizedBox(height: 12),
-                      Text(JobDetailsMock.title, style: AppTextStyles.headingH5),
+                      Text(job?.title ?? JobDetailsMock.title, style: AppTextStyles.headingH5),
                       if (badge != null) ...[const SizedBox(height: 4), badge!],
                     ],
                   ),
@@ -412,7 +422,7 @@ class _Hero extends StatelessWidget {
             child: _MatchScore(
               percent: Walkthrough.isActive
                   ? JobsMock.tutorialJob.matchPercent
-                  : JobDetailsMock.matchPercent,
+                  : job?.matchPercent ?? JobDetailsMock.matchPercent,
             ),
           ),
         ],
@@ -688,6 +698,10 @@ class _RequestInterviewBar extends StatelessWidget {
             onPressed: onToggle,
           ),
         ),
+        if (newUserPush && !requested) ...[
+          const SizedBox(height: AppSpacing.sm),
+          const RequestNote(),
+        ],
       ],
     );
   }

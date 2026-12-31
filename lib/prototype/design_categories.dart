@@ -55,8 +55,10 @@ void openRoute(
   UserState user = UserState.candidateWithJob,
   JobsState jobs = JobsState.matches,
   OfferState offer = OfferState.canAccept,
+  NewUserVersion? newUser,
 }) {
   Walkthrough.stop();
+  newUserVersion = newUser;
   JobsMock.interviewRequested.value = {};
   currentUserState.value = user;
   currentJobsState.value = jobs;
@@ -68,8 +70,12 @@ DesignVersion _version(String description, String route, [Object? argument]) =>
     DesignVersion(description, () => openRoute(route, argument: argument));
 
 DesignVersion _tutorial(int version, String description) =>
-    DesignVersion(description, () => Walkthrough.arm(version: version));
+    DesignVersion(description, () {
+      newUserVersion = null;
+      Walkthrough.arm(version: version);
+    });
 
+/// Tutorials are not on the landing page anymore; they open only from a ?v=1…5 link.
 /// Tutorial v5.
 final finalTutorial = Design('Applicant first login', [_tutorial(5, '')]);
 
@@ -81,9 +87,24 @@ final earlierTutorials = Design('Applicant first login', [
   _tutorial(4, 'Guide Patrick'),
 ]);
 
+/// First login without a tutorial: Login → Jobs for You → Job details → chat.
+final newUserShowInterest = Design('Show interest in a job', [
+  _newUser(NewUserVersion.list, 'Job list'),
+  _newUser(NewUserVersion.push, 'Best match + next jobs'),
+]);
+
+DesignVersion _newUser(NewUserVersion version, String description) => DesignVersion(
+  description,
+  () => openRoute(
+    AppRoutes.login,
+    argument: LoginScreen.prefilledArg,
+    user: UserState.applicantNoJob,
+    newUser: version,
+  ),
+);
+
 final designCategories = [
-  DesignCategory('Final version', [finalTutorial]),
-  DesignCategory('Walkthrough', [earlierTutorials]),
+  DesignCategory('New user', [newUserShowInterest]),
   DesignCategory('Screens', [
     Design.single('Splash', () => openRoute(AppRoutes.splash)),
     Design('Login', [

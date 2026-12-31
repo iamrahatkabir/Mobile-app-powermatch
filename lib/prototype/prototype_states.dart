@@ -1,5 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
+/// PROTOTYPE ONLY — the "New user" flow is open: no guided tutorial, Sign In lands on
+/// Jobs for You, with only jobs the user hasn't acted on yet. Null → not open.
+NewUserVersion? newUserVersion;
+
+enum NewUserVersion {
+  /// A — plain job list; request from Job details.
+  list,
+
+  /// B — pushes the user to request: best match with reasons, request on every card,
+  /// similar jobs in the chat, "1 of 3" progress.
+  push,
+}
+
+bool get newUserFlow => newUserVersion != null;
+bool get newUserPush => newUserVersion == NewUserVersion.push;
+
 /// PROTOTYPE ONLY — which design of a screen is showing. Each value is a version in
 /// design_categories.dart (Version A, B, …, in this order).
 /// Home (add a value when a new Home design arrives from Figma).

@@ -6,10 +6,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app_routes.dart';
 import '../../../components/pm_icon.dart';
 import '../../../data/mock/job_details_mock.dart';
+import '../../../prototype/prototype_states.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_text_styles.dart';
+import '../../../theme/app_theme.dart';
 import '../../../walkthrough/walkthrough.dart';
 import '../job_details_screen.dart';
+import 'request_interview_widgets.dart';
 
 /// Chat with the company, opened after "Request Interview" (tutorial v5):
 /// job name header, "Interview requested" divider, job card and the
@@ -65,6 +68,9 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
   /// "You'll be notified…" divider shown under the request.
   var _notice = false;
 
+  /// New user flow, version B: progress and next jobs under the notice.
+  var _next = false;
+
   /// Only the guided tutorial gets an instant company reply.
   final _companyReplies = Walkthrough.isActive;
 
@@ -101,6 +107,13 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
           if (mounted) setState(() => _notice = true);
         }),
       );
+    if (newUserPush) {
+      _timers.add(
+        Timer(const Duration(milliseconds: 2300), () {
+          if (mounted) setState(() => _next = true);
+        }),
+      );
+    }
     if (!_companyReplies) return;
     _timers
       ..add(Timer(const Duration(milliseconds: 1800), () => _set(_Reply.typing)))
@@ -181,6 +194,10 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
                       text: 'You’ll be notified once the company invites you to an interview',
                     ),
                   ),
+                ],
+                if (_next) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  _SlideUp(child: NextJobs(requestedTitle: widget.jobTitle)),
                 ],
                 if (_reply == _Reply.typing) ...[
                   const SizedBox(height: 16),

@@ -14,6 +14,7 @@ class JobMatch {
     this.isNew = false,
     this.status = JobStatus.none,
     this.rejectReason,
+    this.distanceKm,
   });
 
   final String title;
@@ -24,6 +25,12 @@ class JobMatch {
   final bool isNew;
   final JobStatus status;
   final String? rejectReason;
+
+  /// Distance from the user's home (from their profile).
+  final int? distanceKm;
+
+  /// Skills without the "+2" counter.
+  String get skillNames => skills.replaceFirst(RegExp(r', \+\d+$'), '');
 }
 
 /// Mock values for the Jobs screens (Figma 11278:18289).
@@ -47,6 +54,7 @@ class JobsMock {
     salary: 'DKK 290',
     matchPercent: 96,
     isNew: true,
+    distanceKm: 6,
   );
 
   static const tutorialMatches = [
@@ -65,6 +73,61 @@ class JobsMock {
       salary: 'DKK 290',
       matchPercent: 74,
     ),
+  ];
+
+  /// New user's first job matches (no interviews or offers yet), best match first.
+  static const newUserMatches = [
+    tutorialJob,
+    JobMatch(
+      title: 'Spjæld og Service',
+      skills: 'Gulvreparation og udskiftning, +2',
+      city: 'Copenhagen',
+      salary: 'DKK 290',
+      matchPercent: 89,
+      distanceKm: 9,
+      isNew: true,
+    ),
+    JobMatch(
+      title: 'Tagarbejde',
+      skills: 'Gulvreparation og udskiftning',
+      city: 'Copenhagen',
+      salary: 'DKK 290',
+      matchPercent: 82,
+      distanceKm: 4,
+    ),
+    JobMatch(
+      title: 'Tilbygninger',
+      skills: 'Beklædning',
+      city: 'Copenhagen',
+      salary: 'DKK 290',
+      matchPercent: 80,
+      distanceKm: 12,
+    ),
+    JobMatch(
+      title: 'Gipsarbejde',
+      skills: 'Beklædning, Gipsarbejde',
+      city: 'Copenhagen',
+      salary: 'DKK 290',
+      matchPercent: 74,
+      distanceKm: 7,
+    ),
+    JobMatch(
+      title: 'Renovering',
+      skills: 'Beklædning, Gipsarbejde, +1',
+      city: 'Copenhagen',
+      salary: 'DKK 290',
+      matchPercent: 72,
+      distanceKm: 15,
+    ),
+  ];
+
+  /// New users are nudged to request this many interviews.
+  static const requestGoal = 3;
+
+  /// New user's jobs not requested yet, best match first.
+  static List<JobMatch> get openNewUserMatches => [
+    for (final job in newUserMatches)
+      if (!interviewRequested.value.contains(job.title)) job,
   ];
 
   static const matches = [

@@ -24,8 +24,9 @@
 ## Prototype states
 - `lib/prototype/` = prototype-only tools (landing page + version panel). Not part of the real app; devs remove the `DesignLanding` and `VersionPanel` wrappers in `main.dart`.
 - **No "states" in the UI, only versions (Version A, B, C…).** Structure: category → design → versions, all in `design_categories.dart`. New screen → add a `Design`; new version of a screen → add a `DesignVersion` (for Home/Jobs/Offer step 1: add an enum value in `prototype_states.dart` and `switch` on its notifier in the screen; it is lettered by itself).
-- **Landing page** (`design_landing.dart`): opens first; designs by category (Final version, Walkthrough, Screens, Home user, Jobs, Offer details), same look as the web Design Lab. Card → opens version A. Inside, the floating version panel (`version_panel.dart`) shows ← (all designs), the name, and the versions only when there are several.
-- Final version = tutorial v5. Walkthrough = v1–v4 as Versions A–D. Guided tutorial code: `lib/walkthrough/`; screens wrap the button to tap in `WalkTarget(step: WalkStep.x)`; new tutorial step → add to `WalkStep`. Opening another design stops the tutorial.
+- **Landing page** (`design_landing.dart`): opens first; designs by category (New user, Screens, Home user, Jobs, Offer details), same look as the web Design Lab. Card → opens version A. Inside, the floating version panel (`version_panel.dart`) shows ← (all designs), the name, and the versions only when there are several.
+- Tutorials v1–v5 are hidden from the landing page (open only via `?v=1`…`?v=5`; v1–v4 = Versions A–D). Guided tutorial code: `lib/walkthrough/`; screens wrap the button to tap in `WalkTarget(step: WalkStep.x)`; new tutorial step → add to `WalkStep`. Opening another design stops the tutorial.
+- New user flow (category "New user", `newUserVersion`), no tutorial: Version A = Login → Jobs for You → Job details → Request Interview → chat; Version B = best match on top, Request Interview on the cards, next jobs in the chat (`newUserPush`).
 - App flow: Splash → Login → Home; bottom bar Home ↔ Jobs; Jobs no-badge card → Job details (Request interview) → Request Interview / Undo Interview Request → badge on card; Notifications View Offer → Job details (Offer) → Offer steps 1–4 → Job details (Offer Accepted) + reward popup → PowerShop (`lib/app_routes.dart`).
 
 ## Figma

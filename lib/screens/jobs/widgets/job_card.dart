@@ -5,6 +5,7 @@ import '../../../app_routes.dart';
 import '../../../components/pm_badge.dart';
 import '../../../components/pm_icon.dart';
 import '../../../data/mock/jobs_mock.dart';
+import '../../../prototype/prototype_states.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_text_styles.dart';
 import '../../../theme/app_theme.dart';
@@ -13,9 +14,24 @@ import '../job_details_screen.dart';
 /// Job match card (Figma: "Job Card"). Small grey labels use a 16px line box like Figma.
 /// Rejected jobs show the reason instead of the match score.
 class JobCard extends StatelessWidget {
-  const JobCard({super.key, required this.job});
+  const JobCard({
+    super.key,
+    required this.job,
+    this.featured = false,
+    this.showDistance = false,
+    this.footer,
+  });
 
   final JobMatch job;
+
+  /// Bigger title and a shadow (new user's best match).
+  final bool featured;
+
+  /// "Copenhagen, 6 km" instead of "Copenhagen".
+  final bool showDistance;
+
+  /// Extra content under the match score, e.g. a Request Interview button.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +41,12 @@ class JobCard extends StatelessWidget {
     final opensDetails = job.status != JobStatus.rejected;
     final args = switch (job.status) {
       JobStatus.offer => const JobDetailsArgs(JobDetailsVariant.offer),
-      JobStatus.none => JobDetailsArgs(JobDetailsVariant.requestInterview, jobTitle: job.title),
+      JobStatus.none => JobDetailsArgs(
+        JobDetailsVariant.requestInterview,
+        jobTitle: job.title,
+        // New user flow: Job details shows the tapped job.
+        job: newUserFlow ? job : null,
+      ),
       _ => null,
     };
     return GestureDetector(
@@ -45,11 +66,12 @@ class JobCard extends StatelessWidget {
         color: AppColors.white,
         border: Border.all(color: AppColors.grey200),
         borderRadius: BorderRadius.circular(AppRadius.md),
+        boxShadow: featured ? AppShadows.dropShadow24 : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(job: job),
+          _Header(job: job, featured: featured),
           const SizedBox(height: AppSpacing.md),
           const Divider(height: 1, thickness: 1, color: AppColors.grey200),
           const SizedBox(height: AppSpacing.md),
@@ -57,7 +79,12 @@ class JobCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: _Data(label: 'City', value: job.city),
+                child: _Data(
+                  label: 'City',
+                  value: showDistance && job.distanceKm != null
+                      ? '${job.city}, ${job.distanceKm} km'
+                      : job.city,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -70,6 +97,7 @@ class JobCard extends StatelessWidget {
             _RejectReason(reason: job.rejectReason ?? '')
           else
             _MatchScore(percent: job.matchPercent),
+          if (footer != null) ...[const SizedBox(height: AppSpacing.md), footer!],
         ],
       ),
     );
@@ -77,9 +105,10 @@ class JobCard extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.job});
+  const _Header({required this.job, required this.featured});
 
   final JobMatch job;
+  final bool featured;
 
   @override
   Widget build(BuildContext context) {
@@ -100,13 +129,18 @@ class _Header extends StatelessWidget {
       ),
       JobStatus.none => null,
     };
+    // Version B of the new user flow: a requested job is no longer "New".
+    final showNew = job.isNew && !(newUserPush && interviewRequested);
     return Row(
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(job.title, style: AppTextStyles.bodyLargeMedium),
+              Text(
+                job.title,
+                style: featured ? AppTextStyles.headingH5 : AppTextStyles.bodyLargeMedium,
+              ),
               const SizedBox(height: 2),
               Text(
                 job.skills,
@@ -118,11 +152,11 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        if (job.isNew) ...[
+        if (showNew) ...[
           const SizedBox(width: 10),
           const PmBadge(label: 'New', tone: PmBadgeTone.brand),
         ],
-        if (status != null) ...[SizedBox(width: job.isNew ? AppSpacing.sm : 10), status],
+        if (status != null) ...[SizedBox(width: showNew ? AppSpacing.sm : 10), status],
       ],
     );
   }

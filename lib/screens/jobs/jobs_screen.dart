@@ -13,6 +13,7 @@ import '../../theme/app_theme.dart';
 import '../../walkthrough/walkthrough.dart';
 import 'widgets/job_card.dart';
 import 'widgets/jobs_widgets.dart';
+import 'widgets/new_user_job_list.dart';
 
 /// Jobs for You (Figma 11278:18289) — 3 states:
 /// profile incomplete (11558:22334), no matches (11558:22402), matches (11444:248931).
@@ -49,6 +50,7 @@ class JobsScreen extends StatelessWidget {
                       switch (state) {
                         JobsState.profileIncomplete => const _ProfileIncomplete(),
                         JobsState.noMatches => const _NoMatches(),
+                        JobsState.matches when newUserPush => const NewUserJobList(),
                         JobsState.matches => const _MatchList(),
                       },
                     ],
@@ -144,8 +146,12 @@ class _MatchList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Guided tutorial shows sample jobs.
-    final jobs = Walkthrough.isActive ? JobsMock.tutorialMatches : JobsMock.matches;
+    // Guided tutorial shows sample jobs; a new user has no interviews or offers yet.
+    final jobs = Walkthrough.isActive
+        ? JobsMock.tutorialMatches
+        : newUserFlow
+        ? JobsMock.newUserMatches
+        : JobsMock.matches;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, AppSpacing.md),
       child: Column(

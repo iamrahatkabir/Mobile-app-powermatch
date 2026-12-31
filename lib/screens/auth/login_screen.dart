@@ -6,6 +6,7 @@ import '../../app_routes.dart';
 import '../../components/pm_icon.dart';
 import '../../components/pm_text_field.dart';
 import '../../data/mock/login_mock.dart';
+import '../../prototype/prototype_states.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
@@ -37,9 +38,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   /// First login after the walkthrough link → guided tutorial on Jobs for You.
+  /// New user flow → Jobs for You, no tutorial.
   void _signIn() {
     if (Walkthrough.armed) {
       Walkthrough.start();
+      Navigator.of(context).pushReplacementNamed(AppRoutes.jobs);
+    } else if (newUserFlow) {
       Navigator.of(context).pushReplacementNamed(AppRoutes.jobs);
     } else {
       Navigator.of(context).pushReplacementNamed(AppRoutes.home);
