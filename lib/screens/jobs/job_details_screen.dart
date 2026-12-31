@@ -529,7 +529,7 @@ class _MatchScore extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    '$percent% Match',
+                    matchLabel(percent),
                     style: AppTextStyles.bodyLargeSemiBold.copyWith(color: AppColors.black),
                   ),
                 ),

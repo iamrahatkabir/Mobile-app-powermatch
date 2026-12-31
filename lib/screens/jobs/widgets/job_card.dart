@@ -210,7 +210,7 @@ class _MatchScore extends StatelessWidget {
               const PmIcon(PmIcons.verify, size: 20),
               const SizedBox(width: 4),
               Text(
-                '$percent% Match',
+                matchLabel(percent),
                 style: AppTextStyles.bodyMediumMedium.copyWith(color: AppColors.black),
               ),
             ],

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../components/pm_badge.dart';
 import '../../../components/pm_pill_button.dart';
 import '../../../data/mock/jobs_mock.dart';
+import '../../../prototype/prototype_states.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_text_styles.dart';
 import '../../../theme/app_theme.dart';
@@ -176,7 +177,7 @@ class _NextJobCard extends StatelessWidget {
                   if (done)
                     const PmBadge(label: 'Interview Requested', tone: PmBadgeTone.grey)
                   else
-                    PmBadge(label: '${job.matchPercent}% Match', tone: PmBadgeTone.success),
+                    PmBadge(label: matchLabel(job.matchPercent), tone: PmBadgeTone.success),
                 ],
               ),
               const SizedBox(height: 2),

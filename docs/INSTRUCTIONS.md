@@ -60,3 +60,4 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 53 | 2027-01-01 | New user Version C: **no "4 of your skills match"** on the cards (Version B keeps it). |
 | 54 | 2027-01-01 | New user **Version D** = same as C, but **no bottom navigation bar on Jobs for You at first**; it appears once the user has opened a job details page and gone back. |
 | 55 | 2027-01-01 | New user **Version E** = same as C, but the **navigation bar is collapsed at the right** on Jobs for You. |
+| 56 | 2027-01-01 | New user Versions B–E: the match label is **"96% Skills Match"** (was "96% Match") on the job cards, Job details and in the chat. |

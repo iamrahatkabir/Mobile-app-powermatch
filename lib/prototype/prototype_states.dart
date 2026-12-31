@@ -40,6 +40,9 @@ bool get newUserBarAfterDetails => newUserVersion == NewUserVersion.barAfterDeta
 /// Version E only.
 bool get newUserCollapsedBar => newUserVersion == NewUserVersion.collapsedBar;
 
+/// "96% Skills Match" in versions B to E, "96% Match" everywhere else.
+String matchLabel(int percent) => newUserPush ? '$percent% Skills Match' : '$percent% Match';
+
 /// PROTOTYPE ONLY — which design of a screen is showing. Each value is a version in
 /// design_categories.dart (Version A, B, …, in this order).
 /// Home (add a value when a new Home design arrives from Figma).
