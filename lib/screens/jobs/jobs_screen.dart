@@ -1,9 +1,11 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app_routes.dart';
 import '../../components/pm_bottom_nav_bar.dart';
+import '../../components/pm_collapsible_nav_bar.dart';
 import '../../components/pm_icon.dart';
 import '../../data/mock/jobs_mock.dart';
 import '../../prototype/prototype_states.dart';
@@ -17,8 +19,66 @@ import 'widgets/new_user_job_list.dart';
 
 /// Jobs for You (Figma 11278:18289) — 3 states:
 /// profile incomplete (11558:22334), no matches (11558:22402), matches (11444:248931).
-class JobsScreen extends StatelessWidget {
+/// New user flow, versions C and D: the bottom bar hides on scroll down and shows on scroll
+/// up. Version D: no bar at all until the user comes back from a Job details page.
+/// Version E: the bar is a round button at the right; tap opens it, scrolling down closes it.
+class JobsScreen extends StatefulWidget {
   const JobsScreen({super.key});
+
+  @override
+  State<JobsScreen> createState() => _JobsScreenState();
+}
+
+class _JobsScreenState extends State<JobsScreen> {
+  final _hidesBar = newUserPushDetails;
+  late var _barHidden = _noBarYet;
+
+  /// Version E: the collapsed bar is open.
+  var _barExpanded = false;
+
+  bool get _noBarYet => newUserBarAfterDetails && !JobsMock.jobDetailsVisited.value;
+
+  @override
+  void initState() {
+    super.initState();
+    JobsMock.jobDetailsVisited.addListener(_onDetailsVisited);
+  }
+
+  @override
+  void dispose() {
+    JobsMock.jobDetailsVisited.removeListener(_onDetailsVisited);
+    super.dispose();
+  }
+
+  /// Back from the first job: the bar slides in.
+  void _onDetailsVisited() {
+    if (JobsMock.jobDetailsVisited.value) _setBarHidden(false);
+  }
+
+  bool _onScroll(ScrollNotification scroll) {
+    if (!_hidesBar || _noBarYet || scroll.metrics.axis != Axis.vertical) return false;
+    if (newUserCollapsedBar) {
+      if (scroll is UserScrollNotification && scroll.direction == ScrollDirection.reverse) {
+        _setBarExpanded(false);
+      }
+      return false;
+    }
+    if (scroll is UserScrollNotification) {
+      if (scroll.direction == ScrollDirection.reverse) _setBarHidden(true);
+      if (scroll.direction == ScrollDirection.forward) _setBarHidden(false);
+    } else if (scroll is ScrollUpdateNotification && scroll.metrics.pixels <= 0) {
+      _setBarHidden(false); // always visible at the top
+    }
+    return false;
+  }
+
+  void _setBarExpanded(bool expanded) {
+    if (expanded != _barExpanded) setState(() => _barExpanded = expanded);
+  }
+
+  void _setBarHidden(bool hidden) {
+    if (hidden != _barHidden) setState(() => _barHidden = hidden);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,11 +86,26 @@ class JobsScreen extends StatelessWidget {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.grey50,
-        bottomNavigationBar: const PmBottomNavBar(
-          tabs: PmNavTab.applicantTabs,
-          active: PmNavTab.jobs,
-          onTap: AppRoutes.openTab,
-        ),
+        // The list runs under the bar, so it doesn't jump when the bar hides.
+        extendBody: _hidesBar,
+        bottomNavigationBar: newUserCollapsedBar
+            ? PmCollapsibleNavBar(
+                tabs: PmNavTab.applicantTabs,
+                active: PmNavTab.jobs,
+                expanded: _barExpanded,
+                onExpandedChanged: _setBarExpanded,
+                onTap: AppRoutes.openTab,
+              )
+            : AnimatedSlide(
+                offset: Offset(0, _barHidden ? 1.3 : 0), // 1.3: also hides the shadow
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOut,
+                child: const PmBottomNavBar(
+                  tabs: PmNavTab.applicantTabs,
+                  active: PmNavTab.jobs,
+                  onTap: AppRoutes.openTab,
+                ),
+              ),
         body: ValueListenableBuilder(
           valueListenable: currentJobsState,
           builder: (context, state, _) => Column(
@@ -42,18 +117,32 @@ class JobsScreen extends StatelessWidget {
                     : null,
               ),
               Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Padding(padding: EdgeInsets.all(AppSpacing.md), child: JobsSearchBar()),
-                      switch (state) {
-                        JobsState.profileIncomplete => const _ProfileIncomplete(),
-                        JobsState.noMatches => const _NoMatches(),
-                        JobsState.matches when newUserPush => const NewUserJobList(),
-                        JobsState.matches => const _MatchList(),
-                      },
-                    ],
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: _onScroll,
+                  child: SingleChildScrollView(
+                    // Room for the bar at the end of the list.
+                    padding: EdgeInsets.only(
+                      bottom: _noBarYet
+                          ? MediaQuery.viewPaddingOf(context).bottom
+                          : _hidesBar
+                          ? MediaQuery.paddingOf(context).bottom
+                          : 0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.all(AppSpacing.md),
+                          child: JobsSearchBar(),
+                        ),
+                        switch (state) {
+                          JobsState.profileIncomplete => const _ProfileIncomplete(),
+                          JobsState.noMatches => const _NoMatches(),
+                          JobsState.matches when newUserPush => const NewUserJobList(),
+                          JobsState.matches => const _MatchList(),
+                        },
+                      ],
+                    ),
                   ),
                 ),
               ),

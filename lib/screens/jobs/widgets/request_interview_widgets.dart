@@ -9,33 +9,19 @@ import '../../../theme/app_theme.dart';
 
 /// New user flow, version B: parts shared by the job list, Job details and the chat.
 
-/// Small reassurance under a Request Interview button.
-class RequestNote extends StatelessWidget {
-  const RequestNote({super.key});
+/// "4 of 5 requests left" with a bar per request, or the limit message when none are
+/// left. Follows the requests live.
+class RequestsLeft extends StatelessWidget {
+  const RequestsLeft({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      'Free. The company replies in chat.',
-      textAlign: TextAlign.center,
-      style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
-    );
-  }
-}
-
-/// "1 of 3 interviews requested" with a bar per interview. Follows the requests live.
-class RequestProgress extends StatelessWidget {
-  const RequestProgress({super.key});
-
-  static const _goal = JobsMock.requestGoal;
+  static const _limit = JobsMock.requestLimit;
 
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
       valueListenable: JobsMock.interviewRequested,
-      builder: (context, requested, _) {
-        final count = requested.length;
-        final done = count >= _goal;
+      builder: (context, _, _) {
+        final left = JobsMock.requestsLeft;
         return Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
@@ -46,28 +32,26 @@ class RequestProgress extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                done ? '$count interviews requested' : '$count of $_goal interviews requested',
-                style: AppTextStyles.bodyMediumSemiBold,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                done
-                    ? 'Great start! You can keep requesting more.'
-                    : 'More requests give you a better chance.',
-                style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
-              ),
+              if (left == 0)
+                const RequestLimitText()
+              else
+                _TitleAndText(
+                  title: '$left of $_limit requests left',
+                  text:
+                      'You get a request back when a company replies, or after '
+                      '${JobsMock.requestDays} days.',
+                ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  for (var i = 0; i < _goal; i++) ...[
+                  for (var i = 0; i < _limit; i++) ...[
                     if (i > 0) const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
                         height: 6,
                         decoration: BoxDecoration(
-                          color: i < count ? AppColors.success500 : AppColors.grey200,
+                          color: i < left ? AppColors.success500 : AppColors.grey200,
                           borderRadius: BorderRadius.circular(AppRadius.pill),
                         ),
                       ),
@@ -83,8 +67,41 @@ class RequestProgress extends StatelessWidget {
   }
 }
 
-/// Chat, after a request is sent: progress and the next two best jobs, each requested
-/// with one tap without leaving the chat.
+/// No requests left: when the user can send a new one. On Job details it takes the place
+/// of the Request Interview button.
+class RequestLimitText extends StatelessWidget {
+  const RequestLimitText({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return _TitleAndText(
+      title: 'You’ve used your ${JobsMock.requestLimit} requests',
+      text: 'You can send a new one when a company replies, or on ${JobsMock.nextRequestDay}.',
+    );
+  }
+}
+
+class _TitleAndText extends StatelessWidget {
+  const _TitleAndText({required this.title, required this.text});
+
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: AppTextStyles.bodyMediumSemiBold),
+        const SizedBox(height: 2),
+        Text(text, style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500)),
+      ],
+    );
+  }
+}
+
+/// Chat, after a request is sent: requests left and the next two best jobs, each requested
+/// with one tap without leaving the chat. No jobs when no requests are left.
 class NextJobs extends StatefulWidget {
   const NextJobs({super.key, required this.requestedTitle});
 
@@ -97,17 +114,23 @@ class NextJobs extends StatefulWidget {
 
 class _NextJobsState extends State<NextJobs> {
   /// Picked once, so a job stays in place after it's requested.
-  late final _jobs = JobsMock.openNewUserMatches
-      .where((job) => job.title != widget.requestedTitle)
-      .take(2)
-      .toList();
+  late final _jobs = JobsMock.requestsLeft == 0
+      ? const <JobMatch>[]
+      : JobsMock.openNewUserMatches
+            .where(
+              (job) =>
+                  job.title != widget.requestedTitle &&
+                  job.matchPercent >= JobsMock.minRequestMatch,
+            )
+            .take(2)
+            .toList();
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const RequestProgress(),
+        const RequestsLeft(),
         if (_jobs.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.lg),
           Text('More jobs that match you', style: AppTextStyles.bodyMediumSemiBold),
@@ -161,7 +184,7 @@ class _NextJobCard extends StatelessWidget {
                 '${job.city}, ${job.distanceKm} km  •  ${job.salary}',
                 style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
               ),
-              if (!done) ...[
+              if (!done && JobsMock.requestsLeft > 0) ...[
                 const SizedBox(height: 12),
                 PmPillButton(
                   label: 'Request Interview',

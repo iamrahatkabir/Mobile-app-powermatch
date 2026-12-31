@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app_routes.dart';
+import '../../components/attention_shake.dart';
 import '../../components/pm_badge.dart';
 import '../../components/pm_icon.dart';
 import '../../components/pm_pill_button.dart';
@@ -165,7 +166,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
       requested: _requested,
       onToggle: _toggleInterviewRequest,
     );
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    final page = AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.grey50,
@@ -306,6 +307,12 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
           ],
         ),
       ),
+    );
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) JobsMock.jobDetailsVisited.value = true;
+      },
+      child: page,
     );
   }
 
@@ -688,20 +695,22 @@ class _RequestInterviewBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // New user flow, versions B to E: no requests left.
+    if (newUserPush && !requested && JobsMock.requestsLeft == 0) {
+      return const _BottomBar(children: [RequestLimitText()]);
+    }
+    final button = PmPillButton(
+      label: requested ? 'Undo Interview Request' : 'Request Interview',
+      tone: requested ? PmPillTone.secondary : PmPillTone.primary,
+      onPressed: onToggle,
+    );
     return _BottomBar(
       children: [
         WalkTarget(
           step: WalkStep.requestInterview,
-          child: PmPillButton(
-            label: requested ? 'Undo Interview Request' : 'Request Interview',
-            tone: requested ? PmPillTone.secondary : PmPillTone.primary,
-            onPressed: onToggle,
-          ),
+          // Versions C, D and E: shakes until the interview is requested.
+          child: newUserPushDetails && !requested ? AttentionShake(child: button) : button,
         ),
-        if (newUserPush && !requested) ...[
-          const SizedBox(height: AppSpacing.sm),
-          const RequestNote(),
-        ],
       ],
     );
   }

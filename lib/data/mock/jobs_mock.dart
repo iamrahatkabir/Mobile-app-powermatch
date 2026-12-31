@@ -29,8 +29,10 @@ class JobMatch {
   /// Distance from the user's home (from their profile).
   final int? distanceKm;
 
-  /// Skills without the "+2" counter.
-  String get skillNames => skills.replaceFirst(RegExp(r', \+\d+$'), '');
+  /// Number of matching skills: "Renovering, Tilbygninger, +2" → 4.
+  int get skillCount => skills
+      .split(', ')
+      .fold(0, (sum, skill) => sum + (skill.startsWith('+') ? int.parse(skill.substring(1)) : 1));
 }
 
 /// Mock values for the Jobs screens (Figma 11278:18289).
@@ -40,6 +42,9 @@ class JobsMock {
   /// Titles of jobs the candidate requested an interview for (prototype state, shared by
   /// the job list and Job details).
   static final interviewRequested = ValueNotifier<Set<String>>({});
+
+  /// The user has opened a job and gone back (new user version D: shows the bottom bar).
+  static final jobDetailsVisited = ValueNotifier(false);
 
   static void setInterviewRequested(String title, bool value) => interviewRequested.value = value
       ? {...interviewRequested.value, title}
@@ -121,12 +126,48 @@ class JobsMock {
     ),
   ];
 
-  /// New users are nudged to request this many interviews.
-  static const requestGoal = 3;
+  /// New user version B: the same jobs plus two, so the request limit can be reached.
+  static final newUserPushMatches = [
+    ...newUserMatches,
+    const JobMatch(
+      title: 'Nybyg',
+      skills: 'Gulvreparation og udskiftning, +2',
+      city: 'Copenhagen',
+      salary: 'DKK 290',
+      matchPercent: 86,
+      distanceKm: 8,
+    ),
+    const JobMatch(
+      title: 'Gulvarbejde',
+      skills: 'Gulvreparation og udskiftning, +1',
+      city: 'Copenhagen',
+      salary: 'DKK 290',
+      matchPercent: 84,
+      distanceKm: 11,
+    ),
+  ]..sort((a, b) => b.matchPercent.compareTo(a.matchPercent));
+
+  /// Interview requests a user can have waiting at the same time (version B). One comes
+  /// back when the company accepts or rejects it, or after [requestDays] without an answer.
+  static const requestLimit = 5;
+  static const requestDays = 5;
+
+  static int get requestsLeft =>
+      (requestLimit - interviewRequested.value.length).clamp(0, requestLimit);
+
+  /// Weekday the first request comes back. Mock: all requests were sent today.
+  static String get nextRequestDay {
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    final now = DateTime.now();
+    return days[DateTime(now.year, now.month, now.day + requestDays).weekday - 1];
+  }
+
+  /// Lowest match score that gets a Request Interview button (new user version B).
+  static const minRequestMatch = 80;
 
   /// New user's jobs not requested yet, best match first.
   static List<JobMatch> get openNewUserMatches => [
-    for (final job in newUserMatches)
+    for (final job in newUserPushMatches)
       if (!interviewRequested.value.contains(job.title)) job,
   ];
 

@@ -37,7 +37,7 @@ class PmBottomNavBar extends StatelessWidget {
     PmNavTab.jobs: PmIcons.briefcaseBold,
   };
 
-  static String _iconFor(PmNavTab tab, bool active) =>
+  static String iconFor(PmNavTab tab, bool active) =>
       (active ? _activeIcons[tab] : null) ?? _icons[tab]!;
 
   @override
@@ -55,7 +55,7 @@ class PmBottomNavBar extends StatelessWidget {
             children: [
               for (final tab in tabs)
                 _NavItem(
-                  icon: _iconFor(tab, tab == active),
+                  icon: iconFor(tab, tab == active),
                   active: tab == active,
                   onTap: onTap == null ? null : () => onTap!(tab),
                 ),

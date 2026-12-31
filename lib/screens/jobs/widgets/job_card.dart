@@ -24,7 +24,7 @@ class JobCard extends StatelessWidget {
 
   final JobMatch job;
 
-  /// Bigger title and a shadow (new user's best match).
+  /// Bigger title (new user's best matches).
   final bool featured;
 
   /// "Copenhagen, 6 km" instead of "Copenhagen".
@@ -59,6 +59,13 @@ class JobCard extends StatelessWidget {
   }
 
   Widget _card() {
+    final city = _Data(
+      label: 'City',
+      value: showDistance && job.distanceKm != null
+          ? '${job.city}, ${job.distanceKm} km'
+          : job.city,
+    );
+    final salary = _Data(label: 'Salary', value: job.salary);
     return Container(
       padding: const EdgeInsets.all(15), // Figma 16 with 1px inside stroke
       clipBehavior: Clip.antiAlias,
@@ -66,7 +73,6 @@ class JobCard extends StatelessWidget {
         color: AppColors.white,
         border: Border.all(color: AppColors.grey200),
         borderRadius: BorderRadius.circular(AppRadius.md),
-        boxShadow: featured ? AppShadows.dropShadow24 : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,18 +84,10 @@ class JobCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: _Data(
-                  label: 'City',
-                  value: showDistance && job.distanceKm != null
-                      ? '${job.city}, ${job.distanceKm} km'
-                      : job.city,
-                ),
-              ),
+              // Version B of the new user flow: salary on the left, city on the right.
+              Expanded(child: newUserPush ? salary : city),
               const SizedBox(width: 12),
-              Expanded(
-                child: _Data(label: 'Salary', value: job.salary),
-              ),
+              Expanded(child: newUserPush ? city : salary),
             ],
           ),
           const SizedBox(height: AppSpacing.md),

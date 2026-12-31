@@ -60,6 +60,7 @@ void openRoute(
   Walkthrough.stop();
   newUserVersion = newUser;
   JobsMock.interviewRequested.value = {};
+  JobsMock.jobDetailsVisited.value = false;
   currentUserState.value = user;
   currentJobsState.value = jobs;
   currentOfferState.value = offer;
@@ -91,6 +92,9 @@ final earlierTutorials = Design('Applicant first login', [
 final newUserShowInterest = Design('Show interest in a job', [
   _newUser(NewUserVersion.list, 'Job list'),
   _newUser(NewUserVersion.push, 'Best match + next jobs'),
+  _newUser(NewUserVersion.pushDetails, 'View details + shaking button'),
+  _newUser(NewUserVersion.barAfterDetails, 'Navigation bar after first job'),
+  _newUser(NewUserVersion.collapsedBar, 'Collapsed navigation bar'),
 ]);
 
 DesignVersion _newUser(NewUserVersion version, String description) => DesignVersion(

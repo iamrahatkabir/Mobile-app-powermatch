@@ -45,3 +45,18 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 38 | 2026-12-30 | **Tutorial designs hidden**: no "Final version" or "Walkthrough" on the landing page (replaces those parts of #34, #35). Code stays; ?v=1…5 links still open them. |
 | 39 | 2026-12-31 | **New user goal:** push new users to show interest in jobs right after login, so more of them get hired. Users create their profile on the **web** first (skills, city, distance, where they live), then download the app and log in, so the app already knows these. **"Interest" = asking for an interview.** Discuss the ideas with the user before designing. |
 | 40 | 2026-12-31 | New user → Show interest in a job: **Version A** = the first design, stays as is. **Version B** = the push version (best match with reasons, Request Interview on every card, next jobs in the chat). |
+| 41 | 2027-01-01 | New user Version B, less text: no "6 jobs match your profile" heading; best match card shows only **how many skills match** ("4 of your skills match"), no skill names, no "km from your home", no "Free. The company replies in chat." |
+| 42 | 2027-01-01 | New user Version B job cards: **salary on the left, city on the right**. |
+| 43 | 2027-01-01 | New user Version B: the best match section shows the **top 3 matches** (was 1). |
+| 44 | 2027-01-01 | New user Version B: **Request Interview button only on the top 3 matches**, never on a match below **80%**. Other job cards have no button (replaces "on every card" in #40). |
+| 45 | 2027-01-01 | New user Version B: the top 3 cards also show the **distance beside the city** ("Copenhagen, 6 km"), like the other cards. |
+| 46 | 2027-01-01 | New user Version B: **no shadow on the top 3 cards**; clean and flat like the More matches cards. |
+| 47 | 2027-01-01 | **Interview request limit: 5 waiting requests at a time** per user (not per day). Each request gives back only its own spot: when the company accepts or rejects it, or after **5 days** without an answer (counted from the day it was sent). Designed **in Version B directly**, no Version C. |
+| 48 | 2027-01-01 | New user Version B: no "Free. The company replies in chat." on Job details either (removed everywhere). |
+| 49 | 2027-01-01 | New user **Version C** = same as B, but the button on the top 3 cards is **View Details**; on Job details the **Request Interview button shakes, pauses, shakes…** to grab attention. |
+| 50 | 2027-01-01 | New user Version C: the Request Interview button on Job details is **shiny, not shaky** (replaces the shake in #49). |
+| 51 | 2027-01-01 | New user Version C: **keep the shake, no shine** on Request Interview (replaces #50; #49 applies again). |
+| 52 | 2027-01-01 | New user Version C, Jobs for You: the **bottom navigation bar hides when scrolling down and shows when scrolling back up**. |
+| 53 | 2027-01-01 | New user Version C: **no "4 of your skills match"** on the cards (Version B keeps it). |
+| 54 | 2027-01-01 | New user **Version D** = same as C, but **no bottom navigation bar on Jobs for You at first**; it appears once the user has opened a job details page and gone back. |
+| 55 | 2027-01-01 | New user **Version E** = same as C, but the **navigation bar is collapsed at the right** on Jobs for You. |

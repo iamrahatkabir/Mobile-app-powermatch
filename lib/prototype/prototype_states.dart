@@ -8,13 +8,37 @@ enum NewUserVersion {
   /// A — plain job list; request from Job details.
   list,
 
-  /// B — pushes the user to request: best match with reasons, request on every card,
-  /// similar jobs in the chat, "1 of 3" progress.
+  /// B — pushes the user to request: top 3 matches with Request Interview, similar jobs
+  /// in the chat, at most 5 waiting requests.
   push,
+
+  /// C — same as B, but the top 3 cards have View Details, and Request Interview on Job
+  /// details shakes to draw attention.
+  pushDetails,
+
+  /// D — same as C, but Jobs for You has no bottom bar until the user comes back from a
+  /// Job details page.
+  barAfterDetails,
+
+  /// E — same as C, but on Jobs for You the bottom bar is collapsed to a round button at
+  /// the right; tap to open it.
+  collapsedBar,
 }
 
 bool get newUserFlow => newUserVersion != null;
-bool get newUserPush => newUserVersion == NewUserVersion.push;
+
+/// Versions B, C, D and E.
+bool get newUserPush => newUserVersion == NewUserVersion.push || newUserPushDetails;
+
+/// Versions C, D and E.
+bool get newUserPushDetails =>
+    newUserVersion == NewUserVersion.pushDetails || newUserBarAfterDetails || newUserCollapsedBar;
+
+/// Version D only.
+bool get newUserBarAfterDetails => newUserVersion == NewUserVersion.barAfterDetails;
+
+/// Version E only.
+bool get newUserCollapsedBar => newUserVersion == NewUserVersion.collapsedBar;
 
 /// PROTOTYPE ONLY — which design of a screen is showing. Each value is a version in
 /// design_categories.dart (Version A, B, …, in this order).
