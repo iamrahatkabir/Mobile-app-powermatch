@@ -149,3 +149,35 @@ Format: `YYYY-MM-DD — what changed — files`
 - 2027-01-01 — New user Version E: the collapsed button opens into the normal bottom bar; any scroll collapses it — lib/components/{pm_collapsible_nav_bar,pm_bottom_nav_bar}.dart, lib/screens/jobs/jobs_screen.dart, docs/*
 - 2027-01-01 — Own URL per design version; refresh stays on it — lib/main.dart, lib/prototype/{design_categories,design_landing}.dart, lib/prototype/version_url/*, docs/INSTRUCTIONS.md, CLAUDE.md
 - 2027-01-01 — Job cards in New user Versions B to E: city left, salary right again — lib/screens/jobs/widgets/job_card.dart, docs/*
+- 2027-01-01 — Added New user Version F (copy of E with "3 companies near you need your skills now" above the top 3) — lib/prototype/{prototype_states,design_categories}.dart, lib/screens/jobs/widgets/new_user_job_list.dart, docs/*, CLAUDE.md
+- 2027-01-01 — New user Version F: same style for all section titles, subtitle removed, "More matches" → "More jobs near you" — lib/screens/jobs/widgets/new_user_job_list.dart, docs/*
+- 2027-01-01 — New user Version F: what happens next, monthly pay and "No CV needed" on Job details and in the chat — lib/screens/jobs/{job_details_screen,widgets/interview_chat_sheet,widgets/request_interview_widgets}.dart, lib/data/mock/job_details_mock.dart, lib/prototype/*, docs/*
+- 2027-01-01 — New user Version F: hourly rate instead of monthly salary in the top card of Job details — lib/screens/jobs/job_details_screen.dart, docs/*
+- 2027-01-01 — New user Version F: monthly salary text is "46,500 DKK approx." — lib/data/mock/job_details_mock.dart, lib/screens/jobs/widgets/request_interview_widgets.dart, docs/*
+- 2027-01-01 — Monthly salary based on 40 hours a week: 50,300 DKK (was 46,500) — lib/data/mock/job_details_mock.dart, docs/INSTRUCTIONS.md
+- 2027-01-01 — New user Version F: "No CV needed" text moved under the Request Interview button — lib/screens/jobs/job_details_screen.dart, docs/*
+- 2027-01-01 — New user Version F: removed "More jobs that match you" from the chat — lib/screens/jobs/widgets/{interview_chat_sheet,request_interview_widgets}.dart, docs/*
+- 2027-01-01 — New user Version F: "Usually within 7 days" for the company reply, requests come back after 7 days — lib/data/mock/jobs_mock.dart, lib/screens/jobs/widgets/request_interview_widgets.dart, docs/*, CLAUDE.md
+- 2027-01-01 — Added New user Version G (copy of F with "What happens next" as a list) — lib/prototype/{prototype_states,design_categories}.dart, lib/screens/jobs/widgets/request_interview_widgets.dart, docs/*, CLAUDE.md
+- 2027-01-01 — New user Version G: "What happens next" as icon tiles instead of a list — lib/screens/jobs/widgets/request_interview_widgets.dart, lib/prototype/*, docs/*, CLAUDE.md
+- 2027-01-01 — Added New user Version H (copy of G with "What happens next" on a winding line) — lib/prototype/{prototype_states,design_categories}.dart, lib/screens/jobs/widgets/request_interview_widgets.dart, docs/*, CLAUDE.md
+- 2027-01-01 — New user Version F: "What happens next" with icon tiles (from G); deleted Versions G and H — lib/screens/jobs/widgets/request_interview_widgets.dart, lib/prototype/*, docs/*, CLAUDE.md
+- 2027-01-01 — Added New user Version G (copy of F, chat without borders) — lib/screens/jobs/widgets/{request_interview_widgets,interview_chat_sheet}.dart, lib/prototype/*, docs/*, CLAUDE.md
+- 2027-01-01 — Monthly salary based on 37 hours a week: 46,500 DKK (was 50,300) — lib/data/mock/job_details_mock.dart, docs/INSTRUCTIONS.md
+- 2027-01-01 — Monthly salary label mentions "(37 hours a week)" — lib/data/mock/job_details_mock.dart, docs/INSTRUCTIONS.md
+- 2027-01-01 — New user Version G: "Explore more jobs" tertiary button in the chat; new `PmPillTone.tertiary` — lib/screens/jobs/widgets/interview_chat_sheet.dart, lib/components/pm_pill_button.dart, docs/*
+- 2027-01-01 — New user Version G: "Explore more jobs" is now secondary with an arrow; removed the unused `PmPillTone.tertiary` — lib/screens/jobs/widgets/interview_chat_sheet.dart, lib/components/pm_pill_button.dart, docs/*
+- 2027-01-01 — New user Version G: much less text in the chat, requests left is one line under "Explore more jobs" — lib/screens/jobs/widgets/{interview_chat_sheet,request_interview_widgets}.dart, docs/*
+- 2027-01-01 — New user Version G: requests left is a toast in the chat; toast moved out of Job details into a shared component — lib/components/pm_toast.dart, lib/screens/jobs/job_details_screen.dart, lib/screens/jobs/widgets/{interview_chat_sheet,request_interview_widgets}.dart, docs/*
+- 2027-01-01 — New user: removed the old Version F, Version G is now Version F — lib/prototype/*, lib/screens/jobs/widgets/{interview_chat_sheet,request_interview_widgets}.dart, docs/*, CLAUDE.md
+- 2027-01-01 — New user Version F: removed the requests left card from Jobs for You — lib/screens/jobs/widgets/new_user_job_list.dart, docs/*
+- 2027-01-01 — New user: removed the old Version E, Version F is now Version E — lib/prototype/*, lib/data/mock/jobs_mock.dart, comments in lib/screens/jobs/*, docs/*, CLAUDE.md
+- 2027-01-01 — New user Version D: calm chat of E with 3 matching jobs and a tertiary "Explore more jobs"; `PmPillTone.tertiary` and `small` buttons — lib/screens/jobs/widgets/{interview_chat_sheet,request_interview_widgets}.dart, lib/components/pm_pill_button.dart, lib/prototype/prototype_states.dart, lib/data/mock/jobs_mock.dart, docs/*, CLAUDE.md
+- 2027-01-01 — New user Versions D and E: requests left toast moved out of the chat to the top of the screen — lib/screens/jobs/widgets/interview_chat_sheet.dart, docs/*
+- 2027-01-01 — New user Version D: 40px between the parts of the chat — lib/screens/jobs/widgets/interview_chat_sheet.dart, docs/*
+- 2027-01-01 — New user: merged Versions B and C into B; old D is C, old E is D — lib/prototype/*, lib/screens/jobs/*, lib/data/mock/jobs_mock.dart, docs/*, CLAUDE.md
+- 2027-01-01 — New user Version C: steps above Request Interview — lib/screens/jobs/job_details_screen.dart, lib/screens/jobs/widgets/request_interview_widgets.dart, lib/prototype/prototype_states.dart, docs/*, CLAUDE.md
+- 2027-01-01 — New user Version C: steps above the button stay after the request ("Requested" ticked) — lib/screens/jobs/job_details_screen.dart, docs/*
+- 2027-01-01 — New user Version C: moving dots between Requested and Reply — lib/screens/jobs/widgets/request_interview_widgets.dart, lib/prototype/prototype_states.dart, docs/*, CLAUDE.md
+- 2027-01-01 — New user Version C: paper plane travels from Requested to Reply instead of the dots — lib/screens/jobs/widgets/request_interview_widgets.dart, docs/*, CLAUDE.md
+- 2027-01-01 — New user Version C: back to the three moving dots, paper plane removed — lib/screens/jobs/widgets/request_interview_widgets.dart, docs/*, CLAUDE.md

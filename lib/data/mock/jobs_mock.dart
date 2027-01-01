@@ -1,3 +1,5 @@
+import '../../prototype/prototype_states.dart';
+
 import 'package:flutter/foundation.dart';
 
 /// Where the candidate is with a job.
@@ -28,11 +30,6 @@ class JobMatch {
 
   /// Distance from the user's home (from their profile).
   final int? distanceKm;
-
-  /// Number of matching skills: "Renovering, Tilbygninger, +2" → 4.
-  int get skillCount => skills
-      .split(', ')
-      .fold(0, (sum, skill) => sum + (skill.startsWith('+') ? int.parse(skill.substring(1)) : 1));
 }
 
 /// Mock values for the Jobs screens (Figma 11278:18289).
@@ -43,7 +40,7 @@ class JobsMock {
   /// the job list and Job details).
   static final interviewRequested = ValueNotifier<Set<String>>({});
 
-  /// The user has opened a job and gone back (new user version D: shows the bottom bar).
+  /// The user has opened a job and gone back (new user version C: shows the bottom bar).
   static final jobDetailsVisited = ValueNotifier(false);
 
   static void setInterviewRequested(String title, bool value) => interviewRequested.value = value
@@ -150,7 +147,9 @@ class JobsMock {
   /// Interview requests a user can have waiting at the same time (version B). One comes
   /// back when the company accepts or rejects it, or after [requestDays] without an answer.
   static const requestLimit = 5;
-  static const requestDays = 5;
+
+  /// 7 in versions C and D, 5 in version B.
+  static int get requestDays => newUserCalmChat ? 7 : 5;
 
   static int get requestsLeft =>
       (requestLimit - interviewRequested.value.length).clamp(0, requestLimit);

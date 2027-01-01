@@ -33,6 +33,14 @@ class JobDetailsMock {
   static const title = 'Carpenter';
   static const city = 'Copenhagen';
   static const salary = '290 DKK';
+
+  /// 290 DKK × 37 hours a week × 52 weeks ÷ 12 months = 46,497, rounded.
+  static const monthlySalary = '46,500 DKK';
+  static const monthlySalaryRow = DetailInfo(
+    icon: PmIcons.moneyTime,
+    label: 'Monthly Salary (37 hours a week)',
+    value: '$monthlySalary approx.',
+  );
   static const matchPercent = 88;
 
   static const description =

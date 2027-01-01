@@ -9,6 +9,7 @@ import '../../components/attention_shake.dart';
 import '../../components/pm_badge.dart';
 import '../../components/pm_icon.dart';
 import '../../components/pm_pill_button.dart';
+import '../../components/pm_toast.dart';
 import '../../data/mock/job_details_mock.dart';
 import '../../data/mock/jobs_mock.dart';
 import '../../data/mock/offer_mock.dart';
@@ -247,6 +248,14 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                             ],
                           ),
                         ],
+                        if (_variant == JobDetailsVariant.requestInterview && newUserNextSteps) ...[
+                          const DetailSectionHeader('What happens next'),
+                          Container(
+                            color: AppColors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                            child: RequestSteps(requested: _requested),
+                          ),
+                        ],
                         const DetailSectionHeader('About The Job'),
                         _AboutJob(collapsed: !isInterview),
                         const DetailSectionHeader('Task That You Will Do'),
@@ -262,6 +271,8 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                         else
                           DetailRows(
                             children: [
+                              if (newUserNextSteps)
+                                const DetailInfoRow(info: JobDetailsMock.monthlySalaryRow),
                               for (final r in JobDetailsMock.offerJobPreference)
                                 DetailInfoRow(info: r),
                               // Offer: location row with map. Accepted: plain row (map is in Company Detail).
@@ -293,7 +304,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                       right: 16,
                       bottom: 16,
                       child: Center(
-                        child: _Toast(
+                        child: PmToast(
                           message: _variant == JobDetailsVariant.requestInterview
                               ? 'Interview requested.'
                               : 'Great! Your offering job confirmed.',
@@ -458,7 +469,12 @@ class _CitySalaryCard extends StatelessWidget {
           const SizedBox(width: 20),
           Container(width: 1, color: AppColors.grey100),
           const SizedBox(width: 20),
-          const _IconValue(icon: PmIcons.moneyTime, label: 'Salary', value: JobDetailsMock.salary),
+          // Version D shows the monthly salary further down, so this one says "Hourly rate".
+          _IconValue(
+            icon: PmIcons.moneyTime,
+            label: newUserNextSteps ? 'Hourly rate' : 'Salary',
+            value: JobDetailsMock.salary,
+          ),
         ],
       ),
     );
@@ -695,7 +711,7 @@ class _RequestInterviewBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // New user flow, versions B to E: no requests left.
+    // New user flow, versions B to D: no requests left.
     if (newUserPush && !requested && JobsMock.requestsLeft == 0) {
       return const _BottomBar(children: [RequestLimitText()]);
     }
@@ -706,11 +722,16 @@ class _RequestInterviewBar extends StatelessWidget {
     );
     return _BottomBar(
       children: [
+        if (newUserStepsAboveButton) ...[
+          RequestStepsRow(requested: requested),
+          const SizedBox(height: AppSpacing.md),
+        ],
         WalkTarget(
           step: WalkStep.requestInterview,
-          // Versions C, D and E: shakes until the interview is requested.
-          child: newUserPushDetails && !requested ? AttentionShake(child: button) : button,
+          // Versions B, C and D: shakes until the interview is requested.
+          child: newUserPush && !requested ? AttentionShake(child: button) : button,
         ),
+        if (newUserNextSteps && !requested) ...[const SizedBox(height: 12), const NoCvText()],
       ],
     );
   }
@@ -742,32 +763,6 @@ class _BottomBar extends StatelessWidget {
             children: children,
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Dark pill toast with a tick + close.
-class _Toast extends StatelessWidget {
-  const _Toast({required this.message, required this.onClose});
-
-  final String message;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: AppColors.grey800, borderRadius: BorderRadius.circular(200)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const PmIcon(PmIcons.tickCircleWhite, size: 20),
-          const SizedBox(width: 4),
-          Text(message, style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.white)),
-          const SizedBox(width: 12),
-          GestureDetector(onTap: onClose, child: const PmIcon(PmIcons.closeWhite, size: 20)),
-        ],
       ),
     );
   }

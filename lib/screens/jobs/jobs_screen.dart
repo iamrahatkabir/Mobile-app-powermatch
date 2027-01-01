@@ -19,9 +19,9 @@ import 'widgets/new_user_job_list.dart';
 
 /// Jobs for You (Figma 11278:18289) — 3 states:
 /// profile incomplete (11558:22334), no matches (11558:22402), matches (11444:248931).
-/// New user flow, versions C and D: the bottom bar hides on scroll down and shows on scroll
-/// up. Version D: no bar at all until the user comes back from a Job details page.
-/// Version E: the bar is a round button at the right; tap opens it, scrolling closes it.
+/// New user flow, versions B and C: the bottom bar hides on scroll down and shows on scroll
+/// up. Version C: no bar at all until the user comes back from a Job details page.
+/// Version D: the bar is a round button at the right; tap opens it, scrolling closes it.
 class JobsScreen extends StatefulWidget {
   const JobsScreen({super.key});
 
@@ -30,10 +30,10 @@ class JobsScreen extends StatefulWidget {
 }
 
 class _JobsScreenState extends State<JobsScreen> {
-  final _hidesBar = newUserPushDetails;
+  final _hidesBar = newUserPush;
   late var _barHidden = _noBarYet;
 
-  /// Version E: the collapsed bar is open.
+  /// Version D: the collapsed bar is open.
   var _barExpanded = false;
 
   bool get _noBarYet => newUserBarAfterDetails && !JobsMock.jobDetailsVisited.value;

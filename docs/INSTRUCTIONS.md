@@ -64,3 +64,28 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 57 | 2027-01-01 | New user Version E: **no new navigation bar design**. The existing bar stays as it was; it is only collapsed, opens on click and collapses on scroll. |
 | 58 | 2027-01-01 | **Every version has its own URL** (`?design=show-interest-in-a-job&v=a`, `&v=b`, …); a refresh stays on that version, never back to the category page. |
 | 59 | 2027-01-01 | Job cards in all versions: **city on the left, salary on the right** (as in the original design). |
+| 60 | 2027-01-01 | New user Version F = copy of E; heading of the top 3: **"3 companies near you need your skills now"**. The number must match the cards below it; no fake urgency. |
+| 61 | 2027-01-01 | Section titles on one screen look the same (size, color) and have no subtitle. Version F: "3 companies near you need your skills now" + **"More jobs near you"**. |
+| 62 | 2027-01-01 | New user Version F, Job details and chat: **"No CV needed. You can cancel anytime."**, **what happens next** (Request → company replies within 5 days → interview) and **pay per month** (amount: see 65). |
+| 63 | 2027-01-01 | Job details, top card (city + salary): always the **hourly pay** (290 DKK), not the monthly salary. |
+| 64 | 2027-01-01 | Monthly salary is written **"46,500 DKK approx."**, without "before tax". The label mentions the hours: **"Monthly Salary (37 hours a week)"** (changed: first without hours). |
+| 65 | 2027-01-01 | Monthly salary assumes **37 hours a week** (changed from 40): hourly rate × 37 × 52 ÷ 12, rounded to the nearest 100 (290 DKK → 46,500 DKK). |
+| 66 | 2027-01-01 | Job details bottom bar (Version F): **button on top, "No CV needed. You can cancel anytime." under it**. |
+| 67 | 2027-01-01 | New user Version F: **no suggested jobs in the interview request chat** ("More jobs that match you" removed). |
+| 68 | 2027-01-01 | Version F: **never promise when a company replies** ("Usually within 7 days", no exact day). Only promise our own rule: a request comes back when a company replies, or after **7 days**. Later: notification when there is no reply after 7 days. |
+| 69 | 2027-01-01 | "What happens next" side by side (Version F) feels broken: the text wraps over 3 lines. Keep each step's text on one line. A list (one row per step) was tried in Version G and rejected; G now uses icon tiles. |
+| 70 | 2027-01-01 | "What happens next": the icon design (Version G) is approved. Version H shows it **zigzag on a winding line** that starts at the first step and curves to the next ones. |
+| 71 | 2027-01-01 | "What happens next" in Version F = the **icon design** (Request → Reply → Interview, "Companies usually reply within 7 days"). Versions G and H deleted (replaces 69 and 70). |
+| 72 | 2027-01-01 | Interview request chat: boxes with borders look cluttered. **What happens next and requests left: no borders, not highlighted** (Version G). |
+| 73 | 2027-01-01 | Interview request chat (Version G): **secondary button with an arrow icon, "Explore more jobs"** (first tertiary, changed) under the requests left; opens Jobs for You. |
+| 74 | 2027-01-01 | Interview request chat (Version G): **less text, cleaner**. One short line per part; don't repeat what Job details or Jobs for You already says (No CV, cancel anytime, how a request comes back). |
+| 75 | 2027-01-01 | Interview request chat (Version G): "Explore more jobs" stays **last** in the chat. **Requests left is a toast** with one short line on when a request resets, not text in the chat. |
+| 76 | 2027-01-01 | Old Version F (boxes in the chat) removed; **Version G is now Version F**. Rules 72 to 75 apply to Version F. |
+| 77 | 2027-01-01 | Version F: **requests left only in the toast** in the chat, not on Jobs for You. |
+| 78 | 2027-01-01 | Old Version E (only the collapsed bar) removed; **Version F is now Version E**. Rules for Version F (and G) apply to Version E. |
+| 79 | 2027-01-01 | Version D: same chat as Version E, plus **3 jobs that match** (job at the left, View Details at the right), then "Explore more jobs" as a **tertiary** button. |
+| 80 | 2027-01-01 | The requests left toast shows at the **very top of the screen, outside the chat** (Versions D and E). |
+| 81 | 2027-01-01 | Version D chat: **more space (40px)** between the message, "What happens next" and "More jobs that match you", so it isn't cluttered. |
+| 82 | 2027-01-01 | New user Versions B and C merged: **Version B** = old C with **Request Interview** on the top 3 cards. Old D is now **C**, old E is now **D** (rules above use the old letters). |
+| 83 | 2027-01-01 | Version C: show the steps Request → Reply → Interview **above the Request Interview button**, not as a section in the Job details page. They stay after the request, with "Requested" ticked. |
+| 84 | 2027-01-01 | Version C: after the request, a **very minimal animation** between Requested and Reply shows the **request moving to the reply** (three small dots lighting up one by one; a paper plane on a line was tried and dropped). Nothing funky. |

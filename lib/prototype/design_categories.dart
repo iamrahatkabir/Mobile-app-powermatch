@@ -95,9 +95,8 @@ final earlierTutorials = Design('Applicant first login', [
 final newUserShowInterest = Design('Show interest in a job', [
   _newUser(NewUserVersion.list, 'Job list'),
   _newUser(NewUserVersion.push, 'Best match + next jobs'),
-  _newUser(NewUserVersion.pushDetails, 'View details + shaking button'),
   _newUser(NewUserVersion.barAfterDetails, 'Navigation bar after first job'),
-  _newUser(NewUserVersion.collapsedBar, 'Collapsed navigation bar'),
+  _newUser(NewUserVersion.companiesNearby, 'Companies near you + what happens next'),
 ]);
 
 DesignVersion _newUser(NewUserVersion version, String description) => DesignVersion(

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app_routes.dart';
-import '../../../components/pm_icon.dart';
 import '../../../components/pm_pill_button.dart';
 import '../../../data/mock/jobs_mock.dart';
 import '../../../prototype/prototype_states.dart';
@@ -13,11 +12,12 @@ import 'interview_chat_sheet.dart';
 import 'job_card.dart';
 import 'request_interview_widgets.dart';
 
-/// Jobs for You, new user flow version B: the top 3 matches with how many skills match,
-/// and Request Interview, then the other matches without a button. Only matches of 80% or
+/// Jobs for You, new user flow version B: the top 3 matches with Request Interview, then
+/// the other matches without a button. Only matches of 80% or
 /// more get into the top 3. Requested jobs move to the bottom, the next best moves up.
 /// At most [JobsMock.requestLimit] requests can wait at a time; then the buttons go away.
-/// Versions C, D and E: the top 3 cards have View Details instead; the request is on Job details.
+/// Version D: the heading of the top 3 says how many companies need the user.
+/// Versions C and D: the top 3 cards have View Details instead; the request is on Job details.
 class NewUserJobList extends StatelessWidget {
   const NewUserJobList({super.key});
 
@@ -30,6 +30,16 @@ class NewUserJobList extends StatelessWidget {
     if (!context.mounted) return;
     Scrollable.of(context).position
         .animateTo(0, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
+  }
+
+  /// Version D: [count] is the number of cards below (one company each), so it is always true.
+  String _bestTitle(int count) {
+    if (newUserCompaniesNearby) {
+      return count == 1
+          ? 'A company near you needs your skills now'
+          : '$count companies near you need your skills now';
+    }
+    return count == 1 ? 'Your best match' : 'Your best matches';
   }
 
   void _openDetails(BuildContext context, JobMatch job) => Navigator.of(context).pushNamed(
@@ -54,35 +64,36 @@ class NewUserJobList extends StatelessWidget {
             for (final job in JobsMock.newUserPushMatches)
               if (requested.contains(job.title)) job,
           ];
+          // Version D shows the requests left only as a toast in the chat.
+          final showRequestsLeft = sent.isNotEmpty && !newUserNextSteps;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (sent.isNotEmpty) const RequestsLeft(),
+              if (showRequestsLeft) const RequestsLeft(),
               if (best.isNotEmpty) ...[
-                _SectionTitle(
-                  best.length == 1 ? 'Your best match' : 'Your best matches',
-                  first: sent.isEmpty,
-                ),
+                _SectionTitle(_bestTitle(best.length), first: !showRequestsLeft),
                 for (final (i, job) in best.indexed) ...[
                   if (i > 0) const SizedBox(height: 12),
                   JobCard(
                     job: job,
                     featured: true,
                     showDistance: true,
-                    footer: _BestMatchFooter(
-                      job: job,
-                      buttonLabel: newUserPushDetails ? 'View Details' : 'Request Interview',
-                      onPressed: newUserPushDetails
-                          ? () => _openDetails(context, job)
-                          : JobsMock.requestsLeft > 0
-                          ? () => _request(context, job)
-                          : null,
-                    ),
+                    footer: newUserViewDetails
+                        ? PmPillButton(
+                            label: 'View Details',
+                            onPressed: () => _openDetails(context, job),
+                          )
+                        : JobsMock.requestsLeft > 0
+                        ? PmPillButton(
+                            label: 'Request Interview',
+                            onPressed: () => _request(context, job),
+                          )
+                        : null,
                   ),
                 ],
               ],
               if (more.isNotEmpty) ...[
-                const _SectionTitle('More matches'),
+                _SectionTitle(newUserCompaniesNearby ? 'More jobs near you' : 'More matches'),
                 for (final (i, job) in more.indexed) ...[
                   if (i > 0) const SizedBox(height: 12),
                   JobCard(job: job, showDistance: true),
@@ -117,62 +128,11 @@ class _SectionTitle extends StatelessWidget {
       padding: EdgeInsets.only(top: first ? 0 : AppSpacing.lg, bottom: 12),
       child: Text(
         title,
-        style: AppTextStyles.bodyMediumSemiBold.copyWith(color: AppColors.grey700),
+        // Version D: bigger and darker, the same for every section.
+        style: newUserCompaniesNearby
+            ? AppTextStyles.textMdSemibold.copyWith(color: AppColors.grey900)
+            : AppTextStyles.bodyMediumSemiBold.copyWith(color: AppColors.grey700),
       ),
-    );
-  }
-}
-
-/// How many of the user's skills (from the web profile) match (version B only) + the card's button.
-class _BestMatchFooter extends StatelessWidget {
-  const _BestMatchFooter({required this.job, required this.buttonLabel, required this.onPressed});
-
-  final JobMatch job;
-  final String buttonLabel;
-
-  /// Null when no requests are left (version B): no button.
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (!newUserPushDetails) ...[
-          _Reason(
-            icon: PmIcons.briefcaseTick,
-            text: job.skillCount == 1
-                ? '1 of your skills matches'
-                : '${job.skillCount} of your skills match',
-          ),
-          if (onPressed != null) const SizedBox(height: AppSpacing.md),
-        ],
-        if (onPressed != null) PmPillButton(label: buttonLabel, onPressed: onPressed!),
-      ],
-    );
-  }
-}
-
-class _Reason extends StatelessWidget {
-  const _Reason({required this.icon, required this.text});
-
-  final String icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        PmIcon(icon, size: 20),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Text(
-            text,
-            style: AppTextStyles.bodyMediumRegular.copyWith(color: AppColors.grey700),
-          ),
-        ),
-      ],
     );
   }
 }

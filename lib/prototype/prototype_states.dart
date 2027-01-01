@@ -9,38 +9,57 @@ enum NewUserVersion {
   list,
 
   /// B — pushes the user to request: top 3 matches with Request Interview, similar jobs
-  /// in the chat, at most 5 waiting requests.
+  /// in the chat, at most 5 waiting requests. Request Interview on Job details shakes.
   push,
 
-  /// C — same as B, but the top 3 cards have View Details, and Request Interview on Job
-  /// details shakes to draw attention.
-  pushDetails,
-
-  /// D — same as C, but Jobs for You has no bottom bar until the user comes back from a
-  /// Job details page.
+  /// C — same as B, but the top 3 cards have View Details, and Jobs for You has no bottom
+  /// bar until the user comes back from a Job details page. Calm chat as in D, with three
+  /// matching jobs.
   barAfterDetails,
 
-  /// E — same as C, but on Jobs for You the bottom bar is collapsed to a round button at
-  /// the right; tap to open it.
-  collapsedBar,
+  /// D — same as B, with View Details on the top 3 cards, the bottom bar on Jobs for You
+  /// collapsed to a round button at the right (tap to open it), "3 companies near you need
+  /// your skills now" above the top 3, on Job details what happens next, pay per month and
+  /// "No CV needed", and a calm chat with what happens next, "Explore more jobs" and a toast
+  /// with the requests left.
+  companiesNearby,
 }
 
 bool get newUserFlow => newUserVersion != null;
 
-/// Versions B, C, D and E.
-bool get newUserPush => newUserVersion == NewUserVersion.push || newUserPushDetails;
+/// Versions B to D.
+bool get newUserPush => newUserVersion == NewUserVersion.push || newUserViewDetails;
 
-/// Versions C, D and E.
-bool get newUserPushDetails =>
-    newUserVersion == NewUserVersion.pushDetails || newUserBarAfterDetails || newUserCollapsedBar;
+/// Versions C and D: View Details on the top 3 cards; the request is on Job details.
+bool get newUserViewDetails => newUserBarAfterDetails || newUserCollapsedBar;
 
-/// Version D only.
+/// Version C only.
 bool get newUserBarAfterDetails => newUserVersion == NewUserVersion.barAfterDetails;
 
-/// Version E only.
-bool get newUserCollapsedBar => newUserVersion == NewUserVersion.collapsedBar;
+/// Version D only.
+bool get newUserCollapsedBar => newUserCompaniesNearby;
 
-/// "96% Skills Match" in versions B to E, "96% Match" everywhere else.
+/// Version D only.
+bool get newUserCompaniesNearby => newUserVersion == NewUserVersion.companiesNearby;
+
+/// Version D only: what happens next (Job details and chat), pay per month and "No CV
+/// needed" on Job details.
+bool get newUserNextSteps => newUserCompaniesNearby;
+
+/// Versions C and D: calm chat with what happens next, "Explore more jobs" and the requests
+/// left in a toast.
+bool get newUserCalmChat => newUserBarAfterDetails || newUserNextSteps;
+
+/// Version C only: three matching jobs in the chat, above "Explore more jobs".
+bool get newUserJobsInChat => newUserBarAfterDetails;
+
+/// Version C only: the steps (Request → Reply → Interview) above Request Interview.
+bool get newUserStepsAboveButton => newUserBarAfterDetails;
+
+/// Version C only: moving dots between Requested and Reply while the user waits.
+bool get newUserReplyAnimation => newUserBarAfterDetails;
+
+/// "96% Skills Match" in versions B to D, "96% Match" everywhere else.
 String matchLabel(int percent) => newUserPush ? '$percent% Skills Match' : '$percent% Match';
 
 /// PROTOTYPE ONLY — which design of a screen is showing. Each value is a version in

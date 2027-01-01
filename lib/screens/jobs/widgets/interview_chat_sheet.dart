@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app_routes.dart';
 import '../../../components/pm_icon.dart';
+import '../../../components/pm_pill_button.dart';
+import '../../../components/pm_toast.dart';
 import '../../../data/mock/job_details_mock.dart';
+import '../../../data/mock/jobs_mock.dart';
 import '../../../prototype/prototype_states.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_text_styles.dart';
@@ -71,12 +74,19 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
   /// New user flow, version B: progress and next jobs under the notice.
   var _next = false;
 
+  /// Versions C and D: toast with the requests left, at the top of the screen above
+  /// the chat; hides by itself.
+  OverlayEntry? _requestsToast;
+
   /// Only the guided tutorial gets an instant company reply.
   final _companyReplies = Walkthrough.isActive;
 
   /// Tutorial: the chat scrolls up when the invitation arrives, so its tooltip
   /// fits below the card without covering anything.
   final _scroll = ScrollController();
+
+  /// Version C: between my message, what happens next and the jobs.
+  static const _sectionGap = 40.0;
 
   /// Room under the invitation card for its tooltip (tutorial only).
   static const _tipRoom = 200.0;
@@ -114,6 +124,11 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
         }),
       );
     }
+    if (newUserCalmChat) {
+      _timers
+        ..add(Timer(const Duration(milliseconds: 3000), _showRequestsToast))
+        ..add(Timer(const Duration(milliseconds: 9000), _hideRequestsToast));
+    }
     if (!_companyReplies) return;
     _timers
       ..add(Timer(const Duration(milliseconds: 1800), () => _set(_Reply.typing)))
@@ -133,12 +148,44 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
     setState(() => _sent = true);
   }
 
+  void _showRequestsToast() {
+    if (!mounted) return;
+    final entry = OverlayEntry(
+      builder: (context) => Positioned(
+        left: 16,
+        right: 16,
+        top: MediaQuery.paddingOf(context).top + AppSpacing.md,
+        child: _SlideUp(
+          fromTop: true,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Center(
+              child: PmToast(
+                message: '${JobsMock.requestsLeft} of ${JobsMock.requestLimit} requests left',
+                detail: 'Resets after a reply, or in ${JobsMock.requestDays} days',
+                onClose: _hideRequestsToast,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    _requestsToast = entry;
+    Overlay.of(context).insert(entry);
+  }
+
+  void _hideRequestsToast() {
+    _requestsToast?.remove();
+    _requestsToast = null;
+  }
+
   void _set(_Reply value) {
     if (mounted) setState(() => _reply = value);
   }
 
   @override
   void dispose() {
+    _hideRequestsToast();
     for (final t in _timers) {
       t.cancel();
     }
@@ -150,6 +197,21 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
 
   void _onWalkStep() {
     if (Walkthrough.step.value == WalkStep.approveSchedule) _openInvite();
+  }
+
+  /// Versions C and D: closes the chat and Job details, back to Jobs for You.
+  void _exploreJobs() =>
+      Navigator.of(context)
+          .popUntil((route) => route.settings.name == AppRoutes.jobs || route.isFirst);
+
+  /// Version C: another job from the chat, in place of this one; back goes to Jobs for You.
+  void _openJob(JobMatch job) {
+    final nav = Navigator.of(context);
+    nav.pop();
+    nav.pushReplacementNamed(
+      AppRoutes.jobDetails,
+      arguments: JobDetailsArgs(JobDetailsVariant.requestInterview, jobTitle: job.title, job: job),
+    );
   }
 
   var _opened = false;
@@ -188,16 +250,36 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
                     child: _MyMessage(text: _message, time: 'Just now'),
                   ),
                 if (_notice) ...[
-                  const SizedBox(height: 20),
-                  const _SlideUp(
-                    child: _NoticeDivider(
-                      text: 'You’ll be notified once the company invites you to an interview',
-                    ),
+                  SizedBox(height: newUserJobsInChat ? _sectionGap : 20),
+                  _SlideUp(
+                    child: newUserCalmChat
+                        ? const ChatNextSteps()
+                        : const _NoticeDivider(
+                            text: 'You’ll be notified once the company invites you to an interview',
+                          ),
                   ),
                 ],
                 if (_next) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  _SlideUp(child: NextJobs(requestedTitle: widget.jobTitle)),
+                  SizedBox(height: newUserJobsInChat ? _sectionGap : AppSpacing.lg),
+                  _SlideUp(
+                    // Version C: three jobs first. Version D: no jobs in the chat.
+                    child: newUserCalmChat
+                        ? Column(
+                            children: [
+                              if (newUserJobsInChat) ChatJobs(onOpen: _openJob),
+                              PmPillButton(
+                                label: 'Explore more jobs',
+                                tone: newUserJobsInChat
+                                    ? PmPillTone.tertiary
+                                    : PmPillTone.secondary,
+                                trailingIcon: PmIcons.arrowRight20,
+                                fullWidth: false,
+                                onPressed: _exploreJobs,
+                              ),
+                            ],
+                          )
+                        : NextJobs(requestedTitle: widget.jobTitle),
+                  ),
                 ],
                 if (_reply == _Reply.typing) ...[
                   const SizedBox(height: 16),
@@ -233,11 +315,12 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
   }
 }
 
-/// New chat message: slides up from the bottom and fades in.
+/// New chat message: slides up from the bottom and fades in ([fromTop]: down from the top).
 class _SlideUp extends StatelessWidget {
-  const _SlideUp({required this.child});
+  const _SlideUp({required this.child, this.fromTop = false});
 
   final Widget child;
+  final bool fromTop;
 
   @override
   Widget build(BuildContext context) {
@@ -247,7 +330,7 @@ class _SlideUp extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (_, t, child) => Opacity(
         opacity: t.clamp(0, 1),
-        child: Transform.translate(offset: Offset(0, 80 * (1 - t)), child: child),
+        child: Transform.translate(offset: Offset(0, (fromTop ? -80 : 80) * (1 - t)), child: child),
       ),
       child: child,
     );
