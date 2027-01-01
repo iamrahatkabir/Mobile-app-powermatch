@@ -46,7 +46,7 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 39 | 2026-12-31 | **New user goal:** push new users to show interest in jobs right after login, so more of them get hired. Users create their profile on the **web** first (skills, city, distance, where they live), then download the app and log in, so the app already knows these. **"Interest" = asking for an interview.** Discuss the ideas with the user before designing. |
 | 40 | 2026-12-31 | New user → Show interest in a job: **Version A** = the first design, stays as is. **Version B** = the push version (best match with reasons, Request Interview on every card, next jobs in the chat). |
 | 41 | 2027-01-01 | New user Version B, less text: no "6 jobs match your profile" heading; best match card shows only **how many skills match** ("4 of your skills match"), no skill names, no "km from your home", no "Free. The company replies in chat." |
-| 42 | 2027-01-01 | New user Version B job cards: **salary on the left, city on the right**. |
+| 42 | 2027-01-01 | New user Version B job cards: salary on the left, city on the right. (Replaced by 59.) |
 | 43 | 2027-01-01 | New user Version B: the best match section shows the **top 3 matches** (was 1). |
 | 44 | 2027-01-01 | New user Version B: **Request Interview button only on the top 3 matches**, never on a match below **80%**. Other job cards have no button (replaces "on every card" in #40). |
 | 45 | 2027-01-01 | New user Version B: the top 3 cards also show the **distance beside the city** ("Copenhagen, 6 km"), like the other cards. |
@@ -63,3 +63,4 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 56 | 2027-01-01 | New user Versions B–E: the match label is **"96% Skills Match"** (was "96% Match") on the job cards, Job details and in the chat. |
 | 57 | 2027-01-01 | New user Version E: **no new navigation bar design**. The existing bar stays as it was; it is only collapsed, opens on click and collapses on scroll. |
 | 58 | 2027-01-01 | **Every version has its own URL** (`?design=show-interest-in-a-job&v=a`, `&v=b`, …); a refresh stays on that version, never back to the category page. |
+| 59 | 2027-01-01 | Job cards in all versions: **city on the left, salary on the right** (as in the original design). |

@@ -84,10 +84,9 @@ class JobCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Version B of the new user flow: salary on the left, city on the right.
-              Expanded(child: newUserPush ? salary : city),
+              Expanded(child: city),
               const SizedBox(width: 12),
-              Expanded(child: newUserPush ? city : salary),
+              Expanded(child: salary),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
