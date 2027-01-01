@@ -1,15 +1,13 @@
 import 'package:web/web.dart' as web;
 
-/// Replaces `?v=` in the address bar, keeping the path and the app's #/route.
-void setVersionInUrl(int version) {
-  final location = web.window.location;
-  final url = '${location.pathname}?v=$version${location.hash}';
-  web.window.history.replaceState(web.window.history.state, '', url);
-}
+/// Replaces the `?…` part of the address, keeping the path and the app's #/route.
+void setQueryInUrl(String query) => _replace('?$query');
 
-/// Removes `?v=` (landing page), so a refresh stays on the landing page.
-void clearVersionInUrl() {
+/// Removes the `?…` part (landing page), so a refresh stays on the landing page.
+void clearQueryInUrl() => _replace('');
+
+void _replace(String search) {
   final location = web.window.location;
-  final url = '${location.pathname}${location.hash}';
+  final url = '${location.pathname}$search${location.hash}';
   web.window.history.replaceState(web.window.history.state, '', url);
 }

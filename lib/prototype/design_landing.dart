@@ -25,7 +25,7 @@ class DesignLanding extends StatelessWidget {
   static void show() {
     openRoute(AppRoutes.login);
     currentDesign.value = null;
-    clearVersionInUrl();
+    clearQueryInUrl();
     visible.value = true;
   }
 

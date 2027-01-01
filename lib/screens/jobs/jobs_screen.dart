@@ -21,7 +21,7 @@ import 'widgets/new_user_job_list.dart';
 /// profile incomplete (11558:22334), no matches (11558:22402), matches (11444:248931).
 /// New user flow, versions C and D: the bottom bar hides on scroll down and shows on scroll
 /// up. Version D: no bar at all until the user comes back from a Job details page.
-/// Version E: the bar is a round button at the right; tap opens it, scrolling down closes it.
+/// Version E: the bar is a round button at the right; tap opens it, scrolling closes it.
 class JobsScreen extends StatefulWidget {
   const JobsScreen({super.key});
 
@@ -58,7 +58,7 @@ class _JobsScreenState extends State<JobsScreen> {
   bool _onScroll(ScrollNotification scroll) {
     if (!_hidesBar || _noBarYet || scroll.metrics.axis != Axis.vertical) return false;
     if (newUserCollapsedBar) {
-      if (scroll is UserScrollNotification && scroll.direction == ScrollDirection.reverse) {
+      if (scroll is UserScrollNotification && scroll.direction != ScrollDirection.idle) {
         _setBarExpanded(false);
       }
       return false;

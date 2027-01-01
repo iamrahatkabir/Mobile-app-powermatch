@@ -24,6 +24,9 @@ class PmBottomNavBar extends StatelessWidget {
   final PmNavTab active;
   final ValueChanged<PmNavTab>? onTap;
 
+  /// Without the phone's own bottom inset.
+  static const height = 64.0;
+
   static const _icons = {
     PmNavTab.home: PmIcons.menu,
     PmNavTab.jobs: PmIcons.briefcase,
@@ -47,7 +50,7 @@ class PmBottomNavBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Container(
-          height: 64,
+          height: height,
           // Figma: 10px side inset, items spread evenly between.
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(

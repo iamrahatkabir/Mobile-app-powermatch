@@ -29,6 +29,10 @@ class Design {
   final String title;
   final List<DesignVersion> versions;
 
+  /// Name in the link: "Show interest in a job" → show-interest-in-a-job.
+  String get slug =>
+      title.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+
   void openVersion(int index) {
     currentDesign.value = (this, index);
     versions[index].open();
@@ -70,11 +74,10 @@ void openRoute(
 DesignVersion _version(String description, String route, [Object? argument]) =>
     DesignVersion(description, () => openRoute(route, argument: argument));
 
-DesignVersion _tutorial(int version, String description) =>
-    DesignVersion(description, () {
-      newUserVersion = null;
-      Walkthrough.arm(version: version);
-    });
+DesignVersion _tutorial(int version, String description) => DesignVersion(description, () {
+  newUserVersion = null;
+  Walkthrough.arm(version: version);
+});
 
 /// Tutorials are not on the landing page anymore; they open only from a ?v=1…5 link.
 /// Tutorial v5.
@@ -170,3 +173,24 @@ final designCategories = [
     ]),
   ]),
 ];
+
+/// Link of a landing page design, e.g. design=show-interest-in-a-job&v=b.
+/// Null for tutorials, which have their own links (?v=1…5).
+String? designQuery(Design design, int version) {
+  if (!designCategories.any((category) => category.designs.contains(design))) return null;
+  final letter = String.fromCharCode(97 + version); // a, b, c…
+  return 'design=${design.slug}${design.versions.length > 1 ? '&v=$letter' : ''}';
+}
+
+/// The design and version a link points to; an unknown version opens version A.
+(Design, int)? designFromQuery(Map<String, String> query) {
+  for (final category in designCategories) {
+    for (final design in category.designs) {
+      if (design.slug != query['design']) continue;
+      final v = query['v']?.toLowerCase() ?? '';
+      final index = v.length == 1 ? v.codeUnitAt(0) - 97 : 0;
+      return (design, index >= 0 && index < design.versions.length ? index : 0);
+    }
+  }
+  return null;
+}

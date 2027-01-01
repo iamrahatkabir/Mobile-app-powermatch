@@ -146,3 +146,5 @@ Format: `YYYY-MM-DD — what changed — files`
 - 2027-01-01 — New user Version D: C without the bottom bar until the user comes back from a job — lib/screens/jobs/{jobs_screen,job_details_screen}.dart, lib/data/mock/jobs_mock.dart, lib/prototype/*, docs/*, CLAUDE.md
 - 2027-01-01 — New user Version E: C with the bottom bar collapsed to a round button at the right (tap to open) — lib/components/{pm_collapsible_nav_bar,pm_bottom_nav_bar}.dart, lib/screens/jobs/jobs_screen.dart, lib/prototype/*, docs/*, CLAUDE.md
 - 2027-01-01 — New user Versions B–E: "96% Match" → "96% Skills Match" (`matchLabel`) — lib/prototype/prototype_states.dart, lib/screens/jobs/{job_details_screen,widgets/job_card,widgets/request_interview_widgets}.dart, docs/*
+- 2027-01-01 — New user Version E: the collapsed button opens into the normal bottom bar; any scroll collapses it — lib/components/{pm_collapsible_nav_bar,pm_bottom_nav_bar}.dart, lib/screens/jobs/jobs_screen.dart, docs/*
+- 2027-01-01 — Own URL per design version; refresh stays on it — lib/main.dart, lib/prototype/{design_categories,design_landing}.dart, lib/prototype/version_url/*, docs/INSTRUCTIONS.md, CLAUDE.md

@@ -61,3 +61,5 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 54 | 2027-01-01 | New user **Version D** = same as C, but **no bottom navigation bar on Jobs for You at first**; it appears once the user has opened a job details page and gone back. |
 | 55 | 2027-01-01 | New user **Version E** = same as C, but the **navigation bar is collapsed at the right** on Jobs for You. |
 | 56 | 2027-01-01 | New user Versions B–E: the match label is **"96% Skills Match"** (was "96% Match") on the job cards, Job details and in the chat. |
+| 57 | 2027-01-01 | New user Version E: **no new navigation bar design**. The existing bar stays as it was; it is only collapsed, opens on click and collapses on scroll. |
+| 58 | 2027-01-01 | **Every version has its own URL** (`?design=show-interest-in-a-job&v=a`, `&v=b`, …); a refresh stays on that version, never back to the category page. |

@@ -5,8 +5,8 @@ import '../theme/app_theme.dart';
 import 'pm_bottom_nav_bar.dart';
 import 'pm_icon.dart';
 
-/// Navigation bar collapsed to a round button at the bottom right, with the icon of the
-/// current page. Tap → opens to the left into a full bar. Use with `extendBody: true`.
+/// The normal [PmBottomNavBar], collapsed to a round button at the bottom right with the
+/// icon of the current page. Tap → opens into the bar. Use with `extendBody: true`.
 class PmCollapsibleNavBar extends StatelessWidget {
   const PmCollapsibleNavBar({
     super.key,
@@ -25,48 +25,53 @@ class PmCollapsibleNavBar extends StatelessWidget {
   /// Another tab was tapped. The current tab only collapses the bar.
   final ValueChanged<PmNavTab> onTap;
 
-  static const _size = 56.0;
+  static const _buttonSize = 56.0;
   static const _duration = Duration(milliseconds: 280);
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
-        child: SizedBox(
-          height: _size,
-          child: LayoutBuilder(
-            builder: (context, box) => Align(
-              alignment: Alignment.centerRight,
-              child: AnimatedContainer(
-                duration: _duration,
-                curve: Curves.easeOutCubic,
-                width: expanded ? box.maxWidth : _size,
-                height: _size,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  border: Border.all(color: AppColors.grey200),
-                  boxShadow: AppShadows.dropShadow24,
-                ),
-                child: Stack(
-                  children: [
-                    // Full bar, uncovered from the right as the button opens.
-                    Positioned(
-                      top: 0,
-                      bottom: 0,
-                      right: 0,
-                      width: box.maxWidth - 2, // minus the border
-                      child: _fade(visible: expanded, child: _tabs()),
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    final barHeight = PmBottomNavBar.height + safeBottom;
+    return SizedBox(
+      height: _buttonSize + AppSpacing.md + safeBottom,
+      child: LayoutBuilder(
+        builder: (context, box) => Align(
+          alignment: Alignment.bottomRight,
+          child: AnimatedContainer(
+            duration: _duration,
+            curve: Curves.easeOutCubic,
+            width: expanded ? box.maxWidth : _buttonSize,
+            height: expanded ? barHeight : _buttonSize,
+            margin: expanded
+                ? EdgeInsets.zero
+                : EdgeInsets.only(right: AppSpacing.md, bottom: AppSpacing.md + safeBottom),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(expanded ? 0 : _buttonSize / 2),
+              boxShadow: expanded ? AppShadows.bottomBar : AppShadows.dropShadow24,
+            ),
+            child: Stack(
+              children: [
+                // The bar, uncovered from the right as the button opens.
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  width: box.maxWidth,
+                  height: barHeight,
+                  child: _fade(
+                    visible: expanded,
+                    child: PmBottomNavBar(
+                      tabs: tabs,
+                      active: active,
+                      onTap: (tab) => tab == active ? onExpandedChanged(false) : onTap(tab),
                     ),
-                    Positioned.fill(
-                      child: _fade(visible: !expanded, child: _button()),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                Positioned.fill(
+                  child: _fade(visible: !expanded, child: _button()),
+                ),
+              ],
             ),
           ),
         ),
@@ -89,25 +94,6 @@ class PmCollapsibleNavBar extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => onExpandedChanged(true),
       child: Center(child: PmIcon(PmBottomNavBar.iconFor(active, true), size: 24)),
-    ),
-  );
-
-  Widget _tabs() => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 10),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        for (final tab in tabs)
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => tab == active ? onExpandedChanged(false) : onTap(tab),
-            child: SizedBox(
-              width: 64,
-              height: _size,
-              child: Center(child: PmIcon(PmBottomNavBar.iconFor(tab, tab == active), size: 24)),
-            ),
-          ),
-      ],
     ),
   );
 }
