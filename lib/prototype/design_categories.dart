@@ -94,7 +94,7 @@ final earlierTutorials = Design('Applicant first login', [
 /// First login without a tutorial: Login → Jobs for You → Job details → chat.
 final newUserShowInterest = Design('Show interest in a job', [
   _newUser(NewUserVersion.list, 'Job list'),
-  _newUser(NewUserVersion.push, 'Best match + next jobs'),
+  _newUser(NewUserVersion.push, 'Best match + skills on the cards'),
   _newUser(NewUserVersion.barAfterDetails, 'Navigation bar after first job'),
   _newUser(NewUserVersion.companiesNearby, 'Companies near you + what happens next'),
 ]);

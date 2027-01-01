@@ -181,3 +181,7 @@ Format: `YYYY-MM-DD — what changed — files`
 - 2027-01-01 — New user Version C: moving dots between Requested and Reply — lib/screens/jobs/widgets/request_interview_widgets.dart, lib/prototype/prototype_states.dart, docs/*, CLAUDE.md
 - 2027-01-01 — New user Version C: paper plane travels from Requested to Reply instead of the dots — lib/screens/jobs/widgets/request_interview_widgets.dart, docs/*, CLAUDE.md
 - 2027-01-01 — New user Version C: back to the three moving dots, paper plane removed — lib/screens/jobs/widgets/request_interview_widgets.dart, docs/*, CLAUDE.md
+- 2027-01-02 — New user Version B: "Skills required" with every skill on the job cards — lib/screens/jobs/widgets/job_card.dart, lib/data/mock/jobs_mock.dart, lib/prototype/prototype_states.dart, docs/*, CLAUDE.md
+- 2027-01-02 — New user Version B: skill badges moved under the match score, "Skills required" title removed — lib/screens/jobs/widgets/job_card.dart, docs/*
+- 2027-01-02 — New user Version B: chat of Version D; removed `NextJobs`, requests come back after 7 days in all versions — lib/screens/jobs/widgets/interview_chat_sheet.dart, lib/screens/jobs/widgets/request_interview_widgets.dart, lib/data/mock/jobs_mock.dart, lib/prototype/*, docs/*, CLAUDE.md
+- 2027-01-02 — New user Version B: "Requested" button on the card, no requests left card, steps above the button on Job details — lib/screens/jobs/widgets/new_user_job_list.dart, job_card.dart, request_interview_widgets.dart, lib/screens/jobs/job_details_screen.dart, lib/prototype/prototype_states.dart, docs/*, CLAUDE.md

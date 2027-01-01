@@ -8,8 +8,9 @@ enum NewUserVersion {
   /// A — plain job list; request from Job details.
   list,
 
-  /// B — pushes the user to request: top 3 matches with Request Interview, similar jobs
-  /// in the chat, at most 5 waiting requests. Request Interview on Job details shakes.
+  /// B — pushes the user to request: top 3 matches with Request Interview, calm chat
+  /// as in D, at most 5 waiting requests. Request Interview on Job details shakes. The
+  /// cards name every required skill.
   push,
 
   /// C — same as B, but the top 3 cards have View Details, and Jobs for You has no bottom
@@ -27,8 +28,16 @@ enum NewUserVersion {
 
 bool get newUserFlow => newUserVersion != null;
 
-/// Versions B to D.
+/// Versions B to D. Also the calm chat: what happens next, "Explore more jobs" and the
+/// requests left in a toast.
 bool get newUserPush => newUserVersion == NewUserVersion.push || newUserViewDetails;
+
+/// Version B only: all required skills by name on the job cards.
+bool get newUserSkillsOnCards => newUserVersion == NewUserVersion.push;
+
+/// Version B only: requested jobs keep their place on Jobs for You and their button says
+/// "Requested"; no requests left card. Withdrawing is on Job details.
+bool get newUserRequestedInPlace => newUserVersion == NewUserVersion.push;
 
 /// Versions C and D: View Details on the top 3 cards; the request is on Job details.
 bool get newUserViewDetails => newUserBarAfterDetails || newUserCollapsedBar;
@@ -46,18 +55,15 @@ bool get newUserCompaniesNearby => newUserVersion == NewUserVersion.companiesNea
 /// needed" on Job details.
 bool get newUserNextSteps => newUserCompaniesNearby;
 
-/// Versions C and D: calm chat with what happens next, "Explore more jobs" and the requests
-/// left in a toast.
-bool get newUserCalmChat => newUserBarAfterDetails || newUserNextSteps;
-
 /// Version C only: three matching jobs in the chat, above "Explore more jobs".
 bool get newUserJobsInChat => newUserBarAfterDetails;
 
-/// Version C only: the steps (Request → Reply → Interview) above Request Interview.
-bool get newUserStepsAboveButton => newUserBarAfterDetails;
+/// Versions B and C: the steps (Request → Reply → Interview) above Request Interview, with
+/// moving dots between Requested and Reply while the user waits.
+bool get newUserStepsAboveButton => newUserRequestedInPlace || newUserBarAfterDetails;
 
-/// Version C only: moving dots between Requested and Reply while the user waits.
-bool get newUserReplyAnimation => newUserBarAfterDetails;
+/// Version C only: the same moving dots in the chat.
+bool get newUserChatReplyAnimation => newUserBarAfterDetails;
 
 /// "96% Skills Match" in versions B to D, "96% Match" everywhere else.
 String matchLabel(int percent) => newUserPush ? '$percent% Skills Match' : '$percent% Match';

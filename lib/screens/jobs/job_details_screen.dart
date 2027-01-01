@@ -723,7 +723,7 @@ class _RequestInterviewBar extends StatelessWidget {
     return _BottomBar(
       children: [
         if (newUserStepsAboveButton) ...[
-          RequestStepsRow(requested: requested),
+          RequestStepsRow(requested: requested, animated: true),
           const SizedBox(height: AppSpacing.md),
         ],
         WalkTarget(

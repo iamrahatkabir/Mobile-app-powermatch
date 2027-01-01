@@ -1,5 +1,3 @@
-import '../../prototype/prototype_states.dart';
-
 import 'package:flutter/foundation.dart';
 
 /// Where the candidate is with a job.
@@ -17,6 +15,7 @@ class JobMatch {
     this.status = JobStatus.none,
     this.rejectReason,
     this.distanceKm,
+    this.requiredSkills = const [],
   });
 
   final String title;
@@ -30,6 +29,9 @@ class JobMatch {
 
   /// Distance from the user's home (from their profile).
   final int? distanceKm;
+
+  /// Every skill the job asks for ([skills] is the short text, e.g. "Renovering, +2").
+  final List<String> requiredSkills;
 }
 
 /// Mock values for the Jobs screens (Figma 11278:18289).
@@ -52,6 +54,7 @@ class JobsMock {
   static const tutorialJob = JobMatch(
     title: 'Carpenter',
     skills: 'Renovering, Tilbygninger, +2',
+    requiredSkills: ['Renovering', 'Tilbygninger', 'Beklædning', 'Gulvreparation og udskiftning'],
     city: 'Copenhagen',
     salary: 'DKK 290',
     matchPercent: 96,
@@ -83,6 +86,7 @@ class JobsMock {
     JobMatch(
       title: 'Spjæld og Service',
       skills: 'Gulvreparation og udskiftning, +2',
+      requiredSkills: ['Gulvreparation og udskiftning', 'Beklædning', 'Renovering'],
       city: 'Copenhagen',
       salary: 'DKK 290',
       matchPercent: 89,
@@ -92,6 +96,7 @@ class JobsMock {
     JobMatch(
       title: 'Tagarbejde',
       skills: 'Gulvreparation og udskiftning',
+      requiredSkills: ['Gulvreparation og udskiftning'],
       city: 'Copenhagen',
       salary: 'DKK 290',
       matchPercent: 82,
@@ -100,6 +105,7 @@ class JobsMock {
     JobMatch(
       title: 'Tilbygninger',
       skills: 'Beklædning',
+      requiredSkills: ['Beklædning'],
       city: 'Copenhagen',
       salary: 'DKK 290',
       matchPercent: 80,
@@ -108,6 +114,7 @@ class JobsMock {
     JobMatch(
       title: 'Gipsarbejde',
       skills: 'Beklædning, Gipsarbejde',
+      requiredSkills: ['Beklædning', 'Gipsarbejde'],
       city: 'Copenhagen',
       salary: 'DKK 290',
       matchPercent: 74,
@@ -116,6 +123,7 @@ class JobsMock {
     JobMatch(
       title: 'Renovering',
       skills: 'Beklædning, Gipsarbejde, +1',
+      requiredSkills: ['Beklædning', 'Gipsarbejde', 'Nedrivning og tilretning'],
       city: 'Copenhagen',
       salary: 'DKK 290',
       matchPercent: 72,
@@ -129,6 +137,7 @@ class JobsMock {
     const JobMatch(
       title: 'Nybyg',
       skills: 'Gulvreparation og udskiftning, +2',
+      requiredSkills: ['Gulvreparation og udskiftning', 'Tilbygninger', 'Beklædning'],
       city: 'Copenhagen',
       salary: 'DKK 290',
       matchPercent: 86,
@@ -137,6 +146,7 @@ class JobsMock {
     const JobMatch(
       title: 'Gulvarbejde',
       skills: 'Gulvreparation og udskiftning, +1',
+      requiredSkills: ['Gulvreparation og udskiftning', 'Nedrivning og tilretning'],
       city: 'Copenhagen',
       salary: 'DKK 290',
       matchPercent: 84,
@@ -148,18 +158,10 @@ class JobsMock {
   /// back when the company accepts or rejects it, or after [requestDays] without an answer.
   static const requestLimit = 5;
 
-  /// 7 in versions C and D, 5 in version B.
-  static int get requestDays => newUserCalmChat ? 7 : 5;
+  static const requestDays = 7;
 
   static int get requestsLeft =>
       (requestLimit - interviewRequested.value.length).clamp(0, requestLimit);
-
-  /// Weekday the first request comes back. Mock: all requests were sent today.
-  static String get nextRequestDay {
-    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    final now = DateTime.now();
-    return days[DateTime(now.year, now.month, now.day + requestDays).weekday - 1];
-  }
 
   /// Lowest match score that gets a Request Interview button (new user version B).
   static const minRequestMatch = 80;

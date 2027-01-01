@@ -71,10 +71,10 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
   /// "You'll be notified…" divider shown under the request.
   var _notice = false;
 
-  /// New user flow, version B: progress and next jobs under the notice.
+  /// New user flow, versions B to D: "Explore more jobs" under what happens next.
   var _next = false;
 
-  /// Versions C and D: toast with the requests left, at the top of the screen above
+  /// Versions B to D: toast with the requests left, at the top of the screen above
   /// the chat; hides by itself.
   OverlayEntry? _requestsToast;
 
@@ -123,8 +123,6 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
           if (mounted) setState(() => _next = true);
         }),
       );
-    }
-    if (newUserCalmChat) {
       _timers
         ..add(Timer(const Duration(milliseconds: 3000), _showRequestsToast))
         ..add(Timer(const Duration(milliseconds: 9000), _hideRequestsToast));
@@ -199,7 +197,7 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
     if (Walkthrough.step.value == WalkStep.approveSchedule) _openInvite();
   }
 
-  /// Versions C and D: closes the chat and Job details, back to Jobs for You.
+  /// Versions B to D: closes the chat (and Job details), back to Jobs for You.
   void _exploreJobs() =>
       Navigator.of(context)
           .popUntil((route) => route.settings.name == AppRoutes.jobs || route.isFirst);
@@ -252,7 +250,7 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
                 if (_notice) ...[
                   SizedBox(height: newUserJobsInChat ? _sectionGap : 20),
                   _SlideUp(
-                    child: newUserCalmChat
+                    child: newUserPush
                         ? const ChatNextSteps()
                         : const _NoticeDivider(
                             text: 'You’ll be notified once the company invites you to an interview',
@@ -262,23 +260,19 @@ class _InterviewChatSheetState extends State<InterviewChatSheet> {
                 if (_next) ...[
                   SizedBox(height: newUserJobsInChat ? _sectionGap : AppSpacing.lg),
                   _SlideUp(
-                    // Version C: three jobs first. Version D: no jobs in the chat.
-                    child: newUserCalmChat
-                        ? Column(
-                            children: [
-                              if (newUserJobsInChat) ChatJobs(onOpen: _openJob),
-                              PmPillButton(
-                                label: 'Explore more jobs',
-                                tone: newUserJobsInChat
-                                    ? PmPillTone.tertiary
-                                    : PmPillTone.secondary,
-                                trailingIcon: PmIcons.arrowRight20,
-                                fullWidth: false,
-                                onPressed: _exploreJobs,
-                              ),
-                            ],
-                          )
-                        : NextJobs(requestedTitle: widget.jobTitle),
+                    // Version C: three jobs first. Versions B and D: no jobs in the chat.
+                    child: Column(
+                      children: [
+                        if (newUserJobsInChat) ChatJobs(onOpen: _openJob),
+                        PmPillButton(
+                          label: 'Explore more jobs',
+                          tone: newUserJobsInChat ? PmPillTone.tertiary : PmPillTone.secondary,
+                          trailingIcon: PmIcons.arrowRight20,
+                          fullWidth: false,
+                          onPressed: _exploreJobs,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
                 if (_reply == _Reply.typing) ...[

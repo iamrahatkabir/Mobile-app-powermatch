@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../components/pm_badge.dart';
 import '../../../components/pm_icon.dart';
 import '../../../components/pm_pill_button.dart';
 import '../../../data/mock/jobs_mock.dart';
@@ -79,9 +78,7 @@ class RequestLimitText extends StatelessWidget {
   Widget build(BuildContext context) {
     return _TitleAndText(
       title: 'You’ve used your ${JobsMock.requestLimit} requests',
-      text:
-          'You can send a new one when a company replies, or '
-          '${newUserCalmChat ? 'in ${JobsMock.requestDays} days' : 'on ${JobsMock.nextRequestDay}'}.',
+      text: 'You can send a new one when a company replies, or in ${JobsMock.requestDays} days.',
     );
   }
 }
@@ -101,106 +98,6 @@ class _TitleAndText extends StatelessWidget {
         const SizedBox(height: 2),
         Text(text, style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500)),
       ],
-    );
-  }
-}
-
-/// Chat, after a request is sent: requests left and the next two best jobs, each requested
-/// with one tap without leaving the chat. No jobs when no requests are left.
-class NextJobs extends StatefulWidget {
-  const NextJobs({super.key, required this.requestedTitle});
-
-  /// The job this chat is about.
-  final String requestedTitle;
-
-  @override
-  State<NextJobs> createState() => _NextJobsState();
-}
-
-class _NextJobsState extends State<NextJobs> {
-  /// Picked once, so a job stays in place after it's requested.
-  late final _jobs = JobsMock.requestsLeft == 0
-      ? const <JobMatch>[]
-      : JobsMock.openNewUserMatches
-            .where(
-              (job) =>
-                  job.title != widget.requestedTitle &&
-                  job.matchPercent >= JobsMock.minRequestMatch,
-            )
-            .take(2)
-            .toList();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const RequestsLeft(),
-        if (_jobs.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.lg),
-          Text('More jobs that match you', style: AppTextStyles.bodyMediumSemiBold),
-          for (final job in _jobs) ...[const SizedBox(height: 12), _NextJobCard(job: job)],
-        ],
-      ],
-    );
-  }
-}
-
-class _NextJobCard extends StatelessWidget {
-  const _NextJobCard({required this.job});
-
-  final JobMatch job;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.grey200),
-      ),
-      child: ValueListenableBuilder(
-        valueListenable: JobsMock.interviewRequested,
-        builder: (context, requested, _) {
-          final done = requested.contains(job.title);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      job.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodyLargeMedium,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  if (done)
-                    const PmBadge(label: 'Interview Requested', tone: PmBadgeTone.grey)
-                  else
-                    PmBadge(label: matchLabel(job.matchPercent), tone: PmBadgeTone.success),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '${job.city}, ${job.distanceKm} km  •  ${job.salary}',
-                style: AppTextStyles.bodySmallRegular.copyWith(color: AppColors.grey500),
-              ),
-              if (!done && JobsMock.requestsLeft > 0) ...[
-                const SizedBox(height: 12),
-                PmPillButton(
-                  label: 'Request Interview',
-                  tone: PmPillTone.secondary,
-                  onPressed: () => JobsMock.setInterviewRequested(job.title, true),
-                ),
-              ],
-            ],
-          );
-        },
-      ),
     );
   }
 }
@@ -294,7 +191,7 @@ class _StepTile extends StatelessWidget {
   }
 }
 
-/// Versions C and D, chat: what happens next, in the style of the chat's own "Interview
+/// Versions B to D, chat: what happens next, in the style of the chat's own "Interview
 /// requested" line.
 class ChatNextSteps extends StatelessWidget {
   const ChatNextSteps({super.key});
@@ -305,17 +202,20 @@ class ChatNextSteps extends StatelessWidget {
       title: 'What happens next',
       // Not a promise: companies can take longer.
       text: 'Companies usually reply within ${JobsMock.requestDays} days',
-      child: const RequestStepsRow(requested: true),
+      child: RequestStepsRow(requested: true, animated: newUserChatReplyAnimation),
     );
   }
 }
 
 /// The steps on one line, small and grey: Request → Reply → Interview. After the request the
-/// first step is ticked. In the chat, and in version C above Request Interview.
+/// first step is ticked. In the chat, and in versions B and C above Request Interview.
 class RequestStepsRow extends StatelessWidget {
-  const RequestStepsRow({super.key, required this.requested});
+  const RequestStepsRow({super.key, required this.requested, this.animated = false});
 
   final bool requested;
+
+  /// Moving dots instead of the arrow between Requested and Reply.
+  final bool animated;
 
   static const _iconSize = 20.0;
 
@@ -328,7 +228,7 @@ class RequestStepsRow extends StatelessWidget {
           _step(const PmIcon(PmIcons.verify, size: _iconSize), 'Requested')
         else
           _step(_greyIcon(PmIcons.briefcaseOrange), 'Request'),
-        if (requested && newUserReplyAnimation)
+        if (requested && animated)
           const _WaitingDots()
         else
           const PmIcon(PmIcons.arrowRight14, size: 14),

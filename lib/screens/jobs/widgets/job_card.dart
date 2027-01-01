@@ -77,7 +77,12 @@ class JobCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(job: job, featured: featured),
+          _Header(
+            job: job,
+            featured: featured,
+            // The button already says "Requested".
+            hideRequested: newUserRequestedInPlace && footer != null,
+          ),
           const SizedBox(height: AppSpacing.md),
           const Divider(height: 1, thickness: 1, color: AppColors.grey200),
           const SizedBox(height: AppSpacing.md),
@@ -94,6 +99,10 @@ class JobCard extends StatelessWidget {
             _RejectReason(reason: job.rejectReason ?? '')
           else
             _MatchScore(percent: job.matchPercent),
+          if (_namesSkills(job)) ...[
+            const SizedBox(height: 12),
+            _RequiredSkills(skills: job.requiredSkills),
+          ],
           if (footer != null) ...[const SizedBox(height: AppSpacing.md), footer!],
         ],
       ),
@@ -101,11 +110,33 @@ class JobCard extends StatelessWidget {
   }
 }
 
+/// New user version B: every required skill by name, instead of the short text.
+bool _namesSkills(JobMatch job) => newUserSkillsOnCards && job.requiredSkills.isNotEmpty;
+
+/// One grey pill per required skill, under the match score.
+class _RequiredSkills extends StatelessWidget {
+  const _RequiredSkills({required this.skills});
+
+  final List<String> skills;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [for (final skill in skills) PmBadge(label: skill, tone: PmBadgeTone.grey)],
+    );
+  }
+}
+
 class _Header extends StatelessWidget {
-  const _Header({required this.job, required this.featured});
+  const _Header({required this.job, required this.featured, this.hideRequested = false});
 
   final JobMatch job;
   final bool featured;
+
+  /// No "Interview Requested" badge.
+  final bool hideRequested;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +151,7 @@ class _Header extends StatelessWidget {
       JobStatus.offer => const PmBadge(label: 'Offer', tone: PmBadgeTone.success),
       JobStatus.interview => const PmBadge(label: 'Interview', tone: PmBadgeTone.info),
       JobStatus.rejected => const PmBadge(label: 'Rejected', tone: PmBadgeTone.error),
-      JobStatus.none when interviewRequested => const PmBadge(
+      JobStatus.none when interviewRequested && !hideRequested => const PmBadge(
         label: 'Interview Requested',
         tone: PmBadgeTone.grey,
       ),
@@ -138,14 +169,16 @@ class _Header extends StatelessWidget {
                 job.title,
                 style: featured ? AppTextStyles.headingH5 : AppTextStyles.bodyLargeMedium,
               ),
-              const SizedBox(height: 2),
-              Text(
-                job.skills,
-                style: AppTextStyles.bodySmallRegular.copyWith(
-                  color: AppColors.grey500,
-                  height: 16 / 12,
+              if (!_namesSkills(job)) ...[
+                const SizedBox(height: 2),
+                Text(
+                  job.skills,
+                  style: AppTextStyles.bodySmallRegular.copyWith(
+                    color: AppColors.grey500,
+                    height: 16 / 12,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

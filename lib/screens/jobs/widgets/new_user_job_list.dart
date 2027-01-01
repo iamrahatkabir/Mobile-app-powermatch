@@ -14,22 +14,32 @@ import 'request_interview_widgets.dart';
 
 /// Jobs for You, new user flow version B: the top 3 matches with Request Interview, then
 /// the other matches without a button. Only matches of 80% or
-/// more get into the top 3. Requested jobs move to the bottom, the next best moves up.
+/// more get into the top 3. Requested jobs stay in place with a "Requested" button; the
+/// request is withdrawn on Job details.
 /// At most [JobsMock.requestLimit] requests can wait at a time; then the buttons go away.
 /// Version D: the heading of the top 3 says how many companies need the user.
-/// Versions C and D: the top 3 cards have View Details instead; the request is on Job details.
+/// Versions C and D: the top 3 cards have View Details instead; the request is on Job
+/// details. Requested jobs move to the bottom, the next best moves up.
 class NewUserJobList extends StatelessWidget {
   const NewUserJobList({super.key});
 
   static const _bestCount = 3;
 
-  /// Sends the request and opens the chat; back on the list, the new best match shows.
+  /// Sends the request and opens the chat.
   Future<void> _request(BuildContext context, JobMatch job) async {
     JobsMock.setInterviewRequested(job.title, true);
     await InterviewChatSheet.show(context, jobTitle: job.title);
-    if (!context.mounted) return;
-    Scrollable.of(context).position
-        .animateTo(0, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
+  }
+
+  /// Button of a top 3 card. "Requested" is not a button: a tap opens Job details, like the
+  /// rest of the card.
+  Widget? _footer(BuildContext context, JobMatch job, {required bool requested}) {
+    if (newUserViewDetails) {
+      return PmPillButton(label: 'View Details', onPressed: () => _openDetails(context, job));
+    }
+    if (requested) return const PmPillButton(label: 'Requested', onPressed: null);
+    if (JobsMock.requestsLeft == 0) return null;
+    return PmPillButton(label: 'Request Interview', onPressed: () => _request(context, job));
   }
 
   /// Version D: [count] is the number of cards below (one company each), so it is always true.
@@ -54,7 +64,9 @@ class NewUserJobList extends StatelessWidget {
       child: ValueListenableBuilder(
         valueListenable: JobsMock.interviewRequested,
         builder: (context, requested, _) {
-          final open = JobsMock.openNewUserMatches;
+          final open = newUserRequestedInPlace
+              ? JobsMock.newUserPushMatches
+              : JobsMock.openNewUserMatches;
           final best = open
               .where((job) => job.matchPercent >= JobsMock.minRequestMatch)
               .take(_bestCount)
@@ -62,9 +74,9 @@ class NewUserJobList extends StatelessWidget {
           final more = open.skip(best.length).toList();
           final sent = [
             for (final job in JobsMock.newUserPushMatches)
-              if (requested.contains(job.title)) job,
+              if (!newUserRequestedInPlace && requested.contains(job.title)) job,
           ];
-          // Version D shows the requests left only as a toast in the chat.
+          // Versions B and D show the requests left only as a toast in the chat.
           final showRequestsLeft = sent.isNotEmpty && !newUserNextSteps;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,17 +90,7 @@ class NewUserJobList extends StatelessWidget {
                     job: job,
                     featured: true,
                     showDistance: true,
-                    footer: newUserViewDetails
-                        ? PmPillButton(
-                            label: 'View Details',
-                            onPressed: () => _openDetails(context, job),
-                          )
-                        : JobsMock.requestsLeft > 0
-                        ? PmPillButton(
-                            label: 'Request Interview',
-                            onPressed: () => _request(context, job),
-                          )
-                        : null,
+                    footer: _footer(context, job, requested: requested.contains(job.title)),
                   ),
                 ],
               ],
