@@ -96,3 +96,4 @@ Rules the user gave during conversations. Follow all of them. Newest at bottom. 
 | 89 | 2027-01-02 | New user **"Incomplete profile"** (named just that): same design as Loading screen; tells users they get **no job matches until the profile is complete**; primary button to complete it. Next steps to come from user. |
 | 90 | 2027-01-02 | Complete Profile opens the checklist **"A complete profile gets more job offers"** (Figma 24963:56114, chosen from 3 designs on that page) + reward popup for each step + done state. |
 | 91 | 2027-01-02 | Incomplete profile: after all 5 checklist steps, the popup closes and the **Loading screen** appears while we look for matches. |
+| 92 | 2027-01-02 | Profile checklist reward popup: **no Go to PowerShop button**. |

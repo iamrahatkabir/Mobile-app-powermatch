@@ -20,10 +20,14 @@ class ProfileChecklistSheet extends StatelessWidget {
     while (true) {
       final step = await _open(context);
       if (step == null || !context.mounted) return;
-      final toPowerShop = await RewardPopup.show(context, points: ProfileChecklistMock.stepPoints);
+      await RewardPopup.show(
+        context,
+        points: ProfileChecklistMock.stepPoints,
+        powerShopButton: false,
+      );
       // After the popup, so the screen behind it doesn't change while it is open.
       ProfileChecklistMock.done.value = {...ProfileChecklistMock.done.value, step};
-      if (toPowerShop || ProfileChecklistMock.allDone || !context.mounted) return;
+      if (ProfileChecklistMock.allDone || !context.mounted) return;
     }
   }
 
