@@ -25,6 +25,7 @@ class AppColors {
 
   // Warning
   static const warning50 = Color(0xFFFFFAEB);
+  static const warning200 = Color(0xFFFEDF89);
   static const warning400 = Color(0xFFFDB022);
   static const warning500 = Color(0xFFF79009);
   static const warning600 = Color(0xFFDC6803);

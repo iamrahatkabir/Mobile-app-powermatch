@@ -8,12 +8,14 @@ import '../../components/pm_bottom_nav_bar.dart';
 import '../../components/pm_collapsible_nav_bar.dart';
 import '../../components/pm_icon.dart';
 import '../../data/mock/jobs_mock.dart';
+import '../../data/mock/profile_checklist_mock.dart';
 import '../../prototype/prototype_states.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import '../../walkthrough/walkthrough.dart';
 import 'widgets/job_card.dart';
+import 'widgets/job_matches_loading.dart';
 import 'widgets/jobs_widgets.dart';
 import 'widgets/new_user_job_list.dart';
 
@@ -22,6 +24,7 @@ import 'widgets/new_user_job_list.dart';
 /// New user flow, versions B and C: the bottom bar hides on scroll down and shows on scroll
 /// up. Version C: no bar at all until the user comes back from a Job details page.
 /// Version D: the bar is a round button at the right; tap opens it, scrolling closes it.
+/// Loading screen and Incomplete profile versions: a message in the middle instead of the search bar and jobs.
 class JobsScreen extends StatefulWidget {
   const JobsScreen({super.key});
 
@@ -116,36 +119,49 @@ class _JobsScreenState extends State<JobsScreen> {
                     ? const ProfileProgressCard()
                     : null,
               ),
-              Expanded(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: _onScroll,
-                  child: SingleChildScrollView(
-                    // Room for the bar at the end of the list.
-                    padding: EdgeInsets.only(
-                      bottom: _noBarYet
-                          ? MediaQuery.viewPaddingOf(context).bottom
-                          : _hidesBar
-                          ? MediaQuery.paddingOf(context).bottom
-                          : 0,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.all(AppSpacing.md),
-                          child: JobsSearchBar(),
-                        ),
-                        switch (state) {
-                          JobsState.profileIncomplete => const _ProfileIncomplete(),
-                          JobsState.noMatches => const _NoMatches(),
-                          JobsState.matches when newUserPush => const NewUserJobList(),
-                          JobsState.matches => const _MatchList(),
-                        },
-                      ],
+              if (newUserLoadingScreen)
+                const Expanded(child: JobMatchesLoading())
+              else if (newUserIncompleteProfile)
+                Expanded(
+                  // Every checklist step done: now waiting for the first match.
+                  child: ValueListenableBuilder(
+                    valueListenable: ProfileChecklistMock.done,
+                    builder: (_, _, _) => ProfileChecklistMock.allDone
+                        ? const JobMatchesLoading()
+                        : const JobMatchesIncompleteProfile(),
+                  ),
+                )
+              else
+                Expanded(
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: _onScroll,
+                    child: SingleChildScrollView(
+                      // Room for the bar at the end of the list.
+                      padding: EdgeInsets.only(
+                        bottom: _noBarYet
+                            ? MediaQuery.viewPaddingOf(context).bottom
+                            : _hidesBar
+                            ? MediaQuery.paddingOf(context).bottom
+                            : 0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.all(AppSpacing.md),
+                            child: JobsSearchBar(),
+                          ),
+                          switch (state) {
+                            JobsState.profileIncomplete => const _ProfileIncomplete(),
+                            JobsState.noMatches => const _NoMatches(),
+                            JobsState.matches when newUserPush => const NewUserJobList(),
+                            JobsState.matches => const _MatchList(),
+                          },
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

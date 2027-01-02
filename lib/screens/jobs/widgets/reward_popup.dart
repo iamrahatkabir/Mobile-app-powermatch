@@ -13,20 +13,24 @@ import '../../../theme/app_text_styles.dart';
 import '../../powershop/powershop_screen.dart';
 import '../../../walkthrough/walkthrough.dart';
 
-/// "Reward earned" popup over Job details (Offer Accepted) after Start Earning.
+/// "Reward earned" popup over Job details (Offer Accepted) after Start Earning, and after a
+/// step of the profile checklist.
 /// Figma 24580:34401: 40% black backdrop, light rays, coin over a yellow/white card,
 /// "Go to PowerShop" inside the card, X below.
 class RewardPopup extends StatelessWidget {
-  const RewardPopup({super.key});
+  const RewardPopup({super.key, required this.points});
 
-  /// Opens the popup with a short fade + pop-in.
-  static Future<void> show(BuildContext context) {
-    return showGeneralDialog(
+  /// PowerPoints earned.
+  final int points;
+
+  /// Opens the popup with a short fade + pop-in. Returns true after "Go to PowerShop".
+  static Future<bool> show(BuildContext context, {int points = OfferMock.rewardPoints}) async {
+    final toPowerShop = await showGeneralDialog<bool>(
       context: context,
       barrierDismissible: false,
       barrierColor: AppColors.black.withValues(alpha: 0.4),
       transitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (_, _, _) => const RewardPopup(),
+      pageBuilder: (_, _, _) => RewardPopup(points: points),
       transitionBuilder: (_, animation, _, child) {
         final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutBack);
         return FadeTransition(
@@ -35,6 +39,7 @@ class RewardPopup extends StatelessWidget {
         );
       },
     );
+    return toPowerShop ?? false;
   }
 
   @override
@@ -52,6 +57,7 @@ class RewardPopup extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _RewardCard(
+                  points: points,
                   button: WalkTarget(
                     step: WalkStep.goToPowerShop,
                     child: PmPillButton(
@@ -59,7 +65,7 @@ class RewardPopup extends StatelessWidget {
                       fullWidth: false,
                       // Tutorial v5: straight to the gift card (purchase sheet open).
                       onPressed: () => Navigator.of(context)
-                        ..pop()
+                        ..pop(true)
                         ..pushNamed(
                           AppRoutes.powerShop,
                           arguments: Walkthrough.isActive && Walkthrough.v5
@@ -95,8 +101,9 @@ class RewardPopup extends StatelessWidget {
 
 /// 200×241 card: yellow back + white front (arched tops), text, button, coin on top.
 class _RewardCard extends StatelessWidget {
-  const _RewardCard({required this.button});
+  const _RewardCard({required this.points, required this.button});
 
+  final int points;
   final Widget button;
 
   static const _dir = 'assets/images/reward';
@@ -132,7 +139,7 @@ class _RewardCard extends StatelessWidget {
                   style: AppTextStyles.bodyMediumMedium.copyWith(color: AppColors.grey800),
                 ),
                 Text(
-                  '+${OfferMock.rewardPoints} PP',
+                  '+$points PP',
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

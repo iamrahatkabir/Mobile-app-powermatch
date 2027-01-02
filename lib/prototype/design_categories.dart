@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_routes.dart';
 import '../data/mock/jobs_mock.dart';
+import '../data/mock/profile_checklist_mock.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/jobs/job_details_screen.dart';
 import '../screens/offer/sign_contract_screen.dart';
@@ -12,7 +13,8 @@ import 'prototype_states.dart';
 
 /// PROTOTYPE ONLY — what the landing page lists: categories → designs → versions.
 /// New design: add a [Design] to a category. New version: add a [DesignVersion] to it;
-/// they are lettered in order (Version A, Version B, …).
+/// they are lettered in order (Version A, Version B, …), unless they have a name of their own
+/// (put those last).
 class DesignCategory {
   const DesignCategory(this.title, this.designs);
 
@@ -30,8 +32,7 @@ class Design {
   final List<DesignVersion> versions;
 
   /// Name in the link: "Show interest in a job" → show-interest-in-a-job.
-  String get slug =>
-      title.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+  String get slug => _slug(title);
 
   void openVersion(int index) {
     currentDesign.value = (this, index);
@@ -39,8 +40,14 @@ class Design {
   }
 }
 
+String _slug(String text) =>
+    text.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+
 class DesignVersion {
-  const DesignVersion(this.description, this.open);
+  const DesignVersion(this.description, this.open, {this.name});
+
+  /// Shown instead of "Version A", e.g. "Loading screen"; also used in the link.
+  final String? name;
 
   /// What this version shows, e.g. "Applicant · No job".
   final String description;
@@ -65,6 +72,7 @@ void openRoute(
   newUserVersion = newUser;
   JobsMock.interviewRequested.value = {};
   JobsMock.jobDetailsVisited.value = false;
+  ProfileChecklistMock.done.value = {};
   currentUserState.value = user;
   currentJobsState.value = jobs;
   currentOfferState.value = offer;
@@ -97,9 +105,11 @@ final newUserShowInterest = Design('Show interest in a job', [
   _newUser(NewUserVersion.push, 'Best match + skills on the cards'),
   _newUser(NewUserVersion.barAfterDetails, 'Navigation bar after first job'),
   _newUser(NewUserVersion.companiesNearby, 'Companies near you + what happens next'),
+  _newUser(NewUserVersion.loadingScreen, '', name: 'Loading screen'),
+  _newUser(NewUserVersion.incompleteProfile, '', name: 'Incomplete profile'),
 ]);
 
-DesignVersion _newUser(NewUserVersion version, String description) => DesignVersion(
+DesignVersion _newUser(NewUserVersion version, String description, {String? name}) => DesignVersion(
   description,
   () => openRoute(
     AppRoutes.login,
@@ -107,6 +117,7 @@ DesignVersion _newUser(NewUserVersion version, String description) => DesignVers
     user: UserState.applicantNoJob,
     newUser: version,
   ),
+  name: name,
 );
 
 final designCategories = [
@@ -173,12 +184,19 @@ final designCategories = [
   ]),
 ];
 
-/// Link of a landing page design, e.g. design=show-interest-in-a-job&v=b.
+/// Link of a landing page design, e.g. design=show-interest-in-a-job&v=b, or
+/// &v=loading-screen for a version with its own name.
 /// Null for tutorials, which have their own links (?v=1…5).
 String? designQuery(Design design, int version) {
   if (!designCategories.any((category) => category.designs.contains(design))) return null;
-  final letter = String.fromCharCode(97 + version); // a, b, c…
-  return 'design=${design.slug}${design.versions.length > 1 ? '&v=$letter' : ''}';
+  return 'design=${design.slug}'
+      '${design.versions.length > 1 ? '&v=${_versionSlug(design, version)}' : ''}';
+}
+
+/// a, b, c… or the version's own name.
+String _versionSlug(Design design, int version) {
+  final name = design.versions[version].name;
+  return name == null ? String.fromCharCode(97 + version) : _slug(name);
 }
 
 /// The design and version a link points to; an unknown version opens version A.
@@ -187,8 +205,10 @@ String? designQuery(Design design, int version) {
     for (final design in category.designs) {
       if (design.slug != query['design']) continue;
       final v = query['v']?.toLowerCase() ?? '';
-      final index = v.length == 1 ? v.codeUnitAt(0) - 97 : 0;
-      return (design, index >= 0 && index < design.versions.length ? index : 0);
+      for (var i = 0; i < design.versions.length; i++) {
+        if (_versionSlug(design, i) == v) return (design, i);
+      }
+      return (design, 0);
     }
   }
   return null;

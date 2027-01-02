@@ -90,6 +90,9 @@ class PmIcons {
   static const call = '$_base/call.svg'; // orange
   static const callCalling = '$_base/call_calling.svg'; // 14, grey600
   static const arrowTopRight = '$_base/arrow_top_right.svg'; // 16, blue dark
+  static const arrowRight24 = '$_base/arrow_right_24.svg'; // 24, grey600
+  static const circle24 = '$_base/circle_24.svg'; // 24, grey400 (step to do)
+  static const tickCircleGreen = '$_base/tick_circle_green.svg'; // 24, success500 (step done)
   static const arrowRight20 = '$_base/arrow_right_20.svg'; // 20, grey800 (buttons)
   static const download = '$_base/download.svg'; // grey700
   static const tickCircleWhite = '$_base/tick_circle_white.svg';

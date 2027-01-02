@@ -24,9 +24,21 @@ enum NewUserVersion {
   /// "No CV needed", and a calm chat with what happens next, "Explore more jobs" and a toast
   /// with the requests left.
   companiesNearby,
+
+  /// "Loading screen" (no letter) — no job matches yet on Jobs for You.
+  loadingScreen,
+
+  /// "Incomplete profile" (no letter) — no job matches until the profile is complete.
+  incompleteProfile,
 }
 
 bool get newUserFlow => newUserVersion != null;
+
+/// Loading screen only: Jobs for You waits for the first match.
+bool get newUserLoadingScreen => newUserVersion == NewUserVersion.loadingScreen;
+
+/// Incomplete profile only: Jobs for You asks to complete the profile.
+bool get newUserIncompleteProfile => newUserVersion == NewUserVersion.incompleteProfile;
 
 /// Versions B to D. Also the calm chat: what happens next, "Explore more jobs" and the
 /// requests left in a toast.

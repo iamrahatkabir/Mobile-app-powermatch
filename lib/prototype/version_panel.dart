@@ -116,7 +116,8 @@ class _Panel extends StatelessWidget {
                       children: [
                         for (final (i, version) in design.versions.indexed)
                           _VersionButton(
-                            letter: String.fromCharCode(65 + i), // A, B, C…
+                            // A, B, C…
+                            title: version.name ?? 'Version ${String.fromCharCode(65 + i)}',
                             description: version.description,
                             selected: i == selected,
                             onTap: () => design.openVersion(i),
@@ -171,16 +172,16 @@ class _Panel extends StatelessWidget {
   }
 }
 
-/// "Version A" + what it shows; the open one is filled.
+/// "Version A" (or the version's own name) + what it shows; the open one is filled.
 class _VersionButton extends StatelessWidget {
   const _VersionButton({
-    required this.letter,
+    required this.title,
     required this.description,
     required this.selected,
     required this.onTap,
   });
 
-  final String letter;
+  final String title;
   final String description;
   final bool selected;
   final VoidCallback onTap;
@@ -206,13 +207,14 @@ class _VersionButton extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Version $letter', style: AppTextStyles.bodySmallSemiBold),
-                  Text(
-                    description,
-                    style: AppTextStyles.bodySmallRegular.copyWith(
-                      color: selected ? AppColors.grey700 : AppColors.grey500,
+                  Text(title, style: AppTextStyles.bodySmallSemiBold),
+                  if (description.isNotEmpty)
+                    Text(
+                      description,
+                      style: AppTextStyles.bodySmallRegular.copyWith(
+                        color: selected ? AppColors.grey700 : AppColors.grey500,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
